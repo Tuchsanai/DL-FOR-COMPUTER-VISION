@@ -1,0 +1,107 @@
+{
+  "patch": 8,
+  "det": "knn",
+  "train_patches": 16384,
+  "test_patches": 16384,
+  "crack_patches": 347,
+  "all_normal_accuracy": 0.9788,
+  "detectors": {
+    "iforest": {
+      "ap": 0.5992,
+      "best_f1": 0.5761,
+      "precision": 0.4462,
+      "recall": 0.8127,
+      "seconds": 0.39
+    },
+    "gmm": {
+      "ap": 0.863,
+      "best_f1": 0.8018,
+      "precision": 0.8302,
+      "recall": 0.7752,
+      "seconds": 0.14
+    },
+    "knn": {
+      "ap": 0.9328,
+      "best_f1": 0.8899,
+      "precision": 0.9072,
+      "recall": 0.8732,
+      "seconds": 0.26
+    },
+    "ocsvm": {
+      "ap": 0.901,
+      "best_f1": 0.8525,
+      "precision": 0.8827,
+      "recall": 0.8242,
+      "seconds": 0.76
+    }
+  },
+  "single_feature_ap": {
+    "std": 0.5018,
+    "min": 0.364,
+    "dark_frac": 0.4363,
+    "grad_mean": 0.4342,
+    "grad_max": 0.2578,
+    "bhat_mean": 0.6188,
+    "bhat_max": 0.2349,
+    "coherence": 0.6645
+  },
+  "canny": [
+    {
+      "low": 10,
+      "high": 30,
+      "precision": 0.1154,
+      "recall": 0.9971,
+      "f1": 0.2069,
+      "predicted": 2997
+    },
+    {
+      "low": 20,
+      "high": 60,
+      "precision": 0.279,
+      "recall": 0.8329,
+      "f1": 0.4179,
+      "predicted": 1036
+    },
+    {
+      "low": 25,
+      "high": 75,
+      "precision": 0.373,
+      "recall": 0.6052,
+      "f1": 0.4615,
+      "predicted": 563
+    },
+    {
+      "low": 30,
+      "high": 90,
+      "precision": 0.6995,
+      "recall": 0.4294,
+      "f1": 0.5321,
+      "predicted": 213
+    },
+    {
+      "low": 40,
+      "high": 120,
+      "precision": 0.7966,
+      "recall": 0.1354,
+      "f1": 0.2315,
+      "predicted": 59
+    },
+    {
+      "low": 50,
+      "high": 150,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "predicted": 0
+    }
+  ],
+  "egg": {
+    "detector": "knn",
+    "patches_in_mask": 362,
+    "top_patches": 19,
+    "canny_edges_in_mask": 281,
+    "canny_edges_in_top": 221,
+    "fraction": 0.7865
+  },
+  "total_seconds": 2.8
+}

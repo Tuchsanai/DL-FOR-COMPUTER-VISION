@@ -1,0 +1,3667 @@
+{
+  "train_scenes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "calibration_scenes": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "test_scenes": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "n_train": 192000,
+  "n_calibration": 64000,
+  "n_test": 64000,
+  "n_real_ball_pixels_per_image": 627411,
+  "real_images": [
+    "game0.jpg",
+    "game0_dim.jpg",
+    "game0_warm.jpg",
+    "game0_shadow.jpg",
+    "game0_spot.jpg",
+    "game0_twolights.jpg"
+  ],
+  "alphas": [
+    0.2,
+    0.1,
+    0.05,
+    0.02,
+    0.01
+  ],
+  "classes": [
+    "background",
+    "red",
+    "yellow",
+    "green",
+    "cyan",
+    "blue",
+    "purple"
+  ],
+  "models": {
+    "raw": {
+      "accuracy": {
+        "calibration": 0.8629,
+        "test": 0.8717,
+        "real_pooled": 0.9634,
+        "real_per_image": {
+          "game0.jpg": 0.9984,
+          "game0_dim.jpg": 0.984,
+          "game0_warm.jpg": 0.8669,
+          "game0_shadow.jpg": 0.9925,
+          "game0_spot.jpg": 0.9927,
+          "game0_twolights.jpg": 0.9459
+        }
+      },
+      "alphas": {
+        "0.20": {
+          "q": 0.42015,
+          "prob_threshold": 0.57985,
+          "test": {
+            "coverage": 0.8007,
+            "mean_set_size": 0.8711,
+            "empty_fraction": 0.1289,
+            "multi_fraction": 0.0
+          },
+          "real_pooled": {
+            "coverage": 0.9346,
+            "mean_set_size": 0.9581,
+            "empty_fraction": 0.0419,
+            "multi_fraction": 0.0
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9926,
+              "mean_set_size": 0.9931,
+              "empty_fraction": 0.0069,
+              "multi_fraction": 0.0
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9368,
+              "mean_set_size": 0.9374,
+              "empty_fraction": 0.0626,
+              "multi_fraction": 0.0
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.8281,
+              "mean_set_size": 0.9321,
+              "empty_fraction": 0.0679,
+              "multi_fraction": 0.0
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9713,
+              "mean_set_size": 0.972,
+              "empty_fraction": 0.028,
+              "multi_fraction": 0.0
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.971,
+              "mean_set_size": 0.9718,
+              "empty_fraction": 0.0282,
+              "multi_fraction": 0.0
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9078,
+              "mean_set_size": 0.9424,
+              "empty_fraction": 0.0576,
+              "multi_fraction": 0.0
+            }
+          }
+        },
+        "0.10": {
+          "q": 0.70488,
+          "prob_threshold": 0.29512,
+          "test": {
+            "coverage": 0.9245,
+            "mean_set_size": 1.1407,
+            "empty_fraction": 0.0033,
+            "multi_fraction": 0.1434
+          },
+          "real_pooled": {
+            "coverage": 0.9774,
+            "mean_set_size": 1.0584,
+            "empty_fraction": 0.0001,
+            "multi_fraction": 0.0582
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9994,
+              "mean_set_size": 1.0107,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0107
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9957,
+              "mean_set_size": 1.0865,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0861
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9041,
+              "mean_set_size": 1.0932,
+              "empty_fraction": 0.0004,
+              "multi_fraction": 0.0932
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.998,
+              "mean_set_size": 1.0408,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0405
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.9977,
+              "mean_set_size": 1.0425,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0421
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9696,
+              "mean_set_size": 1.0766,
+              "empty_fraction": 0.0001,
+              "multi_fraction": 0.0764
+            }
+          }
+        },
+        "0.05": {
+          "q": 0.84233,
+          "prob_threshold": 0.15767,
+          "test": {
+            "coverage": 0.9688,
+            "mean_set_size": 1.3501,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.314
+          },
+          "real_pooled": {
+            "coverage": 0.988,
+            "mean_set_size": 1.1677,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.1558
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.0508,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0494
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9997,
+              "mean_set_size": 1.2109,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1958
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9408,
+              "mean_set_size": 1.268,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.2492
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9999,
+              "mean_set_size": 1.1254,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.117
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.9998,
+              "mean_set_size": 1.1354,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1258
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9874,
+              "mean_set_size": 1.2157,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1973
+            }
+          }
+        },
+        "0.02": {
+          "q": 0.89669,
+          "prob_threshold": 0.10331,
+          "test": {
+            "coverage": 0.9859,
+            "mean_set_size": 1.4916,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.3967
+          },
+          "real_pooled": {
+            "coverage": 0.9938,
+            "mean_set_size": 1.2527,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.2205
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.0988,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.0908
+            },
+            "game0_dim.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.3156,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.2785
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9699,
+              "mean_set_size": 1.3758,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.3266
+            },
+            "game0_shadow.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.201,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1762
+            },
+            "game0_spot.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.2145,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1869
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9927,
+              "mean_set_size": 1.3106,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.2643
+            }
+          }
+        },
+        "0.01": {
+          "q": 0.94576,
+          "prob_threshold": 0.05424,
+          "test": {
+            "coverage": 0.9955,
+            "mean_set_size": 1.7184,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.4866
+          },
+          "real_pooled": {
+            "coverage": 0.9977,
+            "mean_set_size": 1.4023,
+            "empty_fraction": 0.0,
+            "multi_fraction": 0.3074
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.2082,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.1575
+            },
+            "game0_dim.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.4748,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.3793
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9884,
+              "mean_set_size": 1.5695,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.4208
+            },
+            "game0_shadow.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.3348,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.2606
+            },
+            "game0_spot.jpg": {
+              "coverage": 1.0,
+              "mean_set_size": 1.3536,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.2724
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9976,
+              "mean_set_size": 1.473,
+              "empty_fraction": 0.0,
+              "multi_fraction": 0.3541
+            }
+          }
+        }
+      }
+    },
+    "all": {
+      "accuracy": {
+        "calibration": 0.9913,
+        "test": 0.9852,
+        "real_pooled": 0.9958,
+        "real_per_image": {
+          "game0.jpg": 0.9977,
+          "game0_dim.jpg": 0.9966,
+          "game0_warm.jpg": 0.9964,
+          "game0_shadow.jpg": 0.9951,
+          "game0_spot.jpg": 0.9938,
+          "game0_twolights.jpg": 0.9952
+        }
+      },
+      "alphas": {
+        "0.20": {
+          "q": 0.13859,
+          "prob_threshold": 0.86141,
+          "test": {
+            "coverage": 0.8077,
+            "mean_set_size": 0.8083,
+            "empty_fraction": 0.1917,
+            "multi_fraction": 0.0
+          },
+          "real_pooled": {
+            "coverage": 0.8518,
+            "mean_set_size": 0.8519,
+            "empty_fraction": 0.1481,
+            "multi_fraction": 0.0
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.8702,
+              "mean_set_size": 0.8704,
+              "empty_fraction": 0.1296,
+              "multi_fraction": 0.0
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.8512,
+              "mean_set_size": 0.8512,
+              "empty_fraction": 0.1488,
+              "multi_fraction": 0.0
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.8483,
+              "mean_set_size": 0.8483,
+              "empty_fraction": 0.1517,
+              "multi_fraction": 0.0
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.8506,
+              "mean_set_size": 0.8508,
+              "empty_fraction": 0.1492,
+              "multi_fraction": 0.0
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.8445,
+              "mean_set_size": 0.8447,
+              "empty_fraction": 0.1553,
+              "multi_fraction": 0.0
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.8461,
+              "mean_set_size": 0.8462,
+              "empty_fraction": 0.1538,
+              "multi_fraction": 0.0
+            }
+          }
+        },
+        "0.10": {
+          "q": 0.25391,
+          "prob_threshold": 0.74609,
+          "test": {
+            "coverage": 0.8978,
+            "mean_set_size": 0.9003,
+            "empty_fraction": 0.0997,
+            "multi_fraction": 0.0
+          },
+          "real_pooled": {
+            "coverage": 0.9169,
+            "mean_set_size": 0.9173,
+            "empty_fraction": 0.0827,
+            "multi_fraction": 0.0
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9277,
+              "mean_set_size": 0.9282,
+              "empty_fraction": 0.0718,
+              "multi_fraction": 0.0
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9171,
+              "mean_set_size": 0.9174,
+              "empty_fraction": 0.0826,
+              "multi_fraction": 0.0
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9216,
+              "mean_set_size": 0.9217,
+              "empty_fraction": 0.0783,
+              "multi_fraction": 0.0
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9131,
+              "mean_set_size": 0.9136,
+              "empty_fraction": 0.0864,
+              "multi_fraction": 0.0
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.9086,
+              "mean_set_size": 0.9091,
+              "empty_fraction": 0.0909,
+              "multi_fraction": 0.0
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9132,
+              "mean_set_size": 0.9136,
+              "empty_fraction": 0.0864,
+              "multi_fraction": 0.0
+            }
+          }
+        },
+        "0.05": {
+          "q": 0.34571,
+          "prob_threshold": 0.65429,
+          "test": {
+            "coverage": 0.941,
+            "mean_set_size": 0.9458,
+            "empty_fraction": 0.0542,
+            "multi_fraction": 0.0
+          },
+          "real_pooled": {
+            "coverage": 0.9541,
+            "mean_set_size": 0.9546,
+            "empty_fraction": 0.0454,
+            "multi_fraction": 0.0
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9621,
+              "mean_set_size": 0.9628,
+              "empty_fraction": 0.0372,
+              "multi_fraction": 0.0
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9542,
+              "mean_set_size": 0.9548,
+              "empty_fraction": 0.0452,
+              "multi_fraction": 0.0
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9595,
+              "mean_set_size": 0.9599,
+              "empty_fraction": 0.0401,
+              "multi_fraction": 0.0
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9502,
+              "mean_set_size": 0.9509,
+              "empty_fraction": 0.0491,
+              "multi_fraction": 0.0
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.9467,
+              "mean_set_size": 0.9474,
+              "empty_fraction": 0.0526,
+              "multi_fraction": 0.0
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9516,
+              "mean_set_size": 0.9521,
+              "empty_fraction": 0.0479,
+              "multi_fraction": 0.0
+            }
+          }
+        },
+        "0.02": {
+          "q": 0.46187,
+          "prob_threshold": 0.53813,
+          "test": {
+            "coverage": 0.9736,
+            "mean_set_size": 0.983,
+            "empty_fraction": 0.017,
+            "multi_fraction": 0.0
+          },
+          "real_pooled": {
+            "coverage": 0.9848,
+            "mean_set_size": 0.9862,
+            "empty_fraction": 0.0138,
+            "multi_fraction": 0.0
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9893,
+              "mean_set_size": 0.9904,
+              "empty_fraction": 0.0096,
+              "multi_fraction": 0.0
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9857,
+              "mean_set_size": 0.9867,
+              "empty_fraction": 0.0133,
+              "multi_fraction": 0.0
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9862,
+              "mean_set_size": 0.9874,
+              "empty_fraction": 0.0126,
+              "multi_fraction": 0.0
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9831,
+              "mean_set_size": 0.9846,
+              "empty_fraction": 0.0154,
+              "multi_fraction": 0.0
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.981,
+              "mean_set_size": 0.9829,
+              "empty_fraction": 0.0171,
+              "multi_fraction": 0.0
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9837,
+              "mean_set_size": 0.9851,
+              "empty_fraction": 0.0149,
+              "multi_fraction": 0.0
+            }
+          }
+        },
+        "0.01": {
+          "q": 0.54742,
+          "prob_threshold": 0.45258,
+          "test": {
+            "coverage": 0.9849,
+            "mean_set_size": 1.0007,
+            "empty_fraction": 0.004,
+            "multi_fraction": 0.0046
+          },
+          "real_pooled": {
+            "coverage": 0.9942,
+            "mean_set_size": 0.9984,
+            "empty_fraction": 0.0035,
+            "multi_fraction": 0.0019
+          },
+          "real_per_image": {
+            "game0.jpg": {
+              "coverage": 0.9963,
+              "mean_set_size": 0.9983,
+              "empty_fraction": 0.0024,
+              "multi_fraction": 0.0007
+            },
+            "game0_dim.jpg": {
+              "coverage": 0.9946,
+              "mean_set_size": 0.9981,
+              "empty_fraction": 0.0035,
+              "multi_fraction": 0.0016
+            },
+            "game0_warm.jpg": {
+              "coverage": 0.9946,
+              "mean_set_size": 0.9982,
+              "empty_fraction": 0.0035,
+              "multi_fraction": 0.0017
+            },
+            "game0_shadow.jpg": {
+              "coverage": 0.9933,
+              "mean_set_size": 0.9982,
+              "empty_fraction": 0.0039,
+              "multi_fraction": 0.0021
+            },
+            "game0_spot.jpg": {
+              "coverage": 0.9924,
+              "mean_set_size": 0.9991,
+              "empty_fraction": 0.0039,
+              "multi_fraction": 0.0031
+            },
+            "game0_twolights.jpg": {
+              "coverage": 0.9938,
+              "mean_set_size": 0.9987,
+              "empty_fraction": 0.0035,
+              "multi_fraction": 0.0023
+            }
+          }
+        }
+      }
+    }
+  },
+  "balls": {
+    "image": "game0_warm.jpg",
+    "model": "raw",
+    "alpha": 0.05,
+    "radius": 20,
+    "summary": {
+      "red": {
+        "balls": 33,
+        "multi_color": 0,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {}
+      },
+      "yellow": {
+        "balls": 40,
+        "multi_color": 0,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {}
+      },
+      "green": {
+        "balls": 18,
+        "multi_color": 0,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {}
+      },
+      "cyan": {
+        "balls": 14,
+        "multi_color": 0,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {}
+      },
+      "blue": {
+        "balls": 26,
+        "multi_color": 26,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {
+          "cyan + blue": 26
+        }
+      },
+      "purple": {
+        "balls": 19,
+        "multi_color": 19,
+        "no_color": 0,
+        "true_color_missing": 0,
+        "with_background": 0,
+        "multi_sets": {
+          "red + purple": 19
+        }
+      }
+    },
+    "per_ball": {
+      "red": [
+        {
+          "x": 782,
+          "y": 44,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 858,
+          "y": 45,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 821,
+          "y": 109,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 897,
+          "y": 109,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 170,
+          "y": 174,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 629,
+          "y": 175,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 782,
+          "y": 175,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 557,
+          "y": 299,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 171,
+          "y": 304,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 399,
+          "y": 305,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 476,
+          "y": 305,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 284,
+          "y": 371,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 667,
+          "y": 370,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 821,
+          "y": 370,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 782,
+          "y": 435,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 93,
+          "y": 436,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 169,
+          "y": 436,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 705,
+          "y": 436,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 246,
+          "y": 567,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 208,
+          "y": 632,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 361,
+          "y": 632,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 93,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 169,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 246,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 322,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 399,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 476,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 552,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 629,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 705,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 781,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 859,
+          "y": 696,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 934,
+          "y": 697,
+          "set": [
+            "red"
+          ],
+          "colors_in_set": [
+            "red"
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "yellow": [
+        {
+          "x": 96,
+          "y": 41,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 212,
+          "y": 105,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 365,
+          "y": 105,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 666,
+          "y": 109,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 583,
+          "y": 112,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 391,
+          "y": 176,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 896,
+          "y": 211,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.142,
+            0.041,
+            0.975,
+            0.0,
+            0.002,
+            0.044,
+            0.0
+          ]
+        },
+        {
+          "x": 818,
+          "y": 240,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 247,
+          "y": 303,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 857,
+          "y": 305,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 699,
+          "y": 306,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 747,
+          "y": 364,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 975,
+          "y": 369,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 130,
+          "y": 370,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 439,
+          "y": 370,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 940,
+          "y": 426,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 478,
+          "y": 429,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 322,
+          "y": 436,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 626,
+          "y": 436,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 747,
+          "y": 496,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 360,
+          "y": 502,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 505,
+          "y": 519,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.068,
+            0.0,
+            0.977,
+            0.01,
+            0.088,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 58,
+          "y": 628,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 282,
+          "y": 631,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 590,
+          "y": 631,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 662,
+          "y": 633,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 741,
+          "y": 632,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 365,
+          "y": 757,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 440,
+          "y": 758,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 56,
+          "y": 761,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 668,
+          "y": 761,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 132,
+          "y": 762,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 207,
+          "y": 762,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 283,
+          "y": 763,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 508,
+          "y": 762,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 590,
+          "y": 762,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 818,
+          "y": 763,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 970,
+          "y": 763,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 737,
+          "y": 764,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 892,
+          "y": 764,
+          "set": [
+            "yellow"
+          ],
+          "colors_in_set": [
+            "yellow"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "green": [
+        {
+          "x": 706,
+          "y": 43,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.122,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 934,
+          "y": 45,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.111,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 438,
+          "y": 109,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.071,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 973,
+          "y": 109,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.072,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 54,
+          "y": 110,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.075,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 93,
+          "y": 174,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.088,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 438,
+          "y": 239,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.07,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 515,
+          "y": 239,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.068,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 744,
+          "y": 239,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.112,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 590,
+          "y": 240,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.056,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 93,
+          "y": 305,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.073,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 629,
+          "y": 305,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.134,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 55,
+          "y": 370,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.092,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 131,
+          "y": 501,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.069,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 94,
+          "y": 566,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.059,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 552,
+          "y": 566,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.106,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 782,
+          "y": 566,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.148,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 820,
+          "y": 631,
+          "set": [
+            "green"
+          ],
+          "colors_in_set": [
+            "green"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.135,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "cyan": [
+        {
+          "x": 323,
+          "y": 44,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 629,
+          "y": 44,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 550,
+          "y": 176,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 325,
+          "y": 303,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 517,
+          "y": 368,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 860,
+          "y": 435,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 209,
+          "y": 500,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 400,
+          "y": 565,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 478,
+          "y": 564,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 859,
+          "y": 565,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 170,
+          "y": 566,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 935,
+          "y": 566,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 899,
+          "y": 629,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "x": 972,
+          "y": 632,
+          "set": [
+            "cyan"
+          ],
+          "colors_in_set": [
+            "cyan"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "blue": [
+        {
+          "x": 180,
+          "y": 39,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.004,
+            0.0,
+            0.0,
+            0.0,
+            0.972,
+            0.861,
+            0.0
+          ]
+        },
+        {
+          "x": 254,
+          "y": 42,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.99,
+            0.866,
+            0.0
+          ]
+        },
+        {
+          "x": 406,
+          "y": 42,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.991,
+            0.838,
+            0.0
+          ]
+        },
+        {
+          "x": 482,
+          "y": 49,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.005,
+            0.0,
+            0.0,
+            0.0,
+            0.951,
+            0.916,
+            0.0
+          ]
+        },
+        {
+          "x": 289,
+          "y": 108,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.999,
+            0.818,
+            0.0
+          ]
+        },
+        {
+          "x": 517,
+          "y": 115,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.992,
+            0.892,
+            0.0
+          ]
+        },
+        {
+          "x": 740,
+          "y": 116,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.827,
+            0.0
+          ]
+        },
+        {
+          "x": 944,
+          "y": 174,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.002,
+            0.0,
+            0.0,
+            0.0,
+            0.951,
+            0.911,
+            0.0
+          ]
+        },
+        {
+          "x": 248,
+          "y": 177,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.974,
+            0.852,
+            0.0
+          ]
+        },
+        {
+          "x": 473,
+          "y": 182,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.996,
+            0.885,
+            0.0
+          ]
+        },
+        {
+          "x": 216,
+          "y": 238,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.984,
+            0.897,
+            0.0
+          ]
+        },
+        {
+          "x": 288,
+          "y": 241,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.994,
+            0.844,
+            0.0
+          ]
+        },
+        {
+          "x": 369,
+          "y": 240,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.004,
+            0.0,
+            0.0,
+            0.0,
+            0.976,
+            0.924,
+            0.0
+          ]
+        },
+        {
+          "x": 933,
+          "y": 311,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.873,
+            0.0
+          ]
+        },
+        {
+          "x": 213,
+          "y": 375,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.002,
+            0.0,
+            0.0,
+            0.0,
+            0.97,
+            0.937,
+            0.0
+          ]
+        },
+        {
+          "x": 250,
+          "y": 434,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.81,
+            0.0
+          ]
+        },
+        {
+          "x": 60,
+          "y": 499,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.831,
+            0.0
+          ]
+        },
+        {
+          "x": 903,
+          "y": 501,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.986,
+            0.89,
+            0.0
+          ]
+        },
+        {
+          "x": 441,
+          "y": 503,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.858,
+            0.0
+          ]
+        },
+        {
+          "x": 980,
+          "y": 503,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.007,
+            0.0,
+            0.0,
+            0.0,
+            0.972,
+            0.915,
+            0.0
+          ]
+        },
+        {
+          "x": 826,
+          "y": 505,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.951,
+            0.932,
+            0.0
+          ]
+        },
+        {
+          "x": 593,
+          "y": 508,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.979,
+            0.935,
+            0.0
+          ]
+        },
+        {
+          "x": 641,
+          "y": 561,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.018,
+            0.0,
+            0.0,
+            0.0,
+            0.931,
+            0.911,
+            0.0
+          ]
+        },
+        {
+          "x": 329,
+          "y": 563,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.998,
+            0.816,
+            0.0
+          ]
+        },
+        {
+          "x": 710,
+          "y": 564,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.829,
+            0.0
+          ]
+        },
+        {
+          "x": 442,
+          "y": 629,
+          "set": [
+            "cyan",
+            "blue"
+          ],
+          "colors_in_set": [
+            "cyan",
+            "blue"
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.795,
+            0.0
+          ]
+        }
+      ],
+      "purple": [
+        {
+          "x": 552,
+          "y": 44,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.56,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.946
+          ]
+        },
+        {
+          "x": 130,
+          "y": 110,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.586,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.928
+          ]
+        },
+        {
+          "x": 324,
+          "y": 173,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.601,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.918
+          ]
+        },
+        {
+          "x": 705,
+          "y": 174,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.558,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.967
+          ]
+        },
+        {
+          "x": 856,
+          "y": 175,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.553,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.975
+          ]
+        },
+        {
+          "x": 56,
+          "y": 239,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.616,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.933
+          ]
+        },
+        {
+          "x": 131,
+          "y": 240,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.593,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.958
+          ]
+        },
+        {
+          "x": 665,
+          "y": 241,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.569,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.928
+          ]
+        },
+        {
+          "x": 973,
+          "y": 240,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.574,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.913
+          ]
+        },
+        {
+          "x": 781,
+          "y": 305,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.598,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.909
+          ]
+        },
+        {
+          "x": 361,
+          "y": 369,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.554,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.959
+          ]
+        },
+        {
+          "x": 592,
+          "y": 369,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.934
+          ]
+        },
+        {
+          "x": 897,
+          "y": 370,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.604,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.94
+          ]
+        },
+        {
+          "x": 400,
+          "y": 434,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.55,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.938
+          ]
+        },
+        {
+          "x": 553,
+          "y": 434,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.559,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.95
+          ]
+        },
+        {
+          "x": 284,
+          "y": 500,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.581,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.959
+          ]
+        },
+        {
+          "x": 667,
+          "y": 500,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.574,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.951
+          ]
+        },
+        {
+          "x": 133,
+          "y": 629,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.565,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.955
+          ]
+        },
+        {
+          "x": 514,
+          "y": 630,
+          "set": [
+            "red",
+            "purple"
+          ],
+          "colors_in_set": [
+            "red",
+            "purple"
+          ],
+          "fractions": [
+            0.0,
+            0.558,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.923
+          ]
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 32.0
+}

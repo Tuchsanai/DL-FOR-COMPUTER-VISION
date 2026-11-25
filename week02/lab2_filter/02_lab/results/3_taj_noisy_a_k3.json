@@ -1,0 +1,40 @@
+{
+  "noisy_image": "taj_noisy_a.png",
+  "original_image": "Taj_Mahal.jpg",
+  "ksize": 3,
+  "gaussian_sigma": 0.8,
+  "bilateral": {
+    "d": 3,
+    "sigmaColor": 50,
+    "sigmaSpace": 50
+  },
+  "zoom_region": {
+    "row0": 256,
+    "col0": 298,
+    "size": 200
+  },
+  "metrics": {
+    "noisy": {
+      "psnr": 22.208,
+      "ssim": 0.4032
+    },
+    "box": {
+      "psnr": 26.3331,
+      "ssim": 0.6608
+    },
+    "gaussian": {
+      "psnr": 27.3684,
+      "ssim": 0.6755
+    },
+    "median": {
+      "psnr": 25.8931,
+      "ssim": 0.6031
+    },
+    "bilateral": {
+      "psnr": 25.6472,
+      "ssim": 0.5447
+    }
+  },
+  "best_psnr": "gaussian",
+  "best_ssim": "gaussian"
+}

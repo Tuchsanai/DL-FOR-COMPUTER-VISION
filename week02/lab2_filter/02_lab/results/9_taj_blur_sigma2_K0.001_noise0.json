@@ -1,0 +1,31 @@
+{
+  "blurred": "taj_blur.png",
+  "original": "Taj_Mahal.jpg",
+  "psf_sigma": 2.0,
+  "K": 0.001,
+  "noise_sigma": 0.0,
+  "seed": 0,
+  "pad": 32,
+  "rl_iters": 30,
+  "unsharp_amount": 3.0,
+  "unsharp_sigma": 2.0,
+  "wiener_max_gain": 15.811388232682654,
+  "metrics": {
+    "before": {
+      "psnr": 25.295687363481072,
+      "ssim": 0.7395974806162506
+    },
+    "unsharp": {
+      "psnr": 26.566413169015576,
+      "ssim": 0.8183508993720071
+    },
+    "wiener": {
+      "psnr": 27.991779510689785,
+      "ssim": 0.8510242805152455
+    },
+    "richardson_lucy": {
+      "psnr": 26.67578681396553,
+      "ssim": 0.8128407166031808
+    }
+  }
+}

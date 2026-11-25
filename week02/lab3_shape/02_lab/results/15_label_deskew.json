@@ -1,0 +1,19 @@
+{
+ "mode": "deskew",
+ "angle": -17.0,
+ "lines_found": 4,
+ "read": [
+  "Parcel48217ZoneB7",
+  "Lot2569RackQ3Row14",
+  "Net1250gBox96of300",
+  "Bangkok10520ThabROad"
+ ],
+ "truth": [
+  "Parcel48217ZoneB7",
+  "Lot2569RackQ3Row14",
+  "Net1250gBox96of300",
+  "Bangkok10520ThabRoad"
+ ],
+ "edit_distance": 1,
+ "char_accuracy": 0.9863
+}

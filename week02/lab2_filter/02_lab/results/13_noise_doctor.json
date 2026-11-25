@@ -1,0 +1,287 @@
+{
+  "train_images": [
+    "Karate01",
+    "coffee_view",
+    "scan",
+    "house",
+    "football_teamplay",
+    "game0",
+    "hand00",
+    "balloon"
+  ],
+  "test_images": [
+    "Taj_Mahal",
+    "lisa",
+    "Karate00",
+    "thai_text1"
+  ],
+  "classes": [
+    "clean",
+    "gaussian",
+    "salt_pepper",
+    "blur",
+    "mixed"
+  ],
+  "features": [
+    "frac_0_255",
+    "sigma_lap_mean",
+    "sigma_lap_median",
+    "med_res_std",
+    "med_res_kurtosis",
+    "med_res_frac_gt40",
+    "sharp_keep_s1",
+    "sharp_keep_s2.5",
+    "lap_over_grad"
+  ],
+  "patches": {
+    "size": 96,
+    "min_std": 20.0,
+    "train_per_class": 600,
+    "test_per_class": 200
+  },
+  "accuracy": 0.965,
+  "confusion_matrix": [
+    [
+      189,
+      1,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      200,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      199,
+      0,
+      1
+    ],
+    [
+      9,
+      0,
+      0,
+      191,
+      0
+    ],
+    [
+      0,
+      0,
+      14,
+      0,
+      186
+    ]
+  ],
+  "mae": {
+    "noise_sigma": 1.7338872895681714,
+    "sp_fraction": 0.00353191075748806,
+    "blur_sigma": 0.3901276390175443
+  },
+  "feature_importance": {
+    "frac_0_255": 0.12151348175315406,
+    "sigma_lap_mean": 0.11838658048622074,
+    "sigma_lap_median": 0.13098143412990956,
+    "med_res_std": 0.08838943450250285,
+    "med_res_kurtosis": 0.11227327383571603,
+    "med_res_frac_gt40": 0.023269799349802625,
+    "sharp_keep_s1": 0.10510155985523574,
+    "sharp_keep_s2.5": 0.10237040630774424,
+    "lap_over_grad": 0.19771402977971425
+  },
+  "full_images": {
+    "taj_noisy_s10": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "gaussian",
+        "votes": {
+          "clean": 0,
+          "gaussian": 42,
+          "salt_pepper": 0,
+          "blur": 0,
+          "mixed": 0
+        },
+        "patches_used": 42,
+        "patches_total": 56,
+        "noise_sigma": 9.359044954016156,
+        "sp_fraction": 0.01122659569646306,
+        "blur_sigma": 0.849367416063796
+      },
+      "filter": "BM3D h=9.4",
+      "before": {
+        "psnr": 28.145490594481792,
+        "ssim": 0.6399960082877835
+      },
+      "after": {
+        "psnr": 34.21053366989297,
+        "ssim": 0.9233046192041678
+      }
+    },
+    "taj_noisy_a": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "gaussian",
+        "votes": {
+          "clean": 0,
+          "gaussian": 44,
+          "salt_pepper": 0,
+          "blur": 0,
+          "mixed": 0
+        },
+        "patches_used": 44,
+        "patches_total": 56,
+        "noise_sigma": 19.873755104030074,
+        "sp_fraction": 0.010951976707049895,
+        "blur_sigma": 0.8507655137321091
+      },
+      "filter": "BM3D h=19.9",
+      "before": {
+        "psnr": 22.207957487933673,
+        "ssim": 0.4032297459655465
+      },
+      "after": {
+        "psnr": 30.532220346676475,
+        "ssim": 0.8452881587921913
+      }
+    },
+    "taj_noisy_s40": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "gaussian",
+        "votes": {
+          "clean": 0,
+          "gaussian": 56,
+          "salt_pepper": 0,
+          "blur": 0,
+          "mixed": 0
+        },
+        "patches_used": 56,
+        "patches_total": 56,
+        "noise_sigma": 38.40932787972416,
+        "sp_fraction": 0.010732958851356531,
+        "blur_sigma": 0.8507655137321091
+      },
+      "filter": "BM3D h=38.4",
+      "before": {
+        "psnr": 16.47059369636399,
+        "ssim": 0.21177960567085474
+      },
+      "after": {
+        "psnr": 26.49882321465273,
+        "ssim": 0.6676194032070594
+      }
+    },
+    "taj_noisy_b": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "salt_pepper",
+        "votes": {
+          "clean": 0,
+          "gaussian": 0,
+          "salt_pepper": 56,
+          "blur": 0,
+          "mixed": 0
+        },
+        "patches_used": 56,
+        "patches_total": 56,
+        "noise_sigma": 5.843977342768042,
+        "sp_fraction": 0.049404908243290184,
+        "blur_sigma": 0.8537984774703711
+      },
+      "filter": "median 3",
+      "before": {
+        "psnr": 18.301317207618006,
+        "ssim": 0.36530472800157776
+      },
+      "after": {
+        "psnr": 28.22922822164543,
+        "ssim": 0.8777037532685634
+      }
+    },
+    "taj_blur": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "blur",
+        "votes": {
+          "clean": 0,
+          "gaussian": 0,
+          "salt_pepper": 0,
+          "blur": 37,
+          "mixed": 0
+        },
+        "patches_used": 37,
+        "patches_total": 56,
+        "noise_sigma": 5.466042323262123,
+        "sp_fraction": 0.011868438616954042,
+        "blur_sigma": 1.9877076792785113
+      },
+      "filter": "Wiener sigma=1.99 K=0.001",
+      "before": {
+        "psnr": 25.295687363481072,
+        "ssim": 0.7395974806162506
+      },
+      "after": {
+        "psnr": 27.99647582005722,
+        "ssim": 0.8507722669071659
+      }
+    },
+    "taj_blur_s3": {
+      "reference": "Taj_Mahal",
+      "diagnosis": {
+        "type": "blur",
+        "votes": {
+          "clean": 0,
+          "gaussian": 0,
+          "salt_pepper": 0,
+          "blur": 35,
+          "mixed": 0
+        },
+        "patches_used": 35,
+        "patches_total": 56,
+        "noise_sigma": 5.464891456088204,
+        "sp_fraction": 0.011851181364609937,
+        "blur_sigma": 2.9855037591230547
+      },
+      "filter": "Wiener sigma=2.99 K=0.001",
+      "before": {
+        "psnr": 24.0446285722141,
+        "ssim": 0.6655624654813049
+      },
+      "after": {
+        "psnr": 26.115223830953607,
+        "ssim": 0.7728479083954701
+      }
+    },
+    "lisa_mixed": {
+      "reference": "lisa",
+      "diagnosis": {
+        "type": "mixed",
+        "votes": {
+          "clean": 0,
+          "gaussian": 0,
+          "salt_pepper": 0,
+          "blur": 0,
+          "mixed": 70
+        },
+        "patches_used": 70,
+        "patches_total": 70,
+        "noise_sigma": 15.748390570246116,
+        "sp_fraction": 0.041667501384792124,
+        "blur_sigma": 0.8587352490663109
+      },
+      "filter": "median 3 + bilateral (9, 40, 5)",
+      "before": {
+        "psnr": 17.68674489458139,
+        "ssim": 0.16104467493977845
+      },
+      "after": {
+        "psnr": 33.592375508559876,
+        "ssim": 0.8642122403660503
+      }
+    }
+  }
+}

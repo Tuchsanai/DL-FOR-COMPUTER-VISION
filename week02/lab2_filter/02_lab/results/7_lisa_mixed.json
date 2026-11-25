@@ -1,0 +1,129 @@
+{
+  "damaged_image": "lisa_mixed.png",
+  "original_image": "lisa.jpg",
+  "zoom_region": {
+    "row0": 380,
+    "col0": 300,
+    "size": 160
+  },
+  "damaged": {
+    "psnr": 17.6867,
+    "ssim": 0.161
+  },
+  "pipelines": {
+    "A": {
+      "order": [
+        "median 3x3",
+        "bilateral 9,40,5",
+        "unsharp 0.3"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "filter": "median 3x3",
+          "psnr": 30.5793,
+          "ssim": 0.6686,
+          "psnr_change": 12.8926
+        },
+        {
+          "step": 2,
+          "filter": "bilateral 9,40,5",
+          "psnr": 33.5924,
+          "ssim": 0.8642,
+          "psnr_change": 3.0131
+        },
+        {
+          "step": 3,
+          "filter": "unsharp 0.3",
+          "psnr": 33.7962,
+          "ssim": 0.8634,
+          "psnr_change": 0.2039
+        }
+      ],
+      "final": {
+        "psnr": 33.7962,
+        "ssim": 0.8634
+      }
+    },
+    "B": {
+      "order": [
+        "median 3x3",
+        "NLM h=10"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "filter": "median 3x3",
+          "psnr": 30.5793,
+          "ssim": 0.6686,
+          "psnr_change": 12.8926
+        },
+        {
+          "step": 2,
+          "filter": "NLM h=10",
+          "psnr": 33.3014,
+          "ssim": 0.8643,
+          "psnr_change": 2.7221
+        }
+      ],
+      "final": {
+        "psnr": 33.3014,
+        "ssim": 0.8643
+      }
+    },
+    "C": {
+      "order": [
+        "gaussian 5x5",
+        "median 3x3"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "filter": "gaussian 5x5",
+          "psnr": 27.3965,
+          "ssim": 0.5509,
+          "psnr_change": 9.7097
+        },
+        {
+          "step": 2,
+          "filter": "median 3x3",
+          "psnr": 28.8496,
+          "ssim": 0.6413,
+          "psnr_change": 1.4532
+        }
+      ],
+      "final": {
+        "psnr": 28.8496,
+        "ssim": 0.6413
+      }
+    },
+    "D": {
+      "order": [
+        "bilateral 9,40,5",
+        "median 3x3"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "filter": "bilateral 9,40,5",
+          "psnr": 18.4151,
+          "ssim": 0.2701,
+          "psnr_change": 0.7284
+        },
+        {
+          "step": 2,
+          "filter": "median 3x3",
+          "psnr": 33.357,
+          "ssim": 0.8369,
+          "psnr_change": 14.9418
+        }
+      ],
+      "final": {
+        "psnr": 33.357,
+        "ssim": 0.8369
+      }
+    }
+  },
+  "best_final_psnr": "A",
+  "best_final_ssim": "B"
+}

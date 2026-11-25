@@ -1,0 +1,27 @@
+{
+  "image": "data/page_hard.png",
+  "rows": [
+    545,
+    640
+  ],
+  "feat": "hog",
+  "clf": "svm",
+  "use_meta": true,
+  "n_features": 327,
+  "cv_random5": 0.9712,
+  "cv_leave_font_out": 0.9411,
+  "cv_per_font": {
+    "0": 0.9677,
+    "1": 0.9532,
+    "2": 0.871,
+    "3": 0.971,
+    "4": 0.95,
+    "5": 0.9339
+  },
+  "n_chars": 26,
+  "pred": "LearnedbInarIserQRSTUVWXYZ",
+  "truth": "LearnedbinariserQRSTUVWXYZ",
+  "edit_distance": 2,
+  "char_accuracy": 0.9231,
+  "seconds": 6.9
+}

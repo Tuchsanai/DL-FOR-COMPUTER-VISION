@@ -1,0 +1,27 @@
+{
+  "image": "data/page_shaded.png",
+  "rows": [
+    545,
+    640
+  ],
+  "feat": "pixel",
+  "clf": "knn",
+  "use_meta": true,
+  "n_features": 259,
+  "cv_random5": 0.9618,
+  "cv_leave_font_out": 0.9199,
+  "cv_per_font": {
+    "0": 0.9516,
+    "1": 0.9129,
+    "2": 0.8532,
+    "3": 0.9403,
+    "4": 0.9323,
+    "5": 0.929
+  },
+  "n_chars": 25,
+  "pred": "Threshold0123456789OpenCV",
+  "truth": "Threshold0123456789OpenCV",
+  "edit_distance": 0,
+  "char_accuracy": 1.0,
+  "seconds": 0.2
+}

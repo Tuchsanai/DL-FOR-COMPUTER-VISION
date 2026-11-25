@@ -1,0 +1,131 @@
+{
+  "split_column": 506,
+  "hue_ranges_step4": {
+    "yellow": [
+      [
+        18,
+        33
+      ]
+    ],
+    "green": [
+      [
+        45,
+        75
+      ]
+    ]
+  },
+  "images": {
+    "game0.jpg": {
+      "yellow": {
+        "left": {
+          "pixels": 78980,
+          "median_h": 23.0,
+          "median_h_after_v_division": 23.0,
+          "median_s": 181.0,
+          "median_v": 228.0,
+          "median_bgr": [
+            64.0,
+            189.0,
+            228.0
+          ]
+        },
+        "right": {
+          "pixels": 88274,
+          "median_h": 23.0,
+          "median_h_after_v_division": 23.0,
+          "median_s": 181.0,
+          "median_v": 227.0,
+          "median_bgr": [
+            64.0,
+            186.0,
+            227.0
+          ]
+        },
+        "left_minus_right_h": 0.0
+      },
+      "green": {
+        "left": {
+          "pixels": 33845,
+          "median_h": 61.0,
+          "median_h_after_v_division": 61.0,
+          "median_s": 181.0,
+          "median_v": 187.0,
+          "median_bgr": [
+            55.0,
+            187.0,
+            52.0
+          ]
+        },
+        "right": {
+          "pixels": 38602,
+          "median_h": 61.0,
+          "median_h_after_v_division": 61.0,
+          "median_s": 180.0,
+          "median_v": 184.0,
+          "median_bgr": [
+            56.0,
+            184.0,
+            52.0
+          ]
+        },
+        "left_minus_right_h": 0.0
+      }
+    },
+    "game0_twolights.jpg": {
+      "yellow": {
+        "left": {
+          "pixels": 78980,
+          "median_h": 23.0,
+          "median_h_after_v_division": 24.0,
+          "median_s": 201.0,
+          "median_v": 120.0,
+          "median_bgr": [
+            26.0,
+            100.0,
+            120.0
+          ]
+        },
+        "right": {
+          "pixels": 88274,
+          "median_h": 35.0,
+          "median_h_after_v_division": 35.0,
+          "median_s": 165.0,
+          "median_v": 101.0,
+          "median_bgr": [
+            35.0,
+            99.0,
+            89.0
+          ]
+        },
+        "left_minus_right_h": -12.0
+      },
+      "green": {
+        "left": {
+          "pixels": 33845,
+          "median_h": 56.0,
+          "median_h_after_v_division": 56.0,
+          "median_s": 200.0,
+          "median_v": 123.0,
+          "median_bgr": [
+            25.0,
+            123.0,
+            37.0
+          ]
+        },
+        "right": {
+          "pixels": 38602,
+          "median_h": 63.0,
+          "median_h_after_v_division": 63.0,
+          "median_s": 199.0,
+          "median_v": 120.0,
+          "median_bgr": [
+            36.0,
+            120.0,
+            26.0
+          ]
+        },
+        "left_minus_right_h": -7.0
+      }
+    }
+  }
+}

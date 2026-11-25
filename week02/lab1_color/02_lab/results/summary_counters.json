@@ -1,0 +1,646 @@
+{
+ "images": [
+  "game0.jpg",
+  "game0_dim.jpg",
+  "game0_warm.jpg",
+  "game0_shadow.jpg",
+  "game0_spot.jpg",
+  "game0_twolights.jpg"
+ ],
+ "synthetic_training_seconds": 1.42,
+ "methods": {
+  "3 \u00b7 fixed HSV + erosion 25": {
+   "images": {
+    "game0.jpg": {
+     "total": 153,
+     "colours_right": 5,
+     "counts": {
+      "red": 33,
+      "yellow": 43,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 0,
+     "colours_right": 0,
+     "counts": {
+      "red": 0,
+      "yellow": 0,
+      "green": 0,
+      "cyan": 0,
+      "blue": 0,
+      "purple": 0
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 119,
+     "colours_right": 3,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 28,
+      "blue": 0,
+      "purple": 0
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 120,
+     "colours_right": 0,
+     "counts": {
+      "red": 23,
+      "yellow": 35,
+      "green": 14,
+      "cyan": 9,
+      "blue": 23,
+      "purple": 16
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 101,
+     "colours_right": 0,
+     "counts": {
+      "red": 18,
+      "yellow": 25,
+      "green": 14,
+      "cyan": 9,
+      "blue": 20,
+      "purple": 15
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 105,
+     "colours_right": 1,
+     "counts": {
+      "red": 23,
+      "yellow": 19,
+      "green": 18,
+      "cyan": 19,
+      "blue": 16,
+      "purple": 10
+     }
+    }
+   },
+   "images_all_right": 0,
+   "mean_seconds": 0.04
+  },
+  "4 \u00b7 fixed HSV + distance transform": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 0,
+     "colours_right": 0,
+     "counts": {
+      "red": 0,
+      "yellow": 0,
+      "green": 0,
+      "cyan": 0,
+      "blue": 0,
+      "purple": 0
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 119,
+     "colours_right": 3,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 26,
+      "blue": 2,
+      "purple": 0
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 120,
+     "colours_right": 0,
+     "counts": {
+      "red": 26,
+      "yellow": 34,
+      "green": 15,
+      "cyan": 9,
+      "blue": 21,
+      "purple": 15
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 110,
+     "colours_right": 0,
+     "counts": {
+      "red": 22,
+      "yellow": 28,
+      "green": 14,
+      "cyan": 9,
+      "blue": 21,
+      "purple": 16
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 116,
+     "colours_right": 1,
+     "counts": {
+      "red": 24,
+      "yellow": 21,
+      "green": 18,
+      "cyan": 21,
+      "blue": 19,
+      "purple": 13
+     }
+    }
+   },
+   "images_all_right": 1,
+   "mean_seconds": 0.05
+  },
+  "5 \u00b7 k-means (a*, b*) + distance transform": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": [
+      14,
+      18,
+      19,
+      26,
+      33,
+      40
+     ]
+    },
+    "game0_dim.jpg": {
+     "total": 0,
+     "colours_right": 0,
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "game0_warm.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": [
+      14,
+      18,
+      19,
+      26,
+      33,
+      40
+     ]
+    },
+    "game0_shadow.jpg": {
+     "total": 131,
+     "colours_right": 0,
+     "counts": [
+      11,
+      16,
+      16,
+      22,
+      30,
+      36
+     ]
+    },
+    "game0_spot.jpg": {
+     "total": 117,
+     "colours_right": 0,
+     "counts": [
+      9,
+      15,
+      16,
+      21,
+      25,
+      31
+     ]
+    },
+    "game0_twolights.jpg": {
+     "total": 152,
+     "colours_right": 1,
+     "counts": [
+      14,
+      20,
+      25,
+      25,
+      30,
+      38
+     ]
+    }
+   },
+   "images_all_right": 2,
+   "mean_seconds": 0.09
+  },
+  "5 \u00b7 Gaussian mixture (a*, b*) + distance transform": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": [
+      14,
+      18,
+      19,
+      26,
+      33,
+      40
+     ]
+    },
+    "game0_dim.jpg": {
+     "total": 0,
+     "colours_right": 0,
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "game0_warm.jpg": {
+     "total": 150,
+     "colours_right": 2,
+     "counts": [
+      0,
+      19,
+      26,
+      32,
+      33,
+      40
+     ]
+    },
+    "game0_shadow.jpg": {
+     "total": 131,
+     "colours_right": 0,
+     "counts": [
+      11,
+      16,
+      16,
+      22,
+      30,
+      36
+     ]
+    },
+    "game0_spot.jpg": {
+     "total": 118,
+     "colours_right": 0,
+     "counts": [
+      9,
+      15,
+      16,
+      22,
+      25,
+      31
+     ]
+    },
+    "game0_twolights.jpg": {
+     "total": 151,
+     "colours_right": 3,
+     "counts": [
+      18,
+      18,
+      20,
+      26,
+      29,
+      40
+     ]
+    }
+   },
+   "images_all_right": 1,
+   "mean_seconds": 0.21
+  },
+  "8 \u00b7 GP flat-field + fixed HSV": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 140,
+     "colours_right": 3,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 26,
+      "blue": 23,
+      "purple": 0
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 151,
+     "colours_right": 5,
+     "counts": {
+      "red": 33,
+      "yellow": 41,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 143,
+     "colours_right": 2,
+     "counts": {
+      "red": 33,
+      "yellow": 28,
+      "green": 18,
+      "cyan": 24,
+      "blue": 25,
+      "purple": 15
+     }
+    }
+   },
+   "images_all_right": 3,
+   "mean_seconds": 0.11
+  },
+  "9 \u00b7 GP flat-field + von Mises mixture": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 159,
+     "colours_right": 1,
+     "counts": {
+      "red": 33,
+      "yellow": 23,
+      "green": 25,
+      "cyan": 18,
+      "blue": 40,
+      "purple": 20
+     }
+    }
+   },
+   "images_all_right": 5,
+   "mean_seconds": 0.18
+  },
+  "challenge solution \u00b7 per-channel GP flat-field + von Mises": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    }
+   },
+   "images_all_right": 6,
+   "mean_seconds": 0.1
+  },
+  "11 \u00b7 ExtraTrees trained on synthetic scenes": {
+   "images": {
+    "game0.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_dim.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_warm.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_shadow.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_spot.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    },
+    "game0_twolights.jpg": {
+     "total": 150,
+     "colours_right": 6,
+     "counts": {
+      "red": 33,
+      "yellow": 40,
+      "green": 18,
+      "cyan": 14,
+      "blue": 26,
+      "purple": 19
+     }
+    }
+   },
+   "images_all_right": 6,
+   "mean_seconds": 1.04
+  }
+ },
+ "calibration_chart_image": {
+  "total": 150,
+  "colours_right": 6,
+  "seconds": 0.12,
+  "uncorrected": {
+   "total": 51,
+   "colours_right": 2
+  }
+ }
+}

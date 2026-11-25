@@ -1,0 +1,40 @@
+{
+ "target": [
+  29.0,
+  0.87
+ ],
+ "motion_length_estimate": 8.667,
+ "motion_length_used": 9,
+ "K": 0.01,
+ "rows": {
+  "damaged": [
+   19.48,
+   0.311
+  ],
+  "1 repair impulses (3.0% of pixels)": [
+   25.48,
+   0.657
+  ],
+  "2 BM3D h=6": [
+   26.26,
+   0.856
+  ],
+  "3 Wiener, motion PSF 9 px, K=0.01": [
+   29.64,
+   0.793
+  ],
+  "4 bilateral 9,40,5": [
+   30.91,
+   0.891
+  ],
+  "simple: median 3 -> Wiener motion -> bilateral 9,60,5": [
+   29.59,
+   0.873
+  ],
+  "step 7 pipeline: median 3 -> bilateral 9,40,5": [
+   26.03,
+   0.849
+  ]
+ },
+ "pass": true
+}

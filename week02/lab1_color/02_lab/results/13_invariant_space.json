@@ -1,0 +1,781 @@
+{
+  "real_images": [
+    "game0.jpg",
+    "game0_dim.jpg",
+    "game0_warm.jpg",
+    "game0_shadow.jpg",
+    "game0_spot.jpg",
+    "game0_twolights.jpg"
+  ],
+  "ball_pixels_in_game0": 627411,
+  "s_min": 90,
+  "v_min": 90,
+  "pixels_per_image": 5000,
+  "synth_pixels": 80000,
+  "k": 6,
+  "truth_counts": {
+    "red": 33,
+    "yellow": 40,
+    "green": 18,
+    "cyan": 14,
+    "blue": 26,
+    "purple": 19
+  },
+  "pca_explained_variance_ratio": [
+    0.4226,
+    0.2611
+  ],
+  "spaces": {
+    "bgr": {
+      "dims": 3,
+      "fisher_ratio": 1.304,
+      "macro_f1_pooled": 0.5672,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.588,
+        "game0_dim.jpg": 0.1964,
+        "game0_warm.jpg": 0.6743,
+        "game0_shadow.jpg": 0.5555,
+        "game0_spot.jpg": 0.531,
+        "game0_twolights.jpg": 0.5437
+      },
+      "macro_f1_mean": 0.5148,
+      "macro_f1_min": 0.1964,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 0,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 40,
+            "blue": 0,
+            "purple": 52
+          },
+          "total": 150,
+          "abs_error": 118
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 91,
+            "yellow": 0,
+            "green": 0,
+            "cyan": 0,
+            "blue": 58,
+            "purple": 0
+          },
+          "total": 149,
+          "abs_error": 181
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 0,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 40,
+            "blue": 27,
+            "purple": 52
+          },
+          "total": 177,
+          "abs_error": 93
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 41,
+            "yellow": 19,
+            "green": 33,
+            "cyan": 27,
+            "blue": 24,
+            "purple": 31
+          },
+          "total": 175,
+          "abs_error": 71
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 50,
+            "yellow": 12,
+            "green": 34,
+            "cyan": 27,
+            "blue": 24,
+            "purple": 26
+          },
+          "total": 173,
+          "abs_error": 83
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 52,
+            "yellow": 8,
+            "green": 53,
+            "cyan": 28,
+            "blue": 33,
+            "purple": 16
+          },
+          "total": 190,
+          "abs_error": 110
+        }
+      },
+      "count_abs_error_total": 656,
+      "kmeans_centers": [
+        [
+          71.2782,
+          52.5929,
+          18.5563
+        ],
+        [
+          51.748,
+          172.4801,
+          213.8994
+        ],
+        [
+          164.267,
+          118.3023,
+          30.551
+        ],
+        [
+          30.1607,
+          33.9859,
+          79.2595
+        ],
+        [
+          85.1758,
+          36.5192,
+          168.7514
+        ],
+        [
+          39.8517,
+          135.3092,
+          74.5735
+        ]
+      ],
+      "cluster_to_color": [
+        5,
+        2,
+        4,
+        1,
+        6,
+        3
+      ]
+    },
+    "lab_ab": {
+      "dims": 2,
+      "fisher_ratio": 4.296,
+      "macro_f1_pooled": 0.6231,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.4931,
+        "game0_dim.jpg": 0.7473,
+        "game0_warm.jpg": 0.463,
+        "game0_shadow.jpg": 0.6236,
+        "game0_spot.jpg": 0.6401,
+        "game0_twolights.jpg": 0.6447
+      },
+      "macro_f1_mean": 0.602,
+      "macro_f1_min": 0.463,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 0,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 33,
+            "blue": 14,
+            "purple": 45
+          },
+          "total": 150,
+          "abs_error": 90
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 41,
+            "green": 18,
+            "cyan": 0,
+            "blue": 40,
+            "purple": 19
+          },
+          "total": 151,
+          "abs_error": 29
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 19,
+            "yellow": 40,
+            "green": 32,
+            "cyan": 52,
+            "blue": 26,
+            "purple": 0
+          },
+          "total": 169,
+          "abs_error": 85
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 23,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 20,
+            "blue": 21,
+            "purple": 39
+          },
+          "total": 161,
+          "abs_error": 41
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 26,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 23,
+            "purple": 37
+          },
+          "total": 158,
+          "abs_error": 28
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 35,
+            "yellow": 37,
+            "green": 34,
+            "cyan": 14,
+            "blue": 34,
+            "purple": 26
+          },
+          "total": 180,
+          "abs_error": 36
+        }
+      },
+      "count_abs_error_total": 309,
+      "kmeans_centers": [
+        [
+          -42.2887,
+          36.2751
+        ],
+        [
+          32.5506,
+          -39.3307
+        ],
+        [
+          0.9316,
+          48.1251
+        ],
+        [
+          28.1113,
+          11.0682
+        ],
+        [
+          -6.6256,
+          -19.4869
+        ],
+        [
+          56.6959,
+          33.4222
+        ]
+      ],
+      "cluster_to_color": [
+        3,
+        6,
+        2,
+        1,
+        5,
+        4
+      ]
+    },
+    "log_chroma": {
+      "dims": 2,
+      "fisher_ratio": 10.102,
+      "macro_f1_pooled": 0.9155,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.9273,
+        "game0_dim.jpg": 0.9272,
+        "game0_warm.jpg": 0.8841,
+        "game0_shadow.jpg": 0.9353,
+        "game0_spot.jpg": 0.9284,
+        "game0_twolights.jpg": 0.8893
+      },
+      "macro_f1_mean": 0.9152,
+      "macro_f1_min": 0.8841,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 26,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 162,
+          "abs_error": 12
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 19,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 155,
+          "abs_error": 5
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 39,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 175,
+          "abs_error": 25
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 21,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 157,
+          "abs_error": 7
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 18,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 154,
+          "abs_error": 4
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 39,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 175,
+          "abs_error": 25
+        }
+      },
+      "count_abs_error_total": 78,
+      "kmeans_centers": [
+        [
+          0.2142,
+          -1.5565
+        ],
+        [
+          1.2321,
+          1.2704
+        ],
+        [
+          -1.1369,
+          0.1722
+        ],
+        [
+          0.7287,
+          -0.8394
+        ],
+        [
+          0.2098,
+          1.6447
+        ],
+        [
+          -1.2803,
+          -1.2394
+        ]
+      ],
+      "cluster_to_color": [
+        4,
+        6,
+        2,
+        5,
+        1,
+        3
+      ]
+    },
+    "lab_ab_white": {
+      "dims": 2,
+      "fisher_ratio": 14.479,
+      "macro_f1_pooled": 0.992,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.9958,
+        "game0_dim.jpg": 0.9913,
+        "game0_warm.jpg": 0.9914,
+        "game0_shadow.jpg": 0.9916,
+        "game0_spot.jpg": 0.9919,
+        "game0_twolights.jpg": 0.9903
+      },
+      "macro_f1_mean": 0.9921,
+      "macro_f1_min": 0.9903,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        }
+      },
+      "count_abs_error_total": 0,
+      "kmeans_centers": [
+        [
+          -2.6093,
+          59.5122
+        ],
+        [
+          52.8837,
+          28.3434
+        ],
+        [
+          15.2211,
+          -51.5503
+        ],
+        [
+          60.3426,
+          -40.1893
+        ],
+        [
+          -25.1925,
+          -20.143
+        ],
+        [
+          -55.3687,
+          48.5685
+        ]
+      ],
+      "cluster_to_color": [
+        2,
+        1,
+        5,
+        6,
+        4,
+        3
+      ]
+    },
+    "pca12": {
+      "dims": 2,
+      "fisher_ratio": 6.155,
+      "macro_f1_pooled": 0.7814,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.7746,
+        "game0_dim.jpg": 0.76,
+        "game0_warm.jpg": 0.7687,
+        "game0_shadow.jpg": 0.7899,
+        "game0_spot.jpg": 0.7813,
+        "game0_twolights.jpg": 0.7971
+      },
+      "macro_f1_mean": 0.7786,
+      "macro_f1_min": 0.76,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 24,
+            "green": 58,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 174,
+          "abs_error": 56
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 57,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 41
+          },
+          "total": 189,
+          "abs_error": 39
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 58,
+            "cyan": 26,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 202,
+          "abs_error": 52
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 50,
+            "green": 45,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 22
+          },
+          "total": 190,
+          "abs_error": 40
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 52,
+            "green": 34,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 24
+          },
+          "total": 183,
+          "abs_error": 33
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 45,
+            "green": 43,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 180,
+          "abs_error": 30
+        }
+      },
+      "count_abs_error_total": 250,
+      "kmeans_centers": [
+        [
+          -2.4907,
+          0.9081
+        ],
+        [
+          1.949,
+          -0.8299
+        ],
+        [
+          -1.6585,
+          -2.3072
+        ],
+        [
+          1.4566,
+          2.5218
+        ],
+        [
+          3.8837,
+          -0.4584
+        ],
+        [
+          -0.8833,
+          2.3535
+        ]
+      ],
+      "cluster_to_color": [
+        6,
+        2,
+        1,
+        4,
+        3,
+        5
+      ]
+    },
+    "lda12": {
+      "dims": 2,
+      "fisher_ratio": 17.168,
+      "macro_f1_pooled": 0.9953,
+      "macro_f1_per_image": {
+        "game0.jpg": 0.9967,
+        "game0_dim.jpg": 0.9968,
+        "game0_warm.jpg": 0.9946,
+        "game0_shadow.jpg": 0.9964,
+        "game0_spot.jpg": 0.995,
+        "game0_twolights.jpg": 0.9924
+      },
+      "macro_f1_mean": 0.9953,
+      "macro_f1_min": 0.9924,
+      "counts_per_image": {
+        "game0.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_dim.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_warm.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_shadow.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_spot.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        },
+        "game0_twolights.jpg": {
+          "counts": {
+            "red": 33,
+            "yellow": 40,
+            "green": 18,
+            "cyan": 14,
+            "blue": 26,
+            "purple": 19
+          },
+          "total": 150,
+          "abs_error": 0
+        }
+      },
+      "count_abs_error_total": 0,
+      "kmeans_centers": [
+        [
+          3.3757,
+          -4.2207
+        ],
+        [
+          -2.9642,
+          4.3025
+        ],
+        [
+          -2.996,
+          -4.6689
+        ],
+        [
+          -6.6637,
+          0.3938
+        ],
+        [
+          2.9324,
+          4.5239
+        ],
+        [
+          5.0429,
+          -1.3613
+        ]
+      ],
+      "cluster_to_color": [
+        5,
+        2,
+        6,
+        1,
+        3,
+        4
+      ]
+    }
+  },
+  "elapsed_seconds": 6.5
+}

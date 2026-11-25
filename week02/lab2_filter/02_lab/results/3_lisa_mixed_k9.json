@@ -1,0 +1,40 @@
+{
+  "noisy_image": "lisa_mixed.png",
+  "original_image": "lisa.jpg",
+  "ksize": 9,
+  "gaussian_sigma": 1.7,
+  "bilateral": {
+    "d": 9,
+    "sigmaColor": 50,
+    "sigmaSpace": 50
+  },
+  "zoom_region": {
+    "row0": 424,
+    "col0": 266,
+    "size": 200
+  },
+  "metrics": {
+    "noisy": {
+      "psnr": 17.6867,
+      "ssim": 0.161
+    },
+    "box": {
+      "psnr": 28.9524,
+      "ssim": 0.7447
+    },
+    "gaussian": {
+      "psnr": 29.2112,
+      "ssim": 0.7046
+    },
+    "median": {
+      "psnr": 31.7699,
+      "ssim": 0.8373
+    },
+    "bilateral": {
+      "psnr": 18.458,
+      "ssim": 0.2823
+    }
+  },
+  "best_psnr": "median",
+  "best_ssim": "median"
+}

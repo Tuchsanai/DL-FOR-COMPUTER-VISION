@@ -1,0 +1,373 @@
+{
+  "image": "game0.jpg",
+  "panel_rows": 800,
+  "blur": "Gaussian 5x5",
+  "s_min": 90,
+  "v_min": 90,
+  "ball_pixels": 650676,
+  "n_sample": 20000,
+  "seed": 0,
+  "k_selection": [
+    {
+      "k": 2,
+      "silhouette": 0.5165,
+      "bic": 394348.3
+    },
+    {
+      "k": 3,
+      "silhouette": 0.5544,
+      "bic": 378736.1
+    },
+    {
+      "k": 4,
+      "silhouette": 0.5642,
+      "bic": 361518.9
+    },
+    {
+      "k": 5,
+      "silhouette": 0.6235,
+      "bic": 344948.3
+    },
+    {
+      "k": 6,
+      "silhouette": 0.6682,
+      "bic": 337556.5
+    },
+    {
+      "k": 7,
+      "silhouette": 0.6292,
+      "bic": 331149.6
+    },
+    {
+      "k": 8,
+      "silhouette": 0.6151,
+      "bic": 329420.4
+    },
+    {
+      "k": 9,
+      "silhouette": 0.6204,
+      "bic": 324514.4
+    },
+    {
+      "k": 10,
+      "silhouette": 0.6029,
+      "bic": 323359.3
+    }
+  ],
+  "best_k_silhouette": 6,
+  "best_k_bic": 10,
+  "k_final": 6,
+  "peak_window": 61,
+  "peak_min": 8.0,
+  "peak_sigma": 2.0,
+  "truth_sorted": [
+    14,
+    18,
+    19,
+    26,
+    33,
+    40
+  ],
+  "comparison": [
+    {
+      "space": "BGR",
+      "method": "kmeans",
+      "counts_sorted": [
+        18,
+        19,
+        27,
+        33,
+        40,
+        40
+      ],
+      "total": 177,
+      "abs_error_sum": 27,
+      "match": false,
+      "cluster_pixels": [
+        152228,
+        72737,
+        162172,
+        109553,
+        78614,
+        75372
+      ],
+      "cluster_counts": [
+        33,
+        18,
+        40,
+        40,
+        27,
+        19
+      ]
+    },
+    {
+      "space": "BGR",
+      "method": "gmm",
+      "counts_sorted": [
+        10,
+        18,
+        19,
+        33,
+        40,
+        40
+      ],
+      "total": 160,
+      "abs_error_sum": 18,
+      "match": false,
+      "cluster_pixels": [
+        175077,
+        140491,
+        117113,
+        72016,
+        83499,
+        62480
+      ],
+      "cluster_counts": [
+        33,
+        40,
+        40,
+        18,
+        19,
+        10
+      ]
+    },
+    {
+      "space": "Lab",
+      "method": "kmeans",
+      "counts_sorted": [
+        14,
+        18,
+        19,
+        26,
+        33,
+        40
+      ],
+      "total": 150,
+      "abs_error_sum": 0,
+      "match": true,
+      "cluster_pixels": [
+        76485,
+        167808,
+        124606,
+        73094,
+        145678,
+        63005
+      ],
+      "cluster_counts": [
+        19,
+        40,
+        26,
+        18,
+        33,
+        14
+      ]
+    },
+    {
+      "space": "Lab",
+      "method": "gmm",
+      "counts_sorted": [
+        14,
+        18,
+        19,
+        26,
+        33,
+        40
+      ],
+      "total": 150,
+      "abs_error_sum": 0,
+      "match": true,
+      "cluster_pixels": [
+        125426,
+        188550,
+        114123,
+        64336,
+        73051,
+        85190
+      ],
+      "cluster_counts": [
+        33,
+        40,
+        26,
+        14,
+        18,
+        19
+      ]
+    },
+    {
+      "space": "ab",
+      "method": "kmeans",
+      "counts_sorted": [
+        14,
+        18,
+        19,
+        26,
+        33,
+        40
+      ],
+      "total": 150,
+      "abs_error_sum": 0,
+      "match": true,
+      "cluster_pixels": [
+        174564,
+        121706,
+        73071,
+        138875,
+        78230,
+        64230
+      ],
+      "cluster_counts": [
+        40,
+        26,
+        18,
+        33,
+        19,
+        14
+      ]
+    },
+    {
+      "space": "ab",
+      "method": "gmm",
+      "counts_sorted": [
+        14,
+        18,
+        19,
+        26,
+        33,
+        40
+      ],
+      "total": 150,
+      "abs_error_sum": 0,
+      "match": true,
+      "cluster_pixels": [
+        73063,
+        84098,
+        178729,
+        135333,
+        116794,
+        62659
+      ],
+      "cluster_counts": [
+        18,
+        19,
+        40,
+        33,
+        26,
+        14
+      ]
+    }
+  ],
+  "gmm_ab": {
+    "prob_threshold": 0.9,
+    "edge_px": 5,
+    "uncertain_fraction": 0.0092,
+    "uncertain_pixels": 5954,
+    "uncertain_at_edge_pct": 99.93,
+    "all_ball_pixels_at_edge_pct": 31.04,
+    "uncertain_at_ballmask_edge_pct": 91.05,
+    "all_ball_pixels_at_ballmask_edge_pct": 28.75,
+    "clusters": [
+      {
+        "cluster": 0,
+        "mean_a": -57.07,
+        "mean_b": 50.2,
+        "weight": 0.1093,
+        "major_axis": 79.26,
+        "minor_axis": 3.48,
+        "axis_ratio": 22.75,
+        "angle_deg": 132.5,
+        "pixels": 73063,
+        "mean_bgr": [
+          56.4,
+          182.3,
+          53.1
+        ],
+        "uncertain_pct": 0.01
+      },
+      {
+        "cluster": 1,
+        "mean_a": 61.04,
+        "mean_b": -42.01,
+        "weight": 0.1326,
+        "major_axis": 62.67,
+        "minor_axis": 10.28,
+        "axis_ratio": 6.1,
+        "angle_deg": 165.3,
+        "pixels": 84098,
+        "mean_bgr": [
+          175.4,
+          49.4,
+          166.9
+        ],
+        "uncertain_pct": 0.77
+      },
+      {
+        "cluster": 2,
+        "mean_a": 0.57,
+        "mean_b": 60.82,
+        "weight": 0.2754,
+        "major_axis": 69.92,
+        "minor_axis": 23.02,
+        "axis_ratio": 3.04,
+        "angle_deg": 121.5,
+        "pixels": 178729,
+        "mean_bgr": [
+          63.6,
+          181.0,
+          215.5
+        ],
+        "uncertain_pct": 0.51
+      },
+      {
+        "cluster": 3,
+        "mean_a": 56.12,
+        "mean_b": 31.23,
+        "weight": 0.2061,
+        "major_axis": 63.89,
+        "minor_axis": 9.97,
+        "axis_ratio": 6.41,
+        "angle_deg": 49.8,
+        "pixels": 135333,
+        "mean_bgr": [
+          45.6,
+          33.9,
+          179.3
+        ],
+        "uncertain_pct": 1.42
+      },
+      {
+        "cluster": 4,
+        "mean_a": 17.83,
+        "mean_b": -55.92,
+        "weight": 0.1795,
+        "major_axis": 38.37,
+        "minor_axis": 25.25,
+        "axis_ratio": 1.52,
+        "angle_deg": 156.0,
+        "pixels": 116794,
+        "mean_bgr": [
+          189.0,
+          92.2,
+          30.9
+        ],
+        "uncertain_pct": 1.77
+      },
+      {
+        "cluster": 5,
+        "mean_a": -23.8,
+        "mean_b": -23.16,
+        "weight": 0.0971,
+        "major_axis": 33.29,
+        "minor_axis": 11.46,
+        "axis_ratio": 2.91,
+        "angle_deg": 178.5,
+        "pixels": 62659,
+        "mean_bgr": [
+          195.9,
+          169.3,
+          38.2
+        ],
+        "uncertain_pct": 0.64
+      }
+    ]
+  }
+}

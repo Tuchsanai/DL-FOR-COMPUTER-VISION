@@ -1,0 +1,141 @@
+{
+  "pieces_found": {
+    "normal": 192,
+    "val": 192,
+    "test": 192
+  },
+  "anomalies": {
+    "normal": 0,
+    "val": 12,
+    "test": 12
+  },
+  "anomaly_kinds": {
+    "normal": {},
+    "val": {
+      "brown": 2,
+      "between": 4,
+      "yellowish": 3,
+      "bluish": 3
+    },
+    "test": {
+      "yellowish": 3,
+      "between": 4,
+      "bluish": 3,
+      "brown": 2
+    }
+  },
+  "normal_mean_lab": [
+    46.82,
+    -26.894,
+    28.077
+  ],
+  "gmm": {
+    "weights": [
+      0.5208,
+      0.4792
+    ],
+    "means_lab": [
+      [
+        40.397,
+        -20.194,
+        18.188
+      ],
+      [
+        53.8,
+        -34.177,
+        38.827
+      ]
+    ]
+  },
+  "all_normal_baseline_accuracy_test": 0.9375,
+  "methods": {
+    "euclidean": {
+      "threshold_from_val": 20.8432,
+      "val_f1_at_threshold": 0.4762,
+      "val_average_precision": 0.3815,
+      "test_average_precision": 0.4119,
+      "test_auroc": 0.5861,
+      "caught": 4,
+      "false_alarm": 8,
+      "missed": 8,
+      "true_normal": 172,
+      "precision": 0.3333,
+      "recall": 0.3333,
+      "f1": 0.3333,
+      "accuracy": 0.9167,
+      "missed_kinds": {
+        "yellowish": 3,
+        "between": 4,
+        "bluish": 1
+      },
+      "false_alarm_kinds": {
+        "A": 8
+      }
+    },
+    "mahalanobis": {
+      "threshold_from_val": 3.7043,
+      "val_f1_at_threshold": 0.8571,
+      "val_average_precision": 0.7776,
+      "test_average_precision": 0.6454,
+      "test_auroc": 0.8046,
+      "caught": 7,
+      "false_alarm": 0,
+      "missed": 5,
+      "true_normal": 180,
+      "precision": 1.0,
+      "recall": 0.5833,
+      "f1": 0.7368,
+      "accuracy": 0.974,
+      "missed_kinds": {
+        "between": 4,
+        "bluish": 1
+      },
+      "false_alarm_kinds": {}
+    },
+    "gmm2": {
+      "threshold_from_val": 12.8861,
+      "val_f1_at_threshold": 1.0,
+      "val_average_precision": 1.0,
+      "test_average_precision": 0.9494,
+      "test_auroc": 0.9958,
+      "caught": 10,
+      "false_alarm": 1,
+      "missed": 2,
+      "true_normal": 179,
+      "precision": 0.9091,
+      "recall": 0.8333,
+      "f1": 0.8696,
+      "accuracy": 0.9844,
+      "missed_kinds": {
+        "between": 1,
+        "bluish": 1
+      },
+      "false_alarm_kinds": {
+        "A": 1
+      }
+    },
+    "isolation_forest": {
+      "threshold_from_val": 0.5623,
+      "val_f1_at_threshold": 0.8,
+      "val_average_precision": 0.8074,
+      "test_average_precision": 0.7209,
+      "test_auroc": 0.9815,
+      "caught": 11,
+      "false_alarm": 8,
+      "missed": 1,
+      "true_normal": 172,
+      "precision": 0.5789,
+      "recall": 0.9167,
+      "f1": 0.7097,
+      "accuracy": 0.9531,
+      "missed_kinds": {
+        "between": 1
+      },
+      "false_alarm_kinds": {
+        "A": 5,
+        "B": 3
+      }
+    }
+  },
+  "elapsed_seconds": 1.4
+}

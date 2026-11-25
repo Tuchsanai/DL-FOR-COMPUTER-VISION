@@ -1,0 +1,384 @@
+{
+  "radius": "r_eq",
+  "cov": "free",
+  "n_coins": 23,
+  "match_max_distance": 0.57,
+  "metal_counts": {
+    "copper": 7,
+    "gold": 8,
+    "silver": 8
+  },
+  "size_counts": {
+    "large": 8,
+    "medium": 8,
+    "small": 7
+  },
+  "radius_gmm": {
+    "bic": {
+      "1": 215.21,
+      "2": 205.94,
+      "3": 193.98,
+      "4": 199.66,
+      "5": 186.52,
+      "6": 192.77
+    },
+    "k": 5,
+    "groups": [
+      {
+        "group": 1,
+        "mean": 60.94,
+        "std": 1.74,
+        "count": 7,
+        "expected": 7.0,
+        "expected_sd": 0.0
+      },
+      {
+        "group": 2,
+        "mean": 75.23,
+        "std": 0.03,
+        "count": 1,
+        "expected": 1.0,
+        "expected_sd": 0.0
+      },
+      {
+        "group": 3,
+        "mean": 80.54,
+        "std": 0.31,
+        "count": 5,
+        "expected": 5.0,
+        "expected_sd": 0.0
+      },
+      {
+        "group": 4,
+        "mean": 87.35,
+        "std": 1.08,
+        "count": 2,
+        "expected": 2.0,
+        "expected_sd": 0.0
+      },
+      {
+        "group": 5,
+        "mean": 115.68,
+        "std": 4.51,
+        "count": 8,
+        "expected": 8.0,
+        "expected_sd": 0.0
+      }
+    ],
+    "most_uncertain": {
+      "id": "22",
+      "radius": 88.43,
+      "group": 4,
+      "prob": 1.0
+    }
+  },
+  "color_gmm": {
+    "bic": {
+      "1": 139.29,
+      "2": 8.63,
+      "3": -51.33,
+      "4": -35.62,
+      "5": -19.27,
+      "6": -4.07
+    },
+    "k": 3,
+    "groups": [
+      {
+        "group": 1,
+        "count": 8,
+        "a_mean": 128.8,
+        "b_mean": 130.9
+      },
+      {
+        "group": 2,
+        "count": 7,
+        "a_mean": 148.4,
+        "b_mean": 154.2
+      },
+      {
+        "group": 3,
+        "count": 8,
+        "a_mean": 133.6,
+        "b_mean": 161.2
+      }
+    ]
+  },
+  "ari": {
+    "radius_vs_metal": 0.8308,
+    "color_vs_metal": 1.0,
+    "radius_vs_color": 0.8308,
+    "radius_vs_size": 0.8308
+  },
+  "knn": {
+    "สี (a, b)": {
+      "correct": 23,
+      "total": 23,
+      "wrong": []
+    },
+    "รัศมี": {
+      "correct": 23,
+      "total": 23,
+      "wrong": []
+    },
+    "สี + รัศมี": {
+      "correct": 23,
+      "total": 23,
+      "wrong": []
+    }
+  },
+  "table": [
+    {
+      "id": "1",
+      "r_eq": 64.22,
+      "a": 149.27,
+      "b": 155.06,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "2",
+      "r_eq": 109.47,
+      "a": 128.82,
+      "b": 130.64,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "3",
+      "r_eq": 124.04,
+      "a": 129.09,
+      "b": 131.37,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "4",
+      "r_eq": 86.27,
+      "a": 133.67,
+      "b": 161.86,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 4,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "5",
+      "r_eq": 60.4,
+      "a": 148.81,
+      "b": 154.52,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "6",
+      "r_eq": 117.93,
+      "a": 128.95,
+      "b": 131.51,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "7",
+      "r_eq": 80.5,
+      "a": 133.22,
+      "b": 162.36,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 3,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "8",
+      "r_eq": 80.04,
+      "a": 133.48,
+      "b": 161.54,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 3,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "9",
+      "r_eq": 62.49,
+      "a": 147.55,
+      "b": 153.85,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "10",
+      "r_eq": 80.47,
+      "a": 133.57,
+      "b": 161.76,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 3,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "11",
+      "r_eq": 115.81,
+      "a": 128.65,
+      "b": 130.8,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "12",
+      "r_eq": 58.42,
+      "a": 148.48,
+      "b": 153.55,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "13",
+      "r_eq": 75.23,
+      "a": 133.96,
+      "b": 163.29,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 2,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "14",
+      "r_eq": 110.78,
+      "a": 128.68,
+      "b": 130.78,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "15",
+      "r_eq": 80.75,
+      "a": 133.44,
+      "b": 159.81,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 3,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "16",
+      "r_eq": 111.93,
+      "a": 128.62,
+      "b": 130.53,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "17",
+      "r_eq": 60.61,
+      "a": 149.8,
+      "b": 155.71,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "18",
+      "r_eq": 60.53,
+      "a": 147.66,
+      "b": 153.93,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    },
+    {
+      "id": "19",
+      "r_eq": 80.96,
+      "a": 133.72,
+      "b": 160.36,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 3,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "20",
+      "r_eq": 116.71,
+      "a": 128.79,
+      "b": 131.08,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "21",
+      "r_eq": 118.81,
+      "a": 128.47,
+      "b": 130.34,
+      "metal": "silver",
+      "size": "large",
+      "radius_group": 5,
+      "radius_prob": 1.0,
+      "color_group": 1
+    },
+    {
+      "id": "22",
+      "r_eq": 88.43,
+      "a": 133.52,
+      "b": 158.9,
+      "metal": "gold",
+      "size": "medium",
+      "radius_group": 4,
+      "radius_prob": 1.0,
+      "color_group": 3
+    },
+    {
+      "id": "23",
+      "r_eq": 59.88,
+      "a": 147.42,
+      "b": 152.74,
+      "metal": "copper",
+      "size": "small",
+      "radius_group": 1,
+      "radius_prob": 1.0,
+      "color_group": 2
+    }
+  ]
+}

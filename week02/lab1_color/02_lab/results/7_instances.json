@@ -1,0 +1,184 @@
+{
+  "image": "images/balloon.jpg",
+  "classmap": "results/6_classmap.png",
+  "settings": {
+    "open_kernel": 5,
+    "min_area": 2000,
+    "dt_window": 41,
+    "dt_min": 10,
+    "grad_sigma": 2,
+    "grad_max": 8,
+    "marker_erode": 9,
+    "marker_min_area": 1500,
+    "feather": 5
+  },
+  "pieces_before_split": [
+    {
+      "class_id": 1,
+      "class_name": "orange",
+      "area": 14251
+    },
+    {
+      "class_id": 1,
+      "class_name": "orange",
+      "area": 22564
+    },
+    {
+      "class_id": 2,
+      "class_name": "red",
+      "area": 80318
+    },
+    {
+      "class_id": 3,
+      "class_name": "yellow_green",
+      "area": 40497
+    },
+    {
+      "class_id": 4,
+      "class_name": "purple",
+      "area": 44657
+    },
+    {
+      "class_id": 5,
+      "class_name": "cyan",
+      "area": 31527
+    }
+  ],
+  "red_piece_area": 80318,
+  "red_split": {
+    "kmeans_xy": {
+      "n_parts": 2,
+      "iou_red_round": 0.2383,
+      "iou_red_heart": 0.5572
+    },
+    "gmm_xylab": {
+      "n_parts": 2,
+      "iou_red_round": 0.2925,
+      "iou_red_heart": 0.7338
+    },
+    "watershed_distance": {
+      "n_parts": 1,
+      "iou_red_round": 0.0,
+      "iou_red_heart": 0.8646,
+      "n_peaks": 1
+    },
+    "watershed_edge_markers": {
+      "n_parts": 2,
+      "iou_red_round": 0.9215,
+      "iou_red_heart": 0.9798,
+      "n_markers": 2
+    }
+  },
+  "n_instances": 7,
+  "instances": [
+    {
+      "name": "orange_left",
+      "ref_label": 1,
+      "found": true,
+      "class_id": 1,
+      "class_name": "orange",
+      "area": 22564,
+      "bbox": [
+        141,
+        163,
+        209,
+        228
+      ],
+      "iou": 0.9332
+    },
+    {
+      "name": "orange_right",
+      "ref_label": 2,
+      "found": true,
+      "class_id": 1,
+      "class_name": "orange",
+      "area": 14251,
+      "bbox": [
+        668,
+        200,
+        123,
+        301
+      ],
+      "iou": 0.9262
+    },
+    {
+      "name": "red_round",
+      "ref_label": 3,
+      "found": true,
+      "class_id": 2,
+      "class_name": "red",
+      "area": 9906,
+      "bbox": [
+        398,
+        195,
+        143,
+        189
+      ],
+      "iou": 0.9215
+    },
+    {
+      "name": "yellow_green",
+      "ref_label": 4,
+      "found": true,
+      "class_id": 3,
+      "class_name": "yellow_green",
+      "area": 40497,
+      "bbox": [
+        267,
+        59,
+        216,
+        241
+      ],
+      "iou": 0.9745
+    },
+    {
+      "name": "red_heart",
+      "ref_label": 5,
+      "found": true,
+      "class_id": 2,
+      "class_name": "red",
+      "area": 70412,
+      "bbox": [
+        475,
+        181,
+        305,
+        325
+      ],
+      "iou": 0.9798
+    },
+    {
+      "name": "purple",
+      "ref_label": 6,
+      "found": true,
+      "class_id": 4,
+      "class_name": "purple",
+      "area": 44657,
+      "bbox": [
+        6,
+        278,
+        252,
+        225
+      ],
+      "iou": 0.9821
+    },
+    {
+      "name": "cyan",
+      "ref_label": 7,
+      "found": true,
+      "class_id": 5,
+      "class_name": "cyan",
+      "area": 31527,
+      "bbox": [
+        267,
+        305,
+        203,
+        195
+      ],
+      "iou": 0.9513
+    }
+  ],
+  "min_iou": 0.9215,
+  "mean_iou": 0.9527,
+  "pass": true,
+  "elapsed_seconds": 1.1
+}

@@ -1,0 +1,128 @@
+{
+  "image": "game0_warm.jpg",
+  "panel_rows": 800,
+  "truth_field": null,
+  "settings": {
+    "blur": 5,
+    "cell": 80,
+    "percentile": 99,
+    "length_init": 0.3,
+    "length_bounds": [
+      0.2,
+      5.0
+    ],
+    "gp_grid": 8,
+    "max_window": 81,
+    "max_sigma": 40,
+    "count_window": 61
+  },
+  "samples": {
+    "n": 130,
+    "min": 0.5137,
+    "median": 0.9529,
+    "max": 0.9961
+  },
+  "gp": {
+    "kernel": "3.63**2 * RBF(length_scale=0.2) + WhiteKernel(noise_level=0.1)",
+    "seconds": 0.09,
+    "std_min": 0.02874,
+    "std_mean": 0.0301,
+    "std_max": 0.05434
+  },
+  "field_range": {
+    "gp": [
+      0.5602,
+      1.0505
+    ],
+    "poly1": [
+      0.883,
+      0.9635
+    ],
+    "poly2": [
+      0.8376,
+      0.9898
+    ],
+    "max_filter": [
+      0.724,
+      0.9998
+    ]
+  },
+  "rmse_normalized": {},
+  "truth_counts": {
+    "red": 33,
+    "yellow": 40,
+    "green": 18,
+    "cyan": 14,
+    "blue": 26,
+    "purple": 19
+  },
+  "truth_total": 150,
+  "counting": {
+    "before": {
+      "counts": {
+        "red": 33,
+        "yellow": 40,
+        "green": 18,
+        "cyan": 26,
+        "blue": 21,
+        "purple": 0
+      },
+      "total": 138,
+      "abs_error": 36,
+      "colors_correct": 3
+    },
+    "gp": {
+      "counts": {
+        "red": 33,
+        "yellow": 40,
+        "green": 18,
+        "cyan": 26,
+        "blue": 23,
+        "purple": 0
+      },
+      "total": 140,
+      "abs_error": 34,
+      "colors_correct": 3
+    },
+    "poly1": {
+      "counts": {
+        "red": 33,
+        "yellow": 40,
+        "green": 18,
+        "cyan": 26,
+        "blue": 23,
+        "purple": 0
+      },
+      "total": 140,
+      "abs_error": 34,
+      "colors_correct": 3
+    },
+    "poly2": {
+      "counts": {
+        "red": 33,
+        "yellow": 40,
+        "green": 18,
+        "cyan": 26,
+        "blue": 23,
+        "purple": 0
+      },
+      "total": 140,
+      "abs_error": 34,
+      "colors_correct": 3
+    },
+    "max_filter": {
+      "counts": {
+        "red": 33,
+        "yellow": 40,
+        "green": 18,
+        "cyan": 26,
+        "blue": 23,
+        "purple": 0
+      },
+      "total": 140,
+      "abs_error": 34,
+      "colors_correct": 3
+    }
+  },
+  "elapsed_seconds": 0.75
+}
