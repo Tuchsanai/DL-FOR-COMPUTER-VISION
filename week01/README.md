@@ -1,5 +1,9 @@
 # Week 01 — กว่าคอมพิวเตอร์จะ "มองเห็น"
 
+**06048303 การเรียนรู้เชิงลึกสำหรับงานคอมพิวเตอร์วิทัศน์ (DEEP LEARNING FOR COMPUTER VISION)**
+
+ผู้สอน: ผศ. ดร.ทัศนัย พลอยสุวรรณ · [tuchsanai@it.kmitl.ac.th](mailto:tuchsanai@it.kmitl.ac.th)
+
 ### 60 ปีของ Computer Vision: จากแล็บปี 1966 สู่โลก AI ปี 2026 และก้าวต่อไปปี 2027
 
 ![ภาพปก](images/01_cover.jpg)
@@ -14,7 +18,7 @@
 
 ---
 
-> **สไลด์ประกอบการสอน:** [week01_Slides.html](week01_Slides.html) (71 หน้า เปิดในเบราว์เซอร์ · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย) · สร้างใหม่ได้ด้วย `python tools/build_slides.py`
+> **สไลด์ประกอบการสอน:** [week01_Slides.html](week01_Slides.html) (71 หน้า เปิดในเบราว์เซอร์ · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย) · ไฟล์เดียวเปิดได้ทุกที่ (ฝังภาพและฟอนต์แล้ว): [week01_Slides_standalone.html](week01_Slides_standalone.html) · PDF: [week01_Slides.pdf](week01_Slides.pdf) · สร้างใหม่ได้ด้วย `python tools/build_slides.py` แล้ว `python tools/make_standalone.py`
 
 ## สารบัญ
 

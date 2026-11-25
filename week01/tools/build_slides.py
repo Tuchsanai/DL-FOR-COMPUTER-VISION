@@ -40,8 +40,24 @@ def pic(title, img, cap, tag=""):
     return s
 
 
+# ภาพเต็มหน้าที่สร้างด้วย image gen (ฝั่งซ้ายมืดโล่ง ไม่มีตัวอักษร) สำหรับหน้าตัวเลขใหญ่ · คีย์ = คำขึ้นต้นของหัวข้อ
+HERO = {"Hinton ถูกปฏิเสธ": "h_hinton.jpg", "ติดป้ายคนเดียว": "h_imagenet.jpg", "ILSVRC 2012": "h_ilsvrc.jpg",
+        "บริษัทที่มีพนักงาน 3 คน": "h_auction.jpg", "NVIDIA เริ่มจาก": "h_diner.jpg", "Compute ที่ใช้ฝึก": "h_scale.jpg",
+        "โมเดลที่ฝึกบนชิปลดสเปก": "h_selloff.jpg", "ต้นปี 2027": "h_geopol.jpg", "ResNet-50 เล็กกว่า": "h_size.jpg"}
+PART_BG = {1: "h_part1.jpg", 2: "h_part2.jpg", 3: "h_part3.jpg", 4: "h_part4.jpg", 5: "h_part5.jpg", 6: "h_part6.jpg"}
+
+
+def has_img(f):
+    return os.path.exists(os.path.join(E.ROOT, IMG + f))
+
+
 def nums(title, items, post="", tag=""):
-    """ตัวเลขใหญ่ไม่เกิน 3 ตัว + ข้อสังเกต 1 บรรทัด"""
+    """ตัวเลขใหญ่ไม่เกิน 3 ตัว + ข้อสังเกต 1 บรรทัด · มีภาพใน HERO = หน้าภาพเต็ม + ตัวเลขสีขาว"""
+    bg = next((f for k, f in HERO.items() if title.startswith(k)), "")
+    if bg and has_img(bg):
+        s = E.hero(CTX["kicker"], title, IMG + bg, items, post, tag=tag or SIM)
+        s.update(kind="hero() ภาพเต็ม + ตัวเลข %d ตัว" % len(items), img=bg)
+        return s
     s = S(title, tiles(items) + post, tag=tag, cls="mid")
     s.update(kind="tiles() ตัวเลขใหญ่ %d ตัว" % len(items), img="")
     return s
@@ -76,8 +92,9 @@ def part(n, title, acts, years, question, lead=""):
     sub = ("<p>%s</p>" % E.md(lead) if lead else "") + (
         '<div class="facts"><div><span class="fl">องก์ใน README</span>%s</div><div><span class="fl">ช่วงเวลา</span>%s</div>'
         '<div><span class="fl">คำถามของยุค</span>%s</div></div>' % (acts, years, question))
-    s = E.divider("ภาค %d" % n, title, sub, small="ภาค %d จาก 6" % n)
-    s.update(kind="E.divider() หน้าคั่น", img="")
+    bg = PART_BG[n] if has_img(PART_BG[n]) else ""
+    s = E.divider("ภาค %d" % n, title, sub, img=IMG + bg if bg else "", small="ภาค %d จาก 6" % n)
+    s.update(kind="E.divider() หน้าคั่น", img=bg)
     return s
 
 
@@ -93,15 +110,21 @@ def test(text):
     return note(text, label="ทดสอบในห้อง")
 
 
+COURSE_BY = ('<div class="by" style="margin-top:28px;font-size:26px;color:#ffd58a;line-height:1.5">'
+             'ผศ. ดร.ทัศนัย พลอยสุวรรณ<br><span style="font-size:22px;color:#cfe0ff">tuchsanai@it.kmitl.ac.th</span></div>')
+
+
 def build():
     # ================================================================== เปิด: ปก → คำถามเปิดคาบ → ทั้งเรื่องในภาพเดียว → 5 งานของ CV
     CTX.update(kicker="", group="เริ่มต้น")
     cover = E.cover('กว่าคอมพิวเตอร์จะ "มองเห็น"', "60 ปีของ Computer Vision จากแล็บปี 1966 สู่โลก AI ปี 2026 และก้าวต่อไปปี 2027",
-                    IMG + "01_cover.jpg", small="Deep Learning for Computer Vision · Week 01",
+                    IMG + "01_cover.jpg", small="06048303 · การเรียนรู้เชิงลึกสำหรับงานคอมพิวเตอร์วิทัศน์ (Deep Learning for Computer Vision) · Week 01",
                     hint="ข้อมูล ณ วันที่ 25 พฤศจิกายน 2026 · ข้อความที่พูดถึงปี 2027 เป็นการคาดการณ์ · "
                          "ภาพประกอบทุกภาพเป็นภาพจำลองที่สร้างด้วย AI ไม่ใช่ภาพถ่ายของเหตุการณ์จริง")
     # ขยายภาพปกให้เหลือส่วนล่างขวา (ตัวอักษรในภาพอยู่ใต้ชื่อบทพอดี จึงตัดส่วนบนออก)
     cover["style"] = ' style="background-image:url(%s01_cover.jpg);background-size:172%% auto;background-position:100%% 100%%"' % IMG
+    # ผู้สอน: ต่อท้ายคำบรรยายใต้ชื่อบท
+    cover["raw"] = cover["raw"].replace('<div class="hint">', COURSE_BY + '<div class="hint">', 1)
     cover.update(kind="E.cover() ปก", img="01_cover.jpg")
     add(cover)
 
@@ -499,11 +522,10 @@ def build():
         "**วิศวกรตัดสินใจ** โรงงานต้องตรวจรอยตำหนิบนสายพาน 120 ชิ้นต่อนาที จะเลือก VLM ผ่าน API หรือ CNN บนเครื่อง เพราะอะไร",
     ]))
     CTX["kicker"] = ""
-    end = E.divider("จบบท", "สัปดาห์หน้า: Classical CV ด้วย OpenCV",
-                    '<p>พิกเซล สี การกรอง ขอบ เรขาคณิตและกล้อง ด้วย OpenCV และ NumPy</p>'
-                    '<p>รายละเอียดเต็ม แหล่งอ้างอิง และคำสั่งลองเองของทุกหัวข้อ อยู่ใน <a href="README.md" target="_blank">README.md</a></p>',
-                    small="Week 01 · กว่าคอมพิวเตอร์จะมองเห็น")
-    end.update(kind="E.divider() จบบท + ลิงก์ README.md", img="")
+    # หน้าจบ: ภาพเต็มหน้ากับคำว่า "จบบท" เท่านั้น (รายละเอียดสัปดาห์หน้าและผู้สอนอยู่ใน README และหน้าปกแล้ว)
+    end = E.divider("จบบท", "", "", img=IMG + "h_end.jpg" if has_img("h_end.jpg") else "")
+    end["raw"] = end["raw"].replace('<div class="inner">', '<div class="inner" style="justify-content:center">', 1)                            .replace('<div class="big">', '<div class="big" style="font-size:150px">', 1)
+    end.update(kind="E.divider() จบบท", img="h_end.jpg" if has_img("h_end.jpg") else "")
     add(end)
     return E.SL
 

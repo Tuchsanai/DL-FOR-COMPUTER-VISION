@@ -1,4 +1,8 @@
-# DL FOR COMPUTER VISION
+# 06048303 การเรียนรู้เชิงลึกสำหรับงานคอมพิวเตอร์วิทัศน์
+
+**DEEP LEARNING FOR COMPUTER VISION**
+
+ผู้สอน: ผศ. ดร.ทัศนัย พลอยสุวรรณ · [tuchsanai@it.kmitl.ac.th](mailto:tuchsanai@it.kmitl.ac.th)
 
 เนื้อหาวิชาฉบับปรับปรุงใหม่ (กำลังจัดทำ เริ่มจากสัปดาห์ที่ 1)
 

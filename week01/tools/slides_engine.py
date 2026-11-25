@@ -584,8 +584,20 @@ def tiles(items):
     """ตัวเลขใหญ่ · items = [(ป้าย, ตัวเลข, คำอธิบายสั้น, โทน "" | "ok" | "bad" | "warn")]"""
     out = []
     for k, num, s, tone in items:
-        out.append('<div class="tile %s"><div class="k">%s</div><div class="num">%s</div><div class="s">%s</div></div>' % (tone, md(k), num, md(s)))
-    return '<div class="tiles">%s</div>' % "".join(out)
+        out.append('<div class="tile %s"><div class="num">%s</div><div class="k">%s</div><div class="s">%s</div></div>' % (tone, num, md(k), md(s)))
+    years = all(re.fullmatch(r"(?:ค\.ศ\. )?\d{4}(?:[–-]\d{2,4})?", plain(str(it[1])).strip()) for it in items)
+    return '<div class="tiles%s">%s</div>' % (" tl" if years else "", "".join(out))
+
+
+def hero(kicker, title, img, items, post="", tag=""):
+    """ภาพเต็มหน้า (สร้างด้วย image gen · ฝั่งซ้ายมืดโล่ง ไม่มีตัวอักษร) + ตัวเลขใหญ่สีขาวเรียงลงฝั่งซ้าย
+    items = เหมือน tiles() · post = note() 1 บรรทัด · ใช้แทนหน้า tiles() ที่ดูเรียบเกินไป"""
+    out = "".join('<div class="tile %s"><div class="num">%s</div><div class="txt"><div class="k">%s</div><div class="s">%s</div></div></div>'
+                  % (tone, num, md(k), md(sx)) for k, num, sx, tone in items)
+    body = '<div class="herobox"><div class="tiles hl">%s</div>%s</div><div class="imgnote">ภาพจำลอง</div>' % (out, post)
+    sl = S(kicker, title, body, tag=tag, cls="hero", maxfs=1.25)
+    sl["style"] = ' style="background-image:url(%s)"' % img
+    return sl
 
 
 def cards(items, cols=3):
@@ -699,7 +711,7 @@ def slide_html(s):
         return '<section class="slide %s"%s data-title="%s" data-group="%s">%s</section>' % (s["cls"], s["style"], dt, html.escape(s["group"]), s["raw"])
     tag = '<span class="tag">%s</span>' % s["tag"] if s["tag"] else ""
     pg = '<span class="pg">%s</span>' % s["pg"] if s.get("pg") else ""
-    return ('<section class="slide %s" data-title="%s" data-group="%s" data-max="%.2f"><header class="hd"><div class="kicker">%s</div>'
+    return ('<section class="slide %s"' + s.get("style", "") + ' data-title="%s" data-group="%s" data-max="%.2f"><header class="hd"><div class="kicker">%s</div>'
             '<h2><span class="tt">%s</span>%s%s</h2></header><div class="body">%s</div></section>') % (
         s["cls"], dt, html.escape(s["group"]), s["maxfs"], inline(s["kicker"]), inline(s["title"]), tag, pg, s["body"])
 
@@ -723,7 +735,8 @@ html,body{margin:0;height:100%;background:#070d18;overflow:hidden;font-family:va
 h2{font-size:36px;line-height:1.22;margin:3px 0 0;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:14px}
 h2 .tt{min-width:0}
 h2 code{font-size:.88em}
-.tag{flex:none;font-size:15px;font-weight:600;background:var(--orange-soft);color:#9a4d06;border:1px solid #f6d3ad;border-radius:999px;padding:3px 13px;white-space:nowrap}
+.tag{flex:none;font-size:16px;font-weight:600;color:#b35c0a;white-space:nowrap;align-self:center}
+.tag::before{content:"● ";font-size:.7em;vertical-align:.15em}
 .pg{flex:none;margin-left:auto;font-size:16px;font-weight:500;color:var(--muted);white-space:nowrap}
 .slide .no{display:none;position:absolute;right:26px;bottom:12px;font-size:13px;color:#8796ab}
 .slide .dk{position:absolute;left:72px;bottom:12px;font-size:13px;color:#8796ab}
@@ -754,16 +767,18 @@ table.c6,table.c7{font-size:.84em}
 .v{font-weight:700;font-size:.92em;padding:.05em .5em;border-radius:6px;white-space:nowrap}
 .v.accept{background:var(--green-soft);color:var(--green)}
 .v.reject{background:var(--red-soft);color:var(--red)}
-.note{border-left:6px solid var(--teal);background:var(--teal-soft);padding:.55em .9em;border-radius:8px;line-height:1.5}
+.note{border-left:3px solid var(--teal);padding:.15em 0 .15em .9em;line-height:1.5}
 .note>*{margin:0}
 .note>*+*{margin-top:.4em}
-.note.ok{border-color:var(--green);background:var(--green-soft)}
-.note.warn{border-color:var(--orange);background:var(--orange-soft)}
-.note.bad{border-color:var(--red);background:var(--red-soft)}
-.note.result{border-color:var(--navy);background:#e9eff8}
-.note.eye{border-color:var(--orange);background:var(--orange-soft);display:flex;gap:.8em;align-items:baseline}
+.note.ok{border-color:var(--green)}
+.note.warn{border-color:var(--orange)}
+.note.bad{border-color:var(--red)}
+.note.result{border-color:var(--navy)}
+.note.eye{border-color:var(--orange);display:block}
 .note.eye>*+*{margin-top:0}
-.note .lbl{flex:none;font-size:.72em;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--orange);border-radius:6px;padding:.15em .6em}
+.note .lbl{flex:none;font-weight:700;color:#b35c0a}
+.note .lbl{margin-right:.45em}
+.note .lbl::after{content:" —";font-weight:400;color:var(--muted)}
 pre.code{position:relative;background:var(--code);color:#dbe7ff;font-family:var(--mono);font-size:.74em;line-height:1.5;padding:.85em 1.1em;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
 pre.code.term{border-left:6px solid var(--teal)}
 pre .copy{position:absolute;top:8px;right:8px;font-family:var(--font);font-size:14px;background:#26406a;color:#fff;border:0;border-radius:7px;padding:5px 12px;cursor:pointer;opacity:.85}
@@ -805,28 +820,34 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 .ex .fig{flex:1.5 1 0;min-height:0;min-width:0}
 .ex .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5em}
 .ex .side>*{flex:none;margin:0}
-.stp{display:flex;gap:.7em;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.5em .8em;line-height:1.45;box-shadow:0 2px 6px rgba(18,48,94,.05)}
-.stp .n{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.88em;margin-top:.05em}
+.stp{display:flex;gap:.75em;align-items:baseline;padding:.42em 0;line-height:1.45;border-top:1px solid var(--line)}
+.side .stp:first-child{border-top:0}
+.stp .n{flex:none;min-width:1.1em;font-size:1.25em;font-weight:700;color:var(--teal);line-height:1;font-variant-numeric:tabular-nums}
 .cap{color:var(--muted);line-height:1.5;text-align:center}
 .cap b{color:var(--navy)}
 /* ตัวเลขใหญ่ */
-.tiles{display:flex;gap:20px;align-items:stretch}
-.tile{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-top:7px solid var(--teal);border-radius:14px;padding:.6em .85em .7em;box-shadow:0 3px 10px rgba(18,48,94,.06)}
-.tile .k{font-size:.74em;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.tile .num{font-size:2.05em;font-weight:700;color:var(--navy);line-height:1.2;white-space:nowrap}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:3px solid var(--navy)}
+.tile{min-width:0;padding:.55em 1.1em .2em;border-left:1px solid var(--line)}
+.tile:first-child{border-left:0;padding-left:0}
+.tile .k{font-size:.86em;font-weight:700;color:var(--ink);margin-top:.35em}
+.tile .num{font-size:2.25em;font-weight:700;color:var(--navy);line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.tiles.tl{border-top:0;position:relative;padding-top:34px}
+.tiles.tl::before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--navy)}
+.tiles.tl .tile{border-left:0;padding-left:0;position:relative}
+.tiles.tl .tile::before{content:"";position:absolute;top:-31px;left:0;width:16px;height:16px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px var(--bg)}
 .tile .num small{font-size:.5em;font-weight:600;color:var(--muted)}
 .tile .s{font-size:.8em;color:var(--muted);line-height:1.4}
-.tile.ok{border-top-color:var(--green)}.tile.ok .num{color:var(--green)}
-.tile.bad{border-top-color:var(--red)}.tile.bad .num{color:var(--red)}
-.tile.warn{border-top-color:var(--orange)}
+.tile.ok{}.tile.ok .num{color:var(--green)}
+.tile.bad{}.tile.bad .num{color:var(--red)}
+.tile.warn .num{color:#b35c0a}
 /* การ์ด */
 .cards{display:grid;gap:18px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
-.cardx{background:#fff;border:1px solid var(--line);border-left:7px solid var(--teal);border-radius:14px;padding:.65em .9em;box-shadow:0 3px 10px rgba(18,48,94,.05);display:flex;flex-direction:column;gap:.3em}
+.cardx{border-top:3px solid var(--teal);padding:.5em 0 0;display:flex;flex-direction:column;gap:.3em}
 .cardx>*{margin:0}
 .cardx h4{font-size:1.02em;color:var(--navy);line-height:1.35}
 .cardx p,.cardx li{font-size:.88em;line-height:1.48;color:#2b3648}
-.cardx .n{display:inline-flex;width:1.6em;height:1.6em;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font-size:.85em;margin-right:.45em}
-.cardx.ok{border-left-color:var(--green)}.cardx.bad{border-left-color:var(--red)}.cardx.warn{border-left-color:var(--orange)}.cardx.navy{border-left-color:var(--navy)}
+.cardx .n{color:var(--teal);font-weight:700;margin-right:.45em}
+.cardx.ok{border-top-color:var(--green)}.cardx.bad{border-top-color:var(--red)}.cardx.warn{border-top-color:var(--orange)}.cardx.navy{border-top-color:var(--navy)}
 .cardx .chips{display:flex;flex-direction:column;gap:.3em}
 .cardx .chips div{font-size:.86em;line-height:1.45}
 /* สมการ (KaTeX) */
@@ -899,11 +920,35 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 .road .secbox b{display:block;font-size:1.02em}
 .road .secbox span{font-size:.86em;color:#2b3648;line-height:1.45;display:block}
 .road .partbox.lab .secbox{border-left-color:var(--orange)}
+/* hero: ภาพเต็มหน้า + ตัวเลขสีขาว */
+.slide.hero{background-color:#081222;background-size:cover;background-position:center right;color:#eef3fb}
+.slide.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,22,.97) 0%,rgba(5,11,22,.93) 44%,rgba(5,11,22,.55) 64%,rgba(5,11,22,.08) 88%),linear-gradient(180deg,rgba(5,11,22,.55) 0%,rgba(5,11,22,0) 22%)}
+.slide.hero>*{position:relative;z-index:1}
+.slide.hero .hd{border-bottom-color:rgba(255,255,255,.18)}
+.slide.hero h2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.slide.hero .kicker{color:#7fe3dc}
+.slide.hero .body{justify-content:center}
+.herobox{max-width:62%;display:flex;flex-direction:column;gap:.7em}
+.tiles.hl{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:auto 1fr;column-gap:1.1em;border-top:0}
+.tiles.hl .tile{display:contents}
+.tiles.hl .num,.tiles.hl .txt{border-top:1px solid rgba(255,255,255,.16);padding:.4em 0}
+.tiles.hl .tile:first-child .num,.tiles.hl .tile:first-child .txt{border-top:0}
+.tiles.hl .num{font-size:2.35em;line-height:1.05;color:#fff;text-shadow:0 2px 18px rgba(34,184,207,.35)}
+.tiles.hl .num small{display:block;font-size:.36em;font-weight:600;color:#b9c8e2;margin-top:.15em}
+.tiles.hl .txt{min-width:0;align-self:center}
+.tiles.hl .k{color:#fff;margin-top:0}
+.tiles.hl .s{color:#b9c8e2}
+.tiles.hl .tile.ok .num{color:#7ee2a8}.tiles.hl .tile.warn .num{color:#ffb661}.tiles.hl .tile.bad .num{color:#ff8a8a}
+.slide.hero .note{border-left-color:#ffb661;color:#e6eefc}
+.slide.hero .note .lbl{color:#ffb661}
+.slide.hero .note b,.slide.hero b{color:#fff}
+.slide.hero .imgnote{position:absolute;right:22px;bottom:60px;z-index:2}
 /* ปก และหน้าคั่น */
 .cover,.divider{padding:0;background:linear-gradient(135deg,#0d2447 0%,#163f7a 62%,#0f8f8c 140%);background-size:cover;background-position:center;color:#fff}
 .cover .shade,.divider.photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,26,.96) 0%,rgba(6,13,26,.86) 46%,rgba(6,13,26,.25) 80%)}
 .inner{position:relative;height:100%;padding:90px 96px 70px;display:flex;flex-direction:column;max-width:1120px;font-size:25px}
 .divider:not(.photo) .inner{max-width:1400px}
+.divider.photo .inner{max-width:940px}
 .inner .small{font-size:21px;font-weight:600;color:#8fe0dc;letter-spacing:.03em;min-height:28px}
 .inner .big{font-size:120px;font-weight:700;line-height:1.05;color:#fff;margin-top:8px}
 .inner h1{font-size:54px;line-height:1.2;margin:10px 0 0;color:#fff}
@@ -918,10 +963,12 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 .inner .hint{margin-top:auto;font-size:19px;color:#9fb6dd}
 .inner .v.accept{background:rgba(134,227,174,.2);color:#9af0bf}.inner .v.reject{background:rgba(255,155,155,.2);color:#ffb3b3}
 .imgnote{position:absolute;right:22px;bottom:14px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:7px}
-.facts{display:flex;gap:18px;margin-top:10px}
-.facts div:last-child{flex:2}
-.facts div{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:16px 20px;font-size:26px;font-weight:600;color:#fff}
-.facts .fl{display:block;font-size:16px;font-weight:500;color:#9fd8ff;margin-bottom:4px}
+.facts{display:flex;flex-wrap:wrap;row-gap:.3em;gap:0;margin-top:14px;font-size:24px;color:#fff;font-weight:600}
+.facts div{white-space:nowrap}
+.facts div:nth-child(3){flex-basis:100%;white-space:normal}
+.facts div:nth-child(3)::before{content:none}
+.facts div+div::before{content:"·";margin:0 .7em;color:#8fb3e6}
+.facts .fl{color:#9fd8ff;font-weight:500;margin-right:.4em}
 .kbd{display:inline-block;border:1px solid #9fb6dd;border-bottom-width:3px;border-radius:7px;padding:0 9px;font-family:var(--mono);font-size:.8em;margin:0 2px;background:rgba(255,255,255,.06)}
 .body .kbd{border-color:#9aa9bf;background:#fff}
 /* ส่วนควบคุม */
