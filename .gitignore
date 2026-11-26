@@ -379,3 +379,6 @@ poetry.toml
 
 # ruff
 .ruff_cache/
+
+# VS Code editor settings
+.vscode/
