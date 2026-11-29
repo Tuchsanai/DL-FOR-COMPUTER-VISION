@@ -116,13 +116,15 @@
 
  {
   "type": "explain",
-  "title": "threshold คืนทั้งค่าขีดแบ่งและภาพผลลัพธ์",
+  "title": "เกณฑ์เดียวกันให้ภาพต่างกันตามชนิด threshold",
   "img": "ch09_five_types",
   "steps": [
-   "**`cv2.threshold(src, thresh, maxval, type)`** รับภาพเทา ค่า T ค่าสูงสุด และชนิด threshold",
-   "**ผลลัพธ์** `(retval, dst)` คือค่า T ที่ใช้จริงและภาพที่แปลงแล้ว",
-   "**`THRESH_OTSU`** เพิ่มต่อจาก `THRESH_BINARY` เพื่อเลือก T อัตโนมัติ ค่า `thresh=0` จึงเป็นเพียงค่าที่ส่งให้ครบ"
-  ]
+   "**ภาพต้นฉบับ** ใช้แถบ `thai_text1.jpg` ที่ `gray[455:600, :]` เทียบ threshold ทั้งห้าแบบที่ T = 127",
+   "**BINARY และ BINARY_INV** ให้หัวข้อขาวบนดำกับดำบนขาวตามลำดับ",
+   "**TRUNC** จำกัดส่วนสว่างของหัวข้อไว้ที่ 127 ส่วนบรรทัดเข้มยังอยู่",
+   "**TOZERO และ TOZERO_INV** แสดงส่วนสว่างกับส่วนเข้มของแถบข้อความคนละแผง"
+  ],
+  "post": "`cv2.threshold(src, thresh, maxval, type)` คืน `(retval, dst)` ซึ่งเป็นเกณฑ์ที่ใช้จริงและภาพผลลัพธ์"
  },
 
  {
@@ -133,7 +135,8 @@
    "**แถบต้นฉบับ** มีหัวข้อสีขาวและบรรทัดที่สองสีเข้มบนพื้นม่วงเทา",
    "**Histogram** ยอดหลักคือพื้นหลัง หางซ้ายคือบรรทัดสีเข้ม และหางขวาคือหัวข้อ",
    "**Otsu** เลือก T = {{ch09.otsu_text_strip:d}} ที่ยอดความแปรปรวนระหว่างกลุ่ม จึงเหลือหัวข้อในภาพขวา"
-  ]
+  ],
+  "post": "ใช้ `THRESH_BINARY` ร่วมกับ `THRESH_OTSU` ให้ OpenCV คำนวณ T เอง จึงส่ง `thresh=0` ได้"
  },
 
  {
@@ -175,19 +178,7 @@
     "ค่าบวกช่วยตัดจุดรบกวนบนพื้นเรียบ"
    ]
   ],
-  "post": "คำถามจึงเปลี่ยนเป็นว่าพิกเซลมืดกว่าเพื่อนบ้านของตัวเองอย่างชัดเจนหรือไม่ ซึ่งไม่ขึ้นกับเงา"
- },
-
- {
-  "type": "explain",
-  "title": "adaptiveThreshold ใช้ค่าเฉลี่ยเฉพาะบริเวณกำหนดเกณฑ์",
-  "img": "ch09_blocksize_C",
-  "steps": [
-   "**`cv2.adaptiveThreshold(src, maxValue, adaptiveMethod, thresholdType, blockSize, C)`** รับภาพเทาและคืนภาพผลลัพธ์หนึ่งภาพ",
-   "**`maxValue` และ `thresholdType`** กำหนดค่าสูงสุดและเลือก BINARY หรือ BINARY_INV",
-   "**`adaptiveMethod`** เลือก `ADAPTIVE_THRESH_MEAN_C` หรือ `ADAPTIVE_THRESH_GAUSSIAN_C`",
-   "**`blockSize` และ `C`** ระบุด้านของหน้าต่างและค่าที่ลบจากค่าเฉลี่ย"
-  ]
+  "post": "`cv2.adaptiveThreshold` รับภาพเทา คืนภาพเดียว และให้เลือก MEAN หรือ GAUSSIAN กับ BINARY หรือ BINARY_INV"
  },
 
  {
@@ -195,6 +186,17 @@
   "title": "หน้าต่างเฉพาะบริเวณช่วยแยกข้อความในเงา",
   "code": "import cv2\n\nscan = cv2.imread(\"../../images/scan.jpeg\", cv2.IMREAD_GRAYSCALE)\nassert scan is not None, \"ไม่พบไฟล์ scan.jpeg\"\nret, glob = cv2.threshold(scan, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nadap = cv2.adaptiveThreshold(scan, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\n                             cv2.THRESH_BINARY, 31, 10)",
   "post": "`ret` คือเกณฑ์ Otsu {{ch09.otsu_scan:d}} ส่วน `glob` และ `adap` คือภาพไบนารีของแต่ละวิธี"
+ },
+
+ {
+  "type": "explain",
+  "title": "หน้าต่างและค่า C เปลี่ยนความหนาของตัวอักษร",
+  "img": "ch09_blocksize_C",
+  "steps": [
+   "**แถวบนที่ `C=0`** กระดาษบริเวณเงาใน `scan.jpeg` มีจุดดำ โดยเฉพาะเมื่อหน้าต่างเล็ก",
+   "**คอลัมน์ `blockSize=3`** หน้าต่างแคบจนเหลือขอบตัวอักษร ที่ `C=15` เส้นขาดเป็นช่วง",
+   "**คอลัมน์ `blockSize=151`** ตัวอักษรหนาเป็นปื้น ส่วนหน้าต่าง 31 ให้เส้นชัดที่ `C=15`"
+  ]
  },
 
  {
@@ -212,8 +214,8 @@
   "type": "exercise",
   "title": "เกณฑ์แบ่งภาพขึ้นกับบริเวณและวิธีคำนวณ",
   "items": [
-   "ขยายแถบข้อความของ `thai_text1.jpg` ขึ้นจากแถว 455 แล้วอธิบายค่า Otsu ที่เปลี่ยนไปจาก histogram",
-   "หา `blockSize` และ `C` ของ `ADAPTIVE_THRESH_MEAN_C` ที่ทำให้สัดส่วนหมึกในที่สว่างและในเงาต่างกันน้อยที่สุด",
+   "เริ่มจากแถบ `gray[455:600, :]` ของ `thai_text1.jpg` แล้วเลื่อนขอบบนขึ้น วัดค่า Otsu และอธิบายด้วย histogram",
+   "หา `blockSize` และ `C` ของ `ADAPTIVE_THRESH_MEAN_C` ที่ทำให้สัดส่วนหมึกในที่สว่างและในเงาของ `scan.jpeg` ต่างกันน้อยที่สุด",
    "เขียน Otsu แบบลดความแปรปรวนภายในกลุ่ม แล้วเทียบค่า T กับ `cv2.threshold` แบบ `THRESH_OTSU` บนภาพอย่างน้อยสองภาพ"
   ]
  }

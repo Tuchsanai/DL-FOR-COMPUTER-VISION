@@ -5,14 +5,51 @@
 
  {
   "type": "explain",
-  "title": "ขนาดปลายทางและวิธี interpolation กำหนดผลของ resize",
+  "title": "การรักษาสัดส่วนขณะ resize ทำให้โดมคงรูป",
   "img": "ch06_resize_aspect",
   "steps": [
-   "**`cv2.resize(img, dsize, interpolation=...)`** รับขนาด (กว้าง, สูง) ภาพโดมเพี้ยนถ้าสัดส่วนเปลี่ยน",
-   "**`INTER_NEAREST`** เลือกพิกเซลใกล้สุด เมื่อย่อแล้วข้ามรายละเอียดจนเส้นหยักหรือขาด เรียกว่า aliasing",
-   "**`INTER_AREA`** เฉลี่ยตามพื้นที่เมื่อย่อ และให้ภาพเป็นบล็อกคล้าย nearest เมื่อขยาย",
-   "**`INTER_CUBIC` และ `INTER_LANCZOS4`** ใช้ 16 และ 64 พิกเซล โดยน้ำหนักติดลบอาจทำให้เกิด halo"
+   "**`cv2.resize`** รับ `dsize` เป็น (กว้าง, สูง) ภาพซ้ายปรับความสูงตามความกว้างเพื่อรักษาสัดส่วน",
+   "**ภาพกลางสองแผง** บังคับขนาดเป็น 400×200 หรือ 300×300 โดยไม่เติมขอบ จึงบีบรูปโดม",
+   "**Letterbox ทางขวา** ย่อภาพให้พอดีแล้วเติมขอบดำ จึงได้กรอบ 300×300 ที่โดมยังคงรูป"
   ]
+ },
+
+ {
+  "type": "table",
+  "title": "วิธี interpolation กำหนดรายละเอียดหลังย่อและขยาย",
+  "head": [
+   "วิธี",
+   "พิกเซลที่นำมาคิด",
+   "ผลที่ต้องระวัง"
+  ],
+  "rows": [
+   [
+    "`INTER_NEAREST`",
+    "เลือกจุดใกล้ที่สุด",
+    "ย่อแล้วเส้นหยักหรือขาด (aliasing)"
+   ],
+   [
+    "`INTER_LINEAR`",
+    "ถ่วงน้ำหนัก 4 จุด",
+    "ขยายแล้วเนียน ย่อมากแล้วอาจเกิด aliasing"
+   ],
+   [
+    "`INTER_AREA`",
+    "เฉลี่ยตามพื้นที่เมื่อย่อ",
+    "ลด aliasing แต่ขยายแล้วเป็นบล็อก"
+   ],
+   [
+    "`INTER_CUBIC`",
+    "ถ่วงน้ำหนัก 16 จุด",
+    "ขยายได้คม แต่อาจเห็นเส้นเรืองรอบขอบ (halo)"
+   ],
+   [
+    "`INTER_LANCZOS4`",
+    "ถ่วงน้ำหนัก 64 จุด",
+    "ขยายได้คม แต่อาจเกิด halo และใช้เวลามาก"
+   ]
+  ],
+  "post": "น้ำหนักติดลบของ Cubic และ Lanczos4 ทำให้ค่ารอบขอบสว่างหรือมืดเกินต้นทางได้"
  },
 
  {
@@ -77,7 +114,7 @@
  {
   "type": "code",
   "title": "กรอบที่ขยายตามมุมหมุนเก็บมุมภาพไว้ได้",
-  "code": "import cv2\nimport numpy as np\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\n\ndef rotate_bound(image, angle_deg):\n    hh, ww = image.shape[:2]\n    c = (ww / 2, hh / 2)\n    M = cv2.getRotationMatrix2D(c, angle_deg, 1.0)\n    cos, sin = abs(M[0, 0]), abs(M[0, 1])\n    new_w, new_h = round(hh * sin + ww * cos), round(hh * cos + ww * sin)\n    M[:, 2] += (new_w / 2 - c[0], new_h / 2 - c[1])\n    return cv2.warpAffine(image, M, (new_w, new_h)), M\nrotated, M = rotate_bound(img, 30)",
+  "code": "import cv2, numpy as np\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\ndef rotate_bound(image, angle_deg):\n    hh, ww = image.shape[:2]\n    c = (ww / 2, hh / 2)\n    M = cv2.getRotationMatrix2D(c, angle_deg, 1.0)\n    cos, sin = abs(M[0, 0]), abs(M[0, 1])\n    new_w, new_h = round(hh * sin + ww * cos), round(hh * cos + ww * sin)\n    M[:, 2] += (new_w / 2 - c[0], new_h / 2 - c[1])\n    return cv2.warpAffine(image, M, (new_w, new_h)), M\nrotated, M = rotate_bound(img, 30)",
   "post": "ได้ภาพหมุน 30 องศาขนาด {{ch06.rot30_bound_w}}×{{ch06.rot30_bound_h}} พิกเซล"
  },
 
@@ -125,13 +162,24 @@
 
  {
   "type": "explain",
-  "title": "จุดคู่ตรงกันกำหนดเมทริกซ์สำหรับดึงภาพ",
+  "title": "Affine ใช้จุดสามคู่ในการเฉือนภาพ",
   "img": "ch06_affine_shear",
   "steps": [
-   "**`cv2.getAffineTransform(src, dst)`** ใช้จุด `float32` จำนวน 3 คู่ที่ไม่อยู่บนเส้นเดียวกัน",
-   "**`cv2.warpAffine(src, M, dsize)`** ใช้เมทริกซ์ 2×3 ตัวอย่างนี้เฉือนภาพ",
-   "**`cv2.getPerspectiveTransform(src, dst)`** ใช้ 4 คู่ชนิด `float32` ที่เรียงลำดับเดียวกัน",
-   "**`cv2.warpPerspective(src, H, dsize)`** ใช้เมทริกซ์ 3×3 กับกรอบปลายทาง (กว้าง, สูง)"
+   "**ภาพซ้าย** จุดแดงสามจุดบนภาพต้นทางต้องไม่อยู่บนเส้นเดียวกัน",
+   "**`cv2.getAffineTransform(src, dst)`** คำนวณเมทริกซ์ 2×3 จากจุด `float32` สามคู่",
+   "**`cv2.warpAffine(src, M, dsize)`** ใช้เมทริกซ์เฉือนภาพจนจุดแดงย้ายไปตามภาพขวา"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "Perspective จากสี่มุมทำให้ตารางบนกระดาษตั้งฉาก",
+  "img": "ch06_perspective_scan",
+  "steps": [
+   "**ภาพซ้าย** ขอบบนยาว {{ch06.paper_top_edge_px:.1f}} พิกเซล ขอบล่างยาว {{ch06.paper_bottom_edge_px:.1f}} พิกเซล จึงใช้จุดมุมสี่คู่",
+   "**`cv2.getPerspectiveTransform`** สร้างเมทริกซ์ 3×3 จากจุด `float32` ที่เรียงตรงกัน",
+   "**`cv2.warpPerspective`** ใช้เมทริกซ์กับ `dsize` (กว้าง, สูง) ให้ตารางตั้งฉากในภาพกลาง",
+   "**ภาพขวา** Affine ใช้สามคู่ มุมที่เหลือจึงคลาด {{ch06.affine_4th_corner_error_px:.1f}} พิกเซล"
   ]
  },
 
@@ -140,17 +188,6 @@
   "title": "จุดสี่คู่ที่เรียงตรงกันทำให้ภาพใบงานตั้งฉาก",
   "code": "doc = cv2.imread(\"../../images/scan1.jpg\")\nassert doc is not None, \"ไม่พบไฟล์ scan1.jpg\"\nsrc4 = np.float32([[326, 16], [697, 212], [531, 779], [84, 617]])   # ซ้ายบน ขวาบน ขวาล่าง ซ้ายล่าง\nW_out, H_out = 420, 594                                               # สัดส่วน A4\ndst4 = np.float32([[0, 0], [W_out - 1, 0], [W_out - 1, H_out - 1], [0, H_out - 1]])\nH = cv2.getPerspectiveTransform(src4, dst4)\nwarped = cv2.warpPerspective(doc, H, (W_out, H_out))",
   "post": "ได้ภาพใบงานขนาด {{ch06.scan_out_w}}×{{ch06.scan_out_h}} พิกเซลใน `warped`"
- },
-
- {
-  "type": "explain",
-  "title": "Perspective จากสี่มุมทำให้ตารางบนกระดาษตั้งฉาก",
-  "img": "ch06_perspective_scan",
-  "steps": [
-   "**เส้นขนานลู่เข้าหากัน** ขอบบนของกระดาษยาว {{ch06.paper_top_edge_px:.1f}} พิกเซล แต่ขอบล่างยาว {{ch06.paper_bottom_edge_px:.1f}} พิกเซล",
-   "**ภาพกลาง** ใช้ Perspective จากสี่มุมให้เส้นตารางโจทย์ตั้งฉาก",
-   "**ภาพขวา** ใช้ Affine จากสามมุม มุมที่สี่คลาด {{ch06.affine_4th_corner_error_px:.1f}} พิกเซล"
-  ]
  },
 
  {

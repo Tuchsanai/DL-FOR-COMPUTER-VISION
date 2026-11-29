@@ -3,23 +3,86 @@
 
  {"type": "equation", "title": "Convolution คูณ kernel กับพิกเซลใต้หน้าต่างแล้วบวกเป็นค่าใหม่", "lead": "$f$ คือภาพ และ $h$ คือ kernel ขนาด $(2a+1)\\times(2b+1)$", "tex": ["\\textcolor{navy}{g(y, x)} = \\sum_{i=-a}^{a}\\ \\sum_{j=-b}^{b} \\textcolor{teal}{h(i, j)}\\; \\textcolor{orange}{f(y+i,\\ x+j)}", "h_{\\text{mean}} = \\frac{1}{\\textcolor{purple}{9}}\\begin{bmatrix}1&1&1\\\\1&1&1\\\\1&1&1\\end{bmatrix}"], "parts": [["navy", "g(y, x)", "ค่าใหม่ของพิกเซลกลาง", "คำนวณใหม่ทุกตำแหน่งที่เลื่อนไป"], ["teal", "h(i, j)", "น้ำหนักในช่องของ kernel", "กำหนดว่าฟิลเตอร์ทำอะไร"], ["orange", "f(y+i,\\ x+j)", "พิกเซลที่ซ้อนอยู่ใต้ช่องนั้น", "หน้าต่างรอบพิกเซลกลาง"], ["purple", "9", "จำนวนช่องของ kernel 3×3", "ผลรวมของ kernel เป็น 1 ความสว่างจึงคงเดิม"]], "post": "`cv2.filter2D` คำนวณสูตรนี้ซึ่งคือ correlation ส่วน convolution ตามนิยามกลับ kernel 180 องศาก่อน ผลต่างกันเฉพาะ kernel ที่ไม่สมมาตร"},
 
- {"type": "explain", "title": "Mean 3×3 ที่เลื่อนผ่านขอบลำต้นให้ค่าลดทีละขั้น ภาพจึงเบลอ", "img": "ch10_conv_worked_grid", "steps": ["**ที่จุด (2, 2)** หน้าต่างอยู่บนพื้นล้วน ผลรวม {{ch10.worked_sum_pos1:d}} หาร 9 ได้ {{ch10.worked_mean_pos1:d}}", "**เลื่อนไปทางขวา** หน้าต่างทับลำต้นมากขึ้น ค่าลดเป็น {{ch10.worked_mean_pos2:d}} และ {{ch10.worked_mean_pos3:d}} ขอบจึงไล่ระดับ", "**ที่มุมภาพ** ถ้าช่องนอกภาพเป็น 0 จะได้ {{ch10.worked_mean_corner_zero_pad:d}} แทน {{ch10.worked_mean_corner_4:d}} จึงต้องเลือก border mode"]},
+ {
+  "type": "explain",
+  "title": "Mean 3×3 ที่เลื่อนผ่านขอบลำต้นให้ค่าลดทีละขั้น ภาพจึงเบลอ",
+  "img": "ch10_conv_worked_grid",
+  "steps": ["**ที่จุด (2, 2)** หน้าต่างอยู่บนพื้นล้วน ผลรวม {{ch10.worked_sum_pos1:d}} หาร 9 ได้ {{ch10.worked_mean_pos1:d}}","**เลื่อนไปทางขวา** หน้าต่างทับลำต้นมากขึ้น ค่าลดเป็น {{ch10.worked_mean_pos2:d}} และ {{ch10.worked_mean_pos3:d}} ขอบจึงไล่ระดับ","**ที่มุมภาพ** ถ้าช่องนอกภาพเป็น 0 จะได้ {{ch10.worked_mean_corner_zero_pad:d}} แทน {{ch10.worked_mean_corner_4:d}} จึงต้องเลือก border mode"],
+  "post": "`cv2.blur` ใช้ค่าเฉลี่ยในหน้าต่างขนาด `(k, k)`"
+ },
 
- {"type": "explain", "title": "ผลรวมของ kernel บอกว่าฟิลเตอร์จะเบลอ ทำให้คม หรือหาขอบ", "img": "ch10_kernels_smooth_sharpen", "steps": ["**ผลรวมเท่ากับ 1** คงความสว่างเฉลี่ยไว้ ได้แก่ เบลอ ทำให้คม และ emboss", "**ผลรวมเท่ากับ 0** เหลือเฉพาะบริเวณที่ค่าเปลี่ยน ได้แก่ อนุพันธ์และการหาขอบ", "**std ของ Laplacian** ลดจาก {{ch10.lapstd_original:.2f}} เป็น {{ch10.lapstd_mean_5x5:.2f}} เมื่อใช้ mean 5×5 และเพิ่มเป็น {{ch10.lapstd_sharpen_8:.2f}} เมื่อ sharpen กลาง 9"]},
+ {
+  "type": "equation",
+  "title": "Gaussian ถ่วงตามระยะ ส่วน bilateral คำนึงถึงขอบ",
+  "lead": "Gaussian ให้จุดกลางมีน้ำหนักสูงสุด เช่น kernel 3×3 ที่มีน้ำหนัก $[1,2,1;\\ 2,4,2;\\ 1,2,1]/16$",
+  "tex": ["G(x,y) = \\frac{1}{2\\pi\\textcolor{teal}{\\sigma}^2}\\,e^{-(\\textcolor{orange}{x^2+y^2})/(2\\textcolor{teal}{\\sigma}^2)}","BF[I]_p = \\frac{1}{W_p}\\sum_{q \\in S} \\textcolor{navy}{G_{\\sigma_s}(\\lVert p-q \\rVert)}\\; \\textcolor{red}{G_{\\sigma_r}(|I_p - I_q|)}\\; I_q"],
+  "parts": [["teal","\\sigma","ส่วนเบี่ยงเบนมาตรฐาน","ค่าสูงทำให้น้ำหนักกระจายไกลขึ้น"],["orange","x^2+y^2","ระยะจากจุดกลางยกกำลังสอง","ยิ่งไกลน้ำหนักยิ่งน้อย"],["navy","G_{\\sigma_s}(\\lVert p-q \\rVert)","น้ำหนักตามระยะทาง","`cv2.bilateralFilter` ใช้ `sigmaSpace` คุมระยะ และ `d` คือเส้นผ่านศูนย์กลาง"],["red","G_{\\sigma_r}(|I_p - I_q|)","น้ำหนักตามความต่างของค่า","`sigmaColor` คุมว่าพิกเซลต่างค่ากันได้เพียงใด"]],
+  "post": "`cv2.GaussianBlur` คำนวณ $\\sigma=0.3((k-1)/2-1)+0.8$ เมื่อ `sigmaX=0` และใช้ $k$ คี่"
+ },
 
- {"type": "equation", "title": "Gaussian ลดน้ำหนักตามระยะ ส่วน bilateral ลดน้ำหนักข้ามขอบด้วย", "lead": "บรรทัดแรกคือน้ำหนักของ `GaussianBlur` บรรทัดที่สองคือ bilateral ที่คูณน้ำหนักจากความต่างของค่าเพิ่ม", "tex": ["G(x,y) = \\frac{1}{2\\pi\\textcolor{teal}{\\sigma}^2}\\,e^{-(\\textcolor{orange}{x^2+y^2})/(2\\textcolor{teal}{\\sigma}^2)}", "BF[I]_p = \\frac{1}{W_p}\\sum_{q \\in S} \\textcolor{navy}{G_{\\sigma_s}(\\lVert p-q \\rVert)}\\; \\textcolor{red}{G_{\\sigma_r}(|I_p - I_q|)}\\; I_q"], "parts": [["teal", "\\sigma", "ส่วนเบี่ยงเบนมาตรฐาน", "ค่ามากคือเบลอมาก"], ["orange", "x^2+y^2", "ระยะจากจุดกลางยกกำลังสอง", "ยิ่งไกลน้ำหนักยิ่งน้อย"], ["navy", "G_{\\sigma_s}(\\lVert p-q \\rVert)", "น้ำหนักตามระยะทาง", "ทำหน้าที่เหมือน Gaussian"], ["red", "G_{\\sigma_r}(|I_p - I_q|)", "น้ำหนักตามความต่างของค่า", "เกือบเป็นศูนย์สำหรับพิกเซลอีกฝั่งของขอบ"]], "post": "ตัวอย่าง $k = 3$, $\\sigma = 1$: น้ำหนัก $[0.607, 1, 0.607]$ หารด้วย 2.213 ได้ $[0.274, 0.452, 0.274]$ kernel 2 มิติมีจุดกลาง 0.204 และมุม 0.075 ส่วน mean เท่ากับ 0.111 ทุกช่อง"},
+ {
+  "type": "table",
+  "title": "Kernel ที่ผลรวมเป็นศูนย์ตอบสนองเมื่อค่าพิกเซลเปลี่ยน",
+  "head": ["ตัวกรอง","น้ำหนักของ kernel"],
+  "rows": [["อนุพันธ์ตามแกน x และ y","$[-1\\ 0\\ 1]$ และ $[-1\\ 0\\ 1]^{T}$"],["Sobel X และ Y","$\\begin{bmatrix}-1&0&1\\\\-2&0&2\\\\-1&0&1\\end{bmatrix}$ และเมทริกซ์สลับแถวกับคอลัมน์"],["Edge highlight 8","$\\begin{bmatrix}-1&-1&-1\\\\-1&8&-1\\\\-1&-1&-1\\end{bmatrix}$"],["Laplacian","$\\begin{bmatrix}0&-1&0\\\\-1&4&-1\\\\0&-1&0\\end{bmatrix}$"],["Laplacian of Gaussian (LoG)","$\\begin{bmatrix}0&0&-1&0&0\\\\0&-1&-2&-1&0\\\\-1&-2&16&-2&-1\\\\0&-1&-2&-1&0\\\\0&0&-1&0&0\\end{bmatrix}$ เทียบได้กับการเบลอแล้วหา Laplacian"]],
+  "post": "ในบริเวณที่ค่าพิกเซลเท่ากัน ผลคูณรวมเป็นศูนย์"
+ },
 
- {"type": "explain", "title": "Median เลือกค่ากลาง ค่าผิดปกติจึงไม่ดึงผลลัพธ์ไปด้วย", "img": "ch10_median_worked", "steps": ["**Salt-and-pepper** แทนบางพิกเซลด้วย 0 หรือ 255 ส่วน Gaussian noise บวกค่าสุ่มให้ทุกพิกเซล", "**เรียงค่า 9 ค่า** ในหน้าต่าง ค่า 0 และ 255 ไปอยู่ปลายทั้งสองข้าง", "**ค่ากลาง** คือ {{ch10.median_worked:d}} ส่วนค่าเฉลี่ยถูกดึงขึ้นเป็น {{ch10.median_worked_mean:.2f}}"]},
+ {
+  "type": "equation",
+  "title": "Sharpen เพิ่มรายละเอียดด้วยน้ำหนักตรงกลาง",
+  "tex": ["K_{4}=\\begin{bmatrix}0&-1&0\\\\-1&\\textcolor{teal}{5}&-1\\\\0&-1&0\\end{bmatrix},\\quad K_{8}=\\begin{bmatrix}-1&-1&-1\\\\-1&\\textcolor{orange}{9}&-1\\\\-1&-1&-1\\end{bmatrix}"],
+  "parts": [["teal","5","Sharpen แบบ 4 เพื่อนบ้าน","เพิ่มรายละเอียดจากเพื่อนบ้านด้านข้าง"],["orange","9","Sharpen แบบ 8 เพื่อนบ้าน","เพิ่มรายละเอียดจากแนวทแยงด้วย"]],
+  "post": "ทั้งสอง kernel มีผลรวมเป็น 1 บริเวณที่สีสม่ำเสมอจึงคงค่าเดิม"
+ },
 
- {"type": "equation", "title": "PSNR วัดว่าภาพที่กู้คืนใกล้ต้นฉบับเพียงใด ยิ่งสูงยิ่งดี", "lead": "ใช้ตัวเลขนี้ตัดสินว่าฟิลเตอร์ใดลดสัญญาณรบกวนได้ดีที่สุด", "tex": ["\\textcolor{orange}{\\text{MSE}} = \\frac{1}{HW}\\sum_{y,x}\\big(\\textcolor{navy}{I(y,x)}-\\textcolor{red}{K(y,x)}\\big)^2", "\\text{PSNR} = 10\\log_{10}\\frac{\\textcolor{teal}{255^2}}{\\textcolor{orange}{\\text{MSE}}}\\ \\text{dB}"], "parts": [["navy", "I(y,x)", "ภาพต้นฉบับ", "ภาพสะอาดที่ใช้อ้างอิง"], ["red", "K(y,x)", "ภาพที่กู้คืน", "ผลหลังผ่านฟิลเตอร์"], ["orange", "\\text{MSE}", "ค่าเฉลี่ยของผลต่างยกกำลังสอง", "พิกเซลที่ผิดมากไม่กี่จุดทำให้ค่าสูงมาก"], ["teal", "255^2", "ค่าสูงสุดของพิกเซลยกกำลังสอง", "ใช้กับภาพ uint8"]], "post": "ต่างจากต้นฉบับทุกพิกเซล 10 ระดับได้ 28.13 dB และต่าง 5 ระดับได้ 34.15 dB"},
+ {
+  "type": "equation",
+  "title": "Emboss เพิ่มเงาตามแนวทแยงให้ภาพดูนูน",
+  "tex": ["K_{\\text{emboss}}=\\begin{bmatrix}\\textcolor{purple}{-2}&-1&0\\\\-1&1&1\\\\0&1&\\textcolor{orange}{2}\\end{bmatrix}"],
+  "parts": [["purple","-2","น้ำหนักปลายทแยงด้านหนึ่ง","หักค่าพิกเซล"],["orange","2","น้ำหนักปลายทแยงอีกด้าน","เพิ่มค่าพิกเซล"]],
+  "post": "น้ำหนักรวมเท่ากับ 1 บริเวณที่สีสม่ำเสมอจึงคงความสว่างเดิม"
+ },
 
- {"type": "code", "title": "ลูปเดียววัด PSNR ของฟิลเตอร์ 4 ชนิดที่ kernel ขนาด 3, 5 และ 7", "code": "rng = np.random.default_rng(0)\nnoisy_g = np.clip(gray + rng.normal(0, 20, gray.shape), 0, 255).astype(np.uint8)\nnoisy_sp = gray.copy(); r = rng.random(gray.shape)\nnoisy_sp[r < 0.05] = 0; noisy_sp[r > 0.95] = 255                 # salt-and-pepper 10%\nfor k in (3, 5, 7):\n    outs = {\"mean\": cv2.blur(noisy_sp, (k, k)),\n            \"gaussian\": cv2.GaussianBlur(noisy_sp, (k, k), 0),\n            \"median\": cv2.medianBlur(noisy_sp, k),\n            \"bilateral\": cv2.bilateralFilter(noisy_sp, k, 75, 75)}\n    print(k, {n: round(cv2.PSNR(gray, o), 2) for n, o in outs.items()})", "post": "พิมพ์ PSNR ของ mean, gaussian, median และ bilateral ทุกขนาด kernel เทียบกับภาพสะอาด `gray`"},
+ {
+  "type": "equation",
+  "title": "Unsharp mask เพิ่มความคมด้วยการบวกรายละเอียดกลับ",
+  "tex": ["f_{\\mathrm{sharp}}=f+\\textcolor{teal}{\\alpha}\\,\\textcolor{orange}{\\big(f-\\operatorname{GaussianBlur}(f)\\big)}"],
+  "parts": [["teal","\\alpha","น้ำหนักของรายละเอียด","ค่ามากทำให้คมขึ้น"],["orange","\\big(f-\\operatorname{GaussianBlur}(f)\\big)","รายละเอียดความถี่สูง (high-pass)","ลบภาพที่เบลอออกจากภาพเดิม"]]
+ },
+
+ {
+  "type": "explain",
+  "title": "ตัวกรองหาขอบตอบสนองต่อลายบนโดมต่างกัน",
+  "img": "ch10_kernels_edges",
+  "steps": ["**แถวบน** ผลต่างอย่างง่ายและ Sobel X เน้นขอบแนวตั้ง ส่วนแกน y เน้นขอบแนวนอน","**ขนาด gradient** รวม Sobel สองแกนเป็น $\\sqrt{G_x^2+G_y^2}$ จึงเห็นขอบทุกทิศ","**Edge highlight 8 และ Laplacian** เห็นลายเล็กบนโดมได้ชัดขึ้น","**LoG 5×5** แสดงขอบทุกทิศหลังเบลอแบบ Gaussian"]
+ },
+
+ {
+  "type": "explain",
+  "title": "การเบลอลดรายละเอียด ส่วนการทำให้คมเพิ่มรายละเอียด",
+  "img": "ch10_kernels_smooth_sharpen",
+  "steps": ["**แถวบน** Mean 5×5 และ Gaussian 3×3 ลดรายละเอียด ส่วน high-pass แสดงภาพเดิมลบ Mean แล้วบวก 128","**แถวล่าง** Sharpen กลาง 9 เน้นลายบนโดมและเม็ดรบกวนมากกว่ากลาง 5","**Unsharp mask** ที่ $\\alpha=0.5$ เพิ่มรายละเอียดพอประมาณ ส่วน emboss เพิ่มเงาทแยง"],
+  "post": "ค่าเบี่ยงเบนมาตรฐานของ Laplacian วัดรายละเอียดความถี่สูง ภาพเดิมได้ {{ch10.lapstd_original:.2f}} หลัง Mean เหลือ {{ch10.lapstd_mean_5x5:.2f}} และหลัง Sharpen กลาง 9 เพิ่มเป็น {{ch10.lapstd_sharpen_8:.2f}}"
+ },
+
+ {
+  "type": "explain",
+  "title": "Median เลือกค่ากลาง ค่าผิดปกติจึงไม่ดึงผลลัพธ์ไปด้วย",
+  "img": "ch10_median_worked",
+  "steps": ["**Salt-and-pepper** แทนบางพิกเซลด้วย 0 หรือ 255 ส่วน Gaussian noise บวกค่าสุ่ม เช่น ที่ $\\sigma=20$","**เรียงค่า 9 ค่า** ในหน้าต่าง ค่า 0 และ 255 ไปอยู่ปลายทั้งสองข้าง","**ค่ากลาง** คือ {{ch10.median_worked:d}} ส่วนค่าเฉลี่ยถูกดึงขึ้นเป็น {{ch10.median_worked_mean:.2f}}"],
+  "post": "`cv2.medianBlur` รับขนาด `k` คี่มากกว่า 1 เมื่อ `k > 5` ให้ใช้ภาพ `uint8`"
+ },
+
+ {"type": "equation", "title": "PSNR วัดว่าภาพที่กู้คืนใกล้ต้นฉบับเพียงใด ยิ่งสูงยิ่งดี", "lead": "`cv2.PSNR` เปรียบเทียบภาพขนาดและชนิดเดียวกัน โดยใช้ค่าสูงสุด 255 สำหรับภาพ 8 บิต", "tex": ["\\textcolor{orange}{\\text{MSE}} = \\frac{1}{HW}\\sum_{y,x}\\big(\\textcolor{navy}{I(y,x)}-\\textcolor{red}{K(y,x)}\\big)^2", "\\text{PSNR} = 10\\log_{10}\\frac{\\textcolor{teal}{255^2}}{\\textcolor{orange}{\\text{MSE}}}\\ \\text{dB}"], "parts": [["navy", "I(y,x)", "ภาพต้นฉบับ", "ภาพสะอาดที่ใช้อ้างอิง"], ["red", "K(y,x)", "ภาพที่กู้คืน", "ผลหลังผ่านฟิลเตอร์"], ["orange", "\\text{MSE}", "ค่าเฉลี่ยของผลต่างยกกำลังสอง", "พิกเซลที่ผิดมากไม่กี่จุดทำให้ค่าสูงมาก"], ["teal", "255^2", "ค่าสูงสุดของพิกเซลยกกำลังสอง", "ใช้กับภาพ uint8"]], "post": "ต่างจากต้นฉบับทุกพิกเซล 10 ระดับได้ 28.13 dB และต่าง 5 ระดับได้ 34.15 dB"},
+
+ {"type": "code", "title": "PSNR ใช้เปรียบเทียบฟิลเตอร์ทั้งสี่บนภาพเดียวกัน", "code": "import cv2, numpy as np\ngray = cv2.cvtColor(cv2.imread(\"../images/Taj_Mahal.jpg\"), cv2.COLOR_BGR2GRAY)\nrng = np.random.default_rng(0)\nnoisy_g = np.clip(gray + rng.normal(0, 20, gray.shape), 0, 255).astype(np.uint8)\nnoisy_sp = gray.copy(); r = rng.random(gray.shape)\nnoisy_sp[r < 0.05] = 0; noisy_sp[r > 0.95] = 255\nfor noise, noisy in ((\"gaussian\", noisy_g), (\"salt-and-pepper\", noisy_sp)):\n    for k in (3, 5, 7):\n        outs = {\"mean\": cv2.blur(noisy, (k, k)),\n                \"gaussian\": cv2.GaussianBlur(noisy, (k, k), 0),\n                \"median\": cv2.medianBlur(noisy, k), \"bilateral\": cv2.bilateralFilter(noisy, k, 75, 75)}\n        print(noise, k, {n: round(cv2.PSNR(gray, o), 2) for n, o in outs.items()})", "post": "พิมพ์ PSNR ของฟิลเตอร์ทั้งสี่ที่ขนาด 3, 5 และ 7 สำหรับสัญญาณรบกวนทั้งสองชนิด"},
 
  {"type": "fig", "title": "ชนิดของสัญญาณรบกวนเป็นตัวกำหนดว่าฟิลเตอร์ใดดีที่สุด", "img": "ch10_denoise_compare", "cap": "ฟิลเตอร์ขนาด 5 · แถวบน Gaussian noise: bilateral ได้ {{ch10.psnr_bilateral_gaussian_k5:.2f}} dB · แถวล่าง salt-and-pepper: median ได้ {{ch10.psnr_median_saltpepper_k5:.2f}} dB"},
 
- {"type": "explain", "title": "เลือกฟิลเตอร์ตามชนิดสัญญาณรบกวน และใช้ kernel เล็กที่สุดที่พอ", "img": "ch10_psnr_timing", "steps": ["**Gaussian noise** ชุดที่ดีที่สุดคือ `{{ch10.best_gaussian}}` ได้ {{ch10.best_psnr_gaussian:.2f}} dB", "**Salt-and-pepper** ชุดที่ดีที่สุดคือ `{{ch10.best_saltpepper}}` ได้ {{ch10.best_psnr_saltpepper:.2f}} dB", "**kernel ใหญ่ขึ้น** median บน salt-and-pepper ลดจาก {{ch10.psnr_median_saltpepper_k3:.2f}} เหลือ {{ch10.psnr_median_saltpepper_k7:.2f}} dB เพราะรายละเอียดจริงหายไปด้วย", "**Bilateral** ช้ากว่า Gaussian {{ch10.bilateral_vs_gaussian_k5:.1f}} เท่าที่ kernel ขนาด 5"]},
+ {"type": "explain", "title": "เลือกฟิลเตอร์ตามชนิดสัญญาณรบกวน และใช้ kernel เล็กที่สุดที่พอ", "img": "ch10_psnr_timing", "steps": ["**Gaussian noise** bilateral ขนาด 5 ได้ PSNR สูงสุด {{ch10.best_psnr_gaussian:.2f}} dB", "**Salt-and-pepper** median ขนาด 3 ได้ PSNR สูงสุด {{ch10.best_psnr_saltpepper:.2f}} dB", "**kernel ใหญ่ขึ้น** median บน salt-and-pepper ลดจาก {{ch10.psnr_median_saltpepper_k3:.2f}} เหลือ {{ch10.psnr_median_saltpepper_k7:.2f}} dB เพราะรายละเอียดจริงหายไปด้วย", "**Bilateral** ช้ากว่า Gaussian {{ch10.bilateral_vs_gaussian_k5:.1f}} เท่าที่ kernel ขนาด 5"]},
 
  {"type": "explain", "title": "ใช้ Gaussian หรือ bilateral กับ salt-and-pepper แล้วยังเหลือจุด", "img": "ch10_real_noise", "steps": ["**`word.jpg` ที่เติม salt-and-pepper 10%** มี PSNR {{ch10.psnr_word_sp_noisy:.2f}} dB ก่อนกรอง", "**Mean และ Gaussian ขนาด 3** ได้ {{ch10.psnr_word_sp_mean_k3:.2f}} และ {{ch10.psnr_word_sp_gaussian_k3:.2f}} dB จุดกลายเป็นรอยด่าง เพราะค่าเฉลี่ยรับค่าผิดปกติเข้าไปด้วย", "**Bilateral ขนาด 3** ได้ {{ch10.psnr_word_sp_bilateral_k3:.2f}} dB แทบไม่ช่วย เพราะพิกเซล salt ต่างจากเพื่อนบ้านเกิน `sigmaColor`", "**วิธีแก้** ใช้ `medianBlur` ขนาด 3 ได้ {{ch10.psnr_word_sp_median_k3:.2f}} dB และลบจุดออกเกือบหมด"]},
 
- {"type": "exercise", "title": "โจทย์ท้ายบท: คำนวณด้วยมือและหาขีดจำกัดของฟิลเตอร์", "items": ["คำนวณ Gaussian kernel 3×3 ด้วยมือที่จุด (2, 3) และ (2, 4) แล้วตรวจกับ `cv2.filter2D`", "เปลี่ยน salt-and-pepper เป็น 2%, 10%, 30%, 50% แล้ววัด PSNR ของ median ขนาด 3, 5, 7", "เปลี่ยน `sigmaColor` ของ `bilateralFilter` เป็น 10, 30, 75, 150 แล้วรายงาน PSNR และความแรงของขอบ"]}
+ {"type": "exercise", "title": "การปรับขนาดและน้ำหนักเปลี่ยนผลการกรอง", "items": ["ใช้ภาพกระบองเพชร 10×10 คำนวณที่ (2, 3) และ (2, 4) ด้วย Gaussian $\\frac{1}{16}\\begin{bmatrix}1&2&1\\\\2&4&2\\\\1&2&1\\end{bmatrix}$ แล้วตรวจกับ `cv2.filter2D`", "เปลี่ยน salt-and-pepper เป็น 2%, 10%, 30%, 50% แล้ววัด PSNR ของ median ขนาด 3, 5, 7", "เปลี่ยน `sigmaColor` เป็น 10, 30, 75 และ 150 ใน bilateral ขนาด 5 แล้ววัด PSNR บนภาพที่เติม Gaussian noise ที่ $\\sigma=20$"]}
 ]

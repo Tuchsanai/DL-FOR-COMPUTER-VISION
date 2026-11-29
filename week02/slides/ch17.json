@@ -4,50 +4,15 @@
   "title": "บทที่ 17 ต่อยอดจากภาพนิ่งสู่การหาวัตถุเคลื่อนที่ในวิดีโอทีละเฟรม",
   "text": "เราจะอ่าน เขียน และตรวจจับวัตถุที่เคลื่อนไหวในวิดีโอต่อเนื่องทีละเฟรมได้อย่างไร เมื่อสภาพแสงเปลี่ยนหรือมีเงาตกกระทบ"
  },
- {
-  "type": "explain",
-  "title": "วิดีโอคือลำดับเฟรมที่เล่นด้วยอัตราคงที่ และอ่านได้ทีละเฟรม",
-  "img": "ch17_synthetic_video_frames",
-  "steps": [
-   "**วิดีโอทดสอบ** ขนาด {{ch17.video_width:d}} × {{ch17.video_height:d}} อัตรา {{ch17.video_fps:.1f}} FPS มี {{ch17.video_frames:d}} เฟรม",
-   "**Container** คือรูปแบบไฟล์ เช่น `.mp4` ส่วน codec ระบุด้วยรหัส FourCC เช่น `mp4v`",
-   "**cap.read()** คืน `(ret, frame)` และ `ret` เป็น False เมื่อหมดวิดีโอ",
-   "**frameSize** ของ `VideoWriter` เรียงเป็น (width, height) ถ้าสลับกันไฟล์จะมี {{ch17.pitfall_swapped_size_frames:d}} เฟรม"
-  ]
- },
- {
-  "type": "equation",
-  "title": "พิกเซลที่ต่างจากเฟรมก่อนเกิน τ ถูกจัดเป็นพิกเซลเคลื่อนที่",
-  "tex": [
-   "\\textcolor{teal}{D_t(x,y)}=\\left|\\textcolor{orange}{I_t(x,y)-I_{t-1}(x,y)}\\right|",
-   "M_t(x,y)=\\begin{cases}255 & \\text{ถ้า } D_t(x,y)>\\textcolor{purple}{\\tau}\\\\ 0 & \\text{ถ้า } D_t(x,y)\\le\\textcolor{purple}{\\tau}\\end{cases}"
-  ],
-  "parts": [
-   [
-    "teal",
-    "D_t(x,y)",
-    "ผลต่างสัมบูรณ์",
-    "ไม่ติดลบ จึงไม่วนค่าแบบ `uint8`"
-   ],
-   [
-    "orange",
-    "I_t(x,y)-I_{t-1}(x,y)",
-    "เฟรมปัจจุบันลบเฟรมก่อนหน้า",
-    "พิกเซลตำแหน่งเดียวกัน"
-   ],
-   [
-    "purple",
-    "\\tau",
-    "ค่าขีดแบ่ง",
-    "บทนี้ใช้ 20"
-   ]
-  ],
-  "post": "ตัวอย่าง: 120 เป็น 155 ได้ $|155-120| = 35 > 20$ จึงเป็น 255 · ลดจาก 155 เป็น 120 ก็ยังได้ 35 ไม่วนเป็น 246"
- },
+
+ {"type": "explain", "title": "วิดีโอคือลำดับเฟรมที่เล่นด้วยอัตราคงที่ และอ่านได้ทีละเฟรม", "img": "ch17_synthetic_video_frames", "steps": ["**อัตราเฟรม (Frames Per Second, FPS)** วิดีโอทดสอบมี {{ch17.video_fps:.1f}} เฟรมต่อวินาที รวม {{ch17.video_frames:d}} เฟรม", "**`cv2.VideoCapture`** เปิดไฟล์เป็น `cap` แล้ว `cap.read()` คืนสถานะการอ่านกับเฟรม", "**`cv2.VideoWriter`** ใช้ขนาด (กว้าง, สูง) เรียก `.write()` ทีละเฟรม แล้วปิดด้วย `.release()`", "**Four-Character Code (FourCC)** ระบุ codec เช่น `mp4v` ซึ่งสร้างรหัสด้วย `cv2.VideoWriter_fourcc`"]},
+
+ {"type": "equation", "title": "พิกเซลที่ต่างจากเฟรมก่อนเกิน τ ถูกจัดเป็นพิกเซลเคลื่อนที่", "tex": ["\\textcolor{teal}{D_t(x,y)}=\\left|\\textcolor{orange}{I_t(x,y)-I_{t-1}(x,y)}\\right|", "M_t(x,y)=\\begin{cases}255 & \\text{ถ้า } D_t(x,y)>\\textcolor{purple}{\\tau}\\\\ 0 & \\text{ถ้า } D_t(x,y)\\le\\textcolor{purple}{\\tau}\\end{cases}"], "parts": [["teal", "D_t(x,y)", "ผลต่างสัมบูรณ์", "คำนวณด้วย `cv2.absdiff`"], ["orange", "I_t(x,y)-I_{t-1}(x,y)", "เฟรมปัจจุบันลบเฟรมก่อนหน้า", "พิกเซลตำแหน่งเดียวกัน"], ["purple", "\\tau", "ค่าขีดแบ่ง", "บทนี้ใช้ 20"]], "post": "จาก 120 เป็น 155 หรือกลับกันได้ผลต่างสัมบูรณ์ 35 จึงเป็น 255 การลบ `10 - 20` ตรง ๆ บน `uint8` จะวนเป็น 246"},
+
  {
   "type": "equation",
   "title": "MOG2 จับคู่พิกเซลกับ Gaussian ของพื้นหลัง แล้วปรับตามอัตรา α",
-  "lead": "แต่ละพิกเซลเก็บ Gaussian $K$ ตัว ค่าที่ไม่เข้ากับพื้นหลังเป็นเบื้องหน้า 255 และเงาเป็น 127",
+  "lead": "`cv2.createBackgroundSubtractorMOG2` ใช้ Mixture of Gaussians (MOG2) จำลองพื้นหลังของแต่ละพิกเซล",
   "tex": [
    "d_k^2=\\frac{\\|\\textcolor{teal}{x}-\\mu_k\\|^2}{\\textcolor{orange}{\\sigma_k^2}}<\\textcolor{purple}{\\text{varThreshold}}",
    "w_k\\leftarrow(1-\\textcolor{red}{\\alpha})w_k+\\textcolor{red}{\\alpha},\\qquad \\mu_k\\leftarrow\\mu_k+(\\textcolor{red}{\\alpha}/w_k)(x-\\mu_k)"
@@ -75,28 +40,20 @@
     "red",
     "\\alpha",
     "อัตราการเรียนรู้",
-    "ประมาณ $1/\\text{history}$ เมื่อ `learningRate=-1`"
+    "เมื่อใช้ `learningRate=-1` หลังอุ่นเครื่อง $\\alpha \\approx 1/\\text{history}$ โดย `history` คือจำนวนเฟรมอ้างอิงย้อนหลัง"
    ]
   ],
-  "post": "ตัวอย่าง: $\\mu = 120, \\sigma = 4$, varThreshold = 16 ถ้า $x = 135$ ได้ $d^2 = 14.06$ เป็นพื้นหลัง แต่ $x = 200$ ได้ $d^2 = 400$ เป็นเบื้องหน้า"
+  "post": "`apply` คืน mask และอัปเดตโมเดล `detectShadows=True` ให้พื้นหลัง 0 เงา 127 และเบื้องหน้า 255"
  },
- {
-  "type": "code",
-  "title": "โค้ดแยกวัตถุด้วย MOG2 เก็บเฉพาะค่า 255 แล้วทำ Open และ Close",
-  "code": "mog2 = cv2.createBackgroundSubtractorMOG2(\n    history=100, varThreshold=25, detectShadows=True\n)\nkernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\n\nfor frame in frames_read:\n    fg_raw = mog2.apply(frame, learningRate=-1)\n    mask_fg = (fg_raw == 255).astype(np.uint8) * 255\n    mask_clean = cv2.morphologyEx(mask_fg, cv2.MORPH_OPEN, kernel)\n    mask_clean = cv2.morphologyEx(mask_clean, cv2.MORPH_CLOSE, kernel)",
-  "post": "ได้ mask เบื้องหน้าที่ตัดเงาค่า 127 ออกแล้ว ใช้เวลาเฉลี่ย {{ch17.mog2_ms:.3f}} ms ต่อเฟรม"
- },
- {
-  "type": "explain",
-  "title": "absdiff เห็นเพียงขอบของวัตถุ ส่วน MOG2 ได้ตัววัตถุเต็มรูป",
-  "img": "ch17_motion_masks_comparison",
-  "steps": [
-   "**absdiff** ส่วนในของวัตถุสีสม่ำเสมอมีผลต่างใกล้ศูนย์ จึงเหลือแต่ขอบหน้าและหลัง",
-   "**MOG2** ได้ตัววัตถุเต็มรูป และแยกเงาค่า 127 ได้ {{ch17.f35_mog2_shadow_px:d}} พิกเซลที่เฟรม 35",
-   "**IoU** $= |P\\cap G| / |P\\cup G|$ เช่น 100 กับ 100 พิกเซลทับกัน 80 ได้ 80/120 = 0.67",
-   "**Mean IoU** เฟรม 20–59 ของ absdiff คือ {{ch17.absdiff_mean_iou:.3f}} ส่วน MOG2 คือ {{ch17.mog2_clean_mean_iou:.3f}}"
-  ]
- },
+
+ {"type": "code", "title": "VideoCapture อ่านวิดีโอทดสอบกลับมาทีละเฟรม", "code": "import cv2\nimport numpy as np\nvid_path = \"images/results/ch17_synthetic_motion.mp4\"\ncap = cv2.VideoCapture(vid_path)\nframes_read = []\nwhile cap.isOpened():\n    ret, frame = cap.read()\n    if not ret:\n        break\n    frames_read.append(frame)\ncap.release()\nprint(len(frames_read))", "post": "เก็บทุกเฟรมใน `frames_read` และพิมพ์จำนวนเฟรมที่อ่านได้ {{ch17.video_frames:d}} เฟรม"},
+
+ {"type": "code", "title": "MOG2 แยกเงาได้ด้วยค่าป้ายของแต่ละพิกเซล", "code": "mog2 = cv2.createBackgroundSubtractorMOG2(\n    history=100, varThreshold=25, detectShadows=True\n)\nkernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\n\nfor frame in frames_read:\n    fg_raw = mog2.apply(frame, learningRate=-1)\n    mask_fg = (fg_raw == 255).astype(np.uint8) * 255\n    mask_clean = cv2.morphologyEx(mask_fg, cv2.MORPH_OPEN, kernel)\n    mask_clean = cv2.morphologyEx(mask_clean, cv2.MORPH_CLOSE, kernel)", "post": "`mask_clean` คือ mask ของเฟรมที่คัดค่า 255 แล้วลดจุดรบกวนและอุดรูด้วย morphology"},
+
+ {"type": "equation", "title": "IoU วัดความตรงกันของ mask กับพื้นที่จริง", "tex": ["\\mathrm{IoU}=\\frac{\\textcolor{teal}{|P\\cap G|}}{\\textcolor{orange}{|P\\cup G|}}"], "parts": [["teal", "|P\\cap G|", "พื้นที่ทับซ้อน", "ตัวอย่างทับกัน 80 พิกเซล"], ["orange", "|P\\cup G|", "พื้นที่รวม", "mask ละ 100 พิกเซล ได้ IoU 80/120 = 0.67"]], "lead": "Intersection over Union (IoU) เปรียบเทียบ mask ที่ทำนาย $P$ กับ mask อ้างอิง $G$", "post": "อัตราผลบวกลวง (False Positive Rate) คือร้อยละของพื้นหลังที่ถูกระบุว่าเป็นเบื้องหน้า"},
+
+ {"type": "explain", "title": "absdiff เห็นเพียงขอบของวัตถุ ส่วน MOG2 ได้ตัววัตถุเต็มรูป", "img": "ch17_motion_masks_comparison", "steps": ["**absdiff** ส่วนในของวัตถุสีสม่ำเสมอมีผลต่างใกล้ศูนย์ จึงเหลือแต่ขอบหน้าและหลัง", "**MOG2** ได้ตัววัตถุเต็มรูป และแยกเงาค่า 127 ได้ {{ch17.f35_mog2_shadow_px:d}} พิกเซลที่เฟรม 35", "**Mean IoU** เฟรม 20–59 ของ absdiff คือ {{ch17.absdiff_mean_iou:.3f}} ส่วน MOG2 คือ {{ch17.mog2_clean_mean_iou:.3f}}"]},
+
  {
   "type": "explain",
   "title": "Connected components บน mask ของ MOG2 ตีกรอบวัตถุได้ทั้งสองชิ้น",
@@ -108,41 +65,12 @@
    "**การตีกรอบรายเฟรม** เป็น detection ยังไม่ได้จับคู่ตัวตนข้ามเฟรมแบบ tracking"
   ]
  },
- {
-  "type": "explain",
-  "title": "MOG2 ปรับตัวเมื่อแสงเปลี่ยน ขณะที่ภาพอ้างอิงคงที่ผิดทั้งภาพ",
-  "img": "ch17_illumination_adaptation",
-  "steps": [
-   "**เพิ่มความสว่าง** พื้นหลังขึ้น 30 ระดับ ภาพอ้างอิงคงที่ได้ผลบวกลวง {{ch17.illum_fixed_fp_pct:.1f}}%",
-   "**MOG2** (`history=50`) ผลบวกลวงต่ำกว่า 1% ตั้งแต่ก้าวที่ {{ch17.illum_mog2_short_adapt_step:d}}",
-   "**history สูง** ปรับตัวช้าเพราะ $\\alpha \\approx 1/\\text{history}$ ค่า 500 ใช้ {{ch17.illum_mog2_frames_to_adapt_h500:d}} เฟรม ค่า 50 ใช้ {{ch17.illum_mog2_frames_to_adapt_h50:d}} เฟรม",
-   "**ภาพอ้างอิงต่างฉาก** absdiff ของภาพ Karate สองภาพระบุว่าเปลี่ยนแปลง {{ch17.karate_changed_pct:.1f}}% ของภาพ"
-  ]
- },
- {
-  "type": "versus",
-  "title": "ใช้ fg > 0 รวมเงาเข้ากับวัตถุ ต้องคัดเฉพาะ fg == 255",
-  "call": "fg = mog2.apply(frame)",
-  "bad": [
-   "`fg > 0`",
-   "รวมเงาค่า 127 เข้ากับวัตถุ",
-   "IoU {{ch17.mog2_all_mean_iou:.3f}}",
-   "กรอบวัตถุขยายใหญ่เกินจริงติดเงา"
-  ],
-  "good": [
-   "`fg == 255`",
-   "แยกเงาออก แล้วทำ Morphology",
-   "IoU {{ch17.mog2_clean_mean_iou:.3f}}",
-   "เฉพาะ `fg == 255` ได้ {{ch17.mog2_fg_mean_iou:.3f}} ก่อนทำ Morphology"
-  ]
- },
- {
-  "type": "exercise",
-  "title": "โจทย์ท้ายบท: ปรับปรุงและบันทึกผลการตรวจจับการเคลื่อนไหว",
-  "items": [
-   "ทำ 3-frame absdiff ด้วย `bitwise_and` ของสอง mask แล้วเทียบ IoU กับ 2-frame absdiff และ MOG2",
-   "เติมสัญญาณรบกวน σ = 8 แล้วปรับ `varThreshold` และ `history` ของ MOG2 วัด IoU และ FP%",
-   "วาดกรอบวัตถุจาก MOG2 พร้อมหมายเลขเฟรม แล้วบันทึกเป็นวิดีโอใหม่ที่มีจำนวนเฟรมเท่าเดิม"
-  ]
- }
+
+ {"type": "explain", "title": "MOG2 ปรับตัวเมื่อแสงเปลี่ยน ขณะที่ภาพอ้างอิงคงที่ผิดทั้งภาพ", "img": "ch17_illumination_adaptation", "steps": ["**เพิ่มความสว่าง 30 ระดับ** ทำให้ภาพอ้างอิงคงที่มีผลบวกลวง {{ch17.illum_fixed_fp_pct:.1f}}%", "**อุ่นเครื่อง 10 เฟรม** MOG2 ที่ `history=50` ลดอัตราผลบวกลวงเหลือต่ำกว่า 1% ที่ก้าว {{ch17.illum_mog2_short_adapt_step:d}}", "**อุ่นเครื่อง 200 เฟรม** `history=50` ใช้ {{ch17.illum_mog2_frames_to_adapt_h50:d}} เฟรม ส่วน `history=500` ใช้ {{ch17.illum_mog2_frames_to_adapt_h500:d}} เฟรม"]},
+
+ {"type": "fig", "title": "ผลต่างเฟรมจับการเปลี่ยนของพื้นหลังต่างฉากด้วย", "img": "ch17_karate_absdiff_failure", "cap": "เมื่อปรับขนาดภาพ `Karate01.jpg` ให้เท่ากับ `Karate00.jpg` แล้วหา `cv2.absdiff` พื้นที่ {{ch17.karate_changed_pct:.1f}}% ถูกระบุว่าเปลี่ยนแปลง"},
+
+ {"type": "versus", "title": "การคัดเฉพาะค่า 255 แยกเงาออกจากวัตถุ", "call": "fg = mog2.apply(frame)", "bad": ["`fg > 0`", "รวมเงาค่า 127 เข้ากับวัตถุ", "IoU {{ch17.mog2_all_mean_iou:.3f}}", "กรอบวัตถุขยายใหญ่เกินจริงติดเงา"], "good": ["`fg == 255`", "แยกเงาออก แล้วทำ Morphology", "IoU {{ch17.mog2_clean_mean_iou:.3f}}", "เฉพาะ `fg == 255` ได้ {{ch17.mog2_fg_mean_iou:.3f}} ก่อนทำ Morphology"]},
+
+ {"type": "exercise", "title": "การเทียบหลายเฟรมช่วยประเมินผลและเก็บวิดีโอ", "items": ["ทำ 3-frame absdiff ด้วย `bitwise_and` ของสอง mask แล้วเทียบ IoU กับ 2-frame absdiff และ MOG2", "เติมสัญญาณรบกวน σ = 8 แล้วปรับ `varThreshold` และ `history` ของ MOG2 วัด IoU และ FP%", "วาดกรอบวัตถุจาก MOG2 พร้อมหมายเลขเฟรม แล้วบันทึกเป็นวิดีโอใหม่ที่มีจำนวนเฟรมเท่าเดิม"]}
 ]

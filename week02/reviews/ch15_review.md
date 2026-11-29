@@ -143,3 +143,18 @@
 กฎหลักของผู้สอน (ทฤษฎีก่อนโค้ด) ตรวจซ้ำบนไฟล์ปัจจุบัน: ฟังก์ชันใหม่ของบททุกตัวมีคำอธิบายใน markdown ก่อน cell โค้ดแรกที่ใช้ ได้แก่ `setRNGSeed` (cell 1 → 2), `distanceTransform`/`DIST_L2`, `connectedComponents`, `subtract` และ `dilate` สำหรับ `sure_bg` (cell 5 → 6), `watershed` (cell 7 → 8), `grabCut` และค่าคงที่ `GC_*` (cell 10 → 11), `floodFill`/`FLOODFILL_FIXED_RANGE` (cell 13 → 14), `kmeans`, `TERM_CRITERIA_*`, `KMEANS_PP_CENTERS`, `PSNR` (cell 16 → 17) ฟังก์ชันที่ไม่ได้อธิบายใน markdown ก่อนใช้ (`imread`, `cvtColor`, `GaussianBlur`, `threshold`, `getStructuringElement`, `morphologyEx`, `findContours`/`contourArea`/`drawContours`/`boundingRect`, `putText`, `rectangle`, `line`, `circle`, `resize`, `addWeighted`, `normalize`) อยู่ในแถว "ฟังก์ชันจากบทก่อน" ของ readme 15.2 พร้อมเลขบท ไม่พบฟังก์ชันที่ยังไม่ได้สอน
 
 ผลรอบที่ 3: ผ่าน
+
+
+## การแก้ไขรอบที่ 3 (โดยผู้เขียน)
+
+- **N7:** เปลี่ยนคำว่า "ขนาดหน้ากากคำนวณ" ใน cell 5 ของ `notebooks/15_advanced_segmentation.ipynb` (คำอธิบาย `maskSize` ของ `cv2.distanceTransform`) เป็น "ขนาดของ mask ที่ใช้คำนวณระยะ" ให้ใช้คำว่า `mask` สอดคล้องกันทั้งชุด
+- รัน `notebooks/15_advanced_segmentation.ipynb` ซ้ำทั้งไฟล์ด้วย `nbconvert --execute --inplace` (exit 0) และตรวจ placeholder ใน `readme_parts/ch15.md` (34 จุด, 30/30 key ใน `results/ch15.json`) ผ่านครบถ้วน
+
+
+## ตรวจรอบที่ 4 (โดยผู้ตรวจ Codex)
+
+- **N7 — แก้แล้ว** `notebooks/15_advanced_segmentation.ipynb` cell 5 ใช้ข้อความ “ขนาดของ mask ที่ใช้คำนวณระยะ” ในคำอธิบาย `maskSize` ก่อนเรียก `cv2.distanceTransform(opened_c, cv2.DIST_L2, 5)` ใน cell 6 ข้อ 15.1 และ 15.2 ใน `readme_parts/ch15.md` ใช้คำว่า `mask` และระบุตัวเลือก `3`, `5` และ `DIST_MASK_PRECISE` สอดคล้องกับ notebook
+- รัน notebook ด้วย `nbconvert --execute` ในสำเนาใต้ `/tmp` ได้ exit code 0 รันครบ 10 code cell โดยไม่มี error และตรวจดูภาพผลลัพธ์ที่บันทึกไว้ทั้ง 6 ภาพ
+- ตรวจ placeholder ใน `readme_parts/ch15.md` ครบ 34 ตำแหน่ง อ้างถึง 30 คีย์ ทุกคีย์มีใน `results/ch15.json` ทั้งฉบับปัจจุบันและฉบับที่รันใหม่ และจัดรูปแบบค่าได้ครบ
+
+ผลรอบที่ 4: ผ่าน

@@ -3,16 +3,42 @@
   "title": "บทที่ 14 รวมจุดขอบที่กระจัดกระจายให้เป็นเส้นตรงและวงกลมด้วยการโหวต",
   "text": "หลังจากหาขอบของวัตถุได้เป็นพิกเซลแยกกันแล้ว คอมพิวเตอร์จะรวบรวมจุดขอบเหล่านั้นให้กลายเป็นสมการเส้นตรงหรือตำแหน่งและรัศมีของวงกลมที่ชัดเจนได้อย่างไร"},
 
- {"type": "equation",
+ {
+  "type": "equation",
   "title": "เส้นตรงมี 2 พารามิเตอร์ วงกลมมี 3 และจุดขอบโหวตหาค่าเหล่านั้น",
   "lead": "เส้นตรงใช้ normal form เพราะ $y = mx + c$ มีความชันเป็นอนันต์เมื่อเส้นอยู่ในแนวตั้ง",
-  "tex": ["\\textcolor{teal}{\\rho}=x\\cos\\textcolor{orange}{\\theta}+y\\sin\\textcolor{orange}{\\theta}",
-          "(x-\\textcolor{purple}{a})^2+(y-\\textcolor{purple}{b})^2=\\textcolor{red}{r}^2"],
-  "parts": [["teal", "\\rho", "ระยะตั้งฉากจาก (0, 0) ถึงเส้น", "มีเครื่องหมาย อยู่ในช่วง $[-D, D]$"],
-            ["orange", "\\theta", "มุมของเส้นตั้งฉากเทียบแกน x", "OpenCV จำกัดไว้ที่ $[0, \\pi)$"],
-            ["purple", "a", "จุดศูนย์กลาง $(a, b)$", "ขั้นที่ 1 โหวตหาจุดนี้"],
-            ["red", "r", "รัศมีของวงกลม", "ขั้นที่ 2 เลือกจาก histogram"]],
-  "post": "ภาพ 1000×1000 กับรัศมี 100 ค่าต้องใช้ตาราง 1000×1000×100 ช่อง OpenCV จึงแยกวงกลมเป็น 2 ขั้น"},
+  "tex": [
+   "\\textcolor{teal}{\\rho}=x\\cos\\textcolor{orange}{\\theta}+y\\sin\\textcolor{orange}{\\theta}",
+   "(x-\\textcolor{purple}{a})^2+(y-\\textcolor{purple}{b})^2=\\textcolor{red}{r}^2"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\rho",
+    "ระยะตั้งฉากจาก (0, 0) ถึงเส้น",
+    "มีเครื่องหมาย ช่วง $[-D,D]$ โดย $D=\\sqrt{W^2+H^2}$ คือเส้นทแยงมุมภาพ"
+   ],
+   [
+    "orange",
+    "\\theta",
+    "มุมของเส้นตั้งฉากเทียบแกน x",
+    "OpenCV จำกัดไว้ที่ $[0, \\pi)$"
+   ],
+   [
+    "purple",
+    "(a,b)",
+    "จุดศูนย์กลาง $(a, b)$",
+    "ขั้นที่ 1 โหวตหาจุดนี้"
+   ],
+   [
+    "red",
+    "r",
+    "รัศมีของวงกลม",
+    "ขั้นที่ 2 เลือกจาก histogram"
+   ]
+  ],
+  "post": "ภาพ 1000×1000 กับรัศมี 100 ค่าต้องใช้ตาราง 1000×1000×100 ช่อง OpenCV จึงแยกวงกลมเป็น 2 ขั้น"
+ },
 
  {"type": "explain",
   "title": "จุดบนเส้นตรงเดียวกันโหวตให้ช่อง (θ, ρ) เดียวกัน จึงเกิดยอดในตาราง",
@@ -24,15 +50,7 @@
    "**จุดนอกเส้น** (20, 75) ให้ $\\rho = 55 \\cdot \\frac{\\sqrt{2}}{2} \\approx 38.9$ จึงไม่ร่วมโหวตที่ยอดนั้น"
   ]},
 
- {"type": "explain",
-  "title": "HoughLines คืนเส้นอนันต์ และ threshold ควบคุมจำนวนเส้นที่ได้",
-  "img": "ch14_hough_lines_house",
-  "steps": [
-   "**อินพุต** ต้องเป็นภาพขอบจาก Canny ถ้าส่งภาพ grayscale จะได้ {{ch14.pitfall_hl_gray_count}} เส้น",
-   "**threshold=80** ได้ {{ch14.hl_count_th80}} เส้น ซ้อนเป็นคู่จากขอบสองฝั่งของเส้นปากกา",
-   "**threshold=100** ได้ {{ch14.hl_count_th100}} เส้น",
-   "**threshold=130** เหลือ {{ch14.hl_count_th130}} เส้น และเสียขอบประตูกับผนังซ้ายขวา"
-  ]},
+ {"type": "explain", "title": "HoughLines คืนเส้นอนันต์ และ threshold ควบคุมจำนวนเส้นที่ได้", "img": "ch14_hough_lines_house", "steps": ["**`HoughLines`** รับภาพขอบจาก Canny โดย `rho` และ `theta` กำหนดความละเอียดระยะและมุม", "**threshold=80** ได้ {{ch14.hl_count_th80}} เส้น ซ้อนเป็นคู่จากขอบสองฝั่งของเส้นปากกา", "**threshold=100** ได้ {{ch14.hl_count_th100}} เส้น", "**threshold=130** เหลือ {{ch14.hl_count_th130}} เส้น และเสียขอบประตูกับผนังซ้ายขวา"]},
 
  {"type": "explain",
   "title": "HoughLinesP คืนท่อนเส้นที่มีจุดปลาย จึงตรงกับโครงบ้านจริง",
@@ -44,36 +62,55 @@
    "**ชุด Strict** เหลือ {{ch14.hlp_count_strict}} ท่อน หลังคาซ้ายและผนังขวาถูกตัดทิ้ง"
   ]},
 
- {"type": "code",
-  "title": "โค้ดหาขอบด้วย Canny ก่อน แล้วจึงเรียก HoughLines และ HoughLinesP",
-  "code": "house = cv2.imread(\"../images/house.jpg\")\ngray_h = cv2.cvtColor(house, cv2.COLOR_BGR2GRAY)\nblur_h = cv2.GaussianBlur(gray_h, (5, 5), 1.0)\nedges_h = cv2.Canny(blur_h, 50, 150)\nlines = cv2.HoughLines(edges_h, rho=1, theta=np.pi / 180, threshold=100)\ncanvas_p = house.copy()\nlines_p = cv2.HoughLinesP(\n    edges_h, rho=1, theta=np.pi / 180,\n    threshold=50, minLineLength=60, maxLineGap=20\n)\nfor x1, y1, x2, y2 in lines_p.reshape(-1, 4):\n    cv2.line(canvas_p, (int(x1), int(y1)), (int(x2), int(y2)), (0, 160, 0), 3, cv2.LINE_AA)",
-  "post": "ได้เส้นอนันต์ {{ch14.hl_count_th100}} เส้น และท่อนเส้น {{ch14.hlp_count_balanced}} ท่อน ยาวเฉลี่ย {{ch14.hlp_mean_len_balanced:.1f}} พิกเซล"},
+ {"type": "code", "title": "ภาพขอบจาก Canny ใช้หาเส้นและท่อนเส้นได้", "code": "import cv2, numpy as np\nhouse = cv2.imread(\"../images/house.jpg\")\ngray_h = cv2.cvtColor(house, cv2.COLOR_BGR2GRAY)\nblur_h = cv2.GaussianBlur(gray_h, (5, 5), 1.0)\nedges_h = cv2.Canny(blur_h, 50, 150)\nlines = cv2.HoughLines(edges_h, rho=1, theta=np.pi / 180, threshold=100)\nlines_p = cv2.HoughLinesP(edges_h, rho=1, theta=np.pi / 180,\n                          threshold=50, minLineLength=60, maxLineGap=20)\ncanvas_p = house.copy()\nif lines_p is not None:\n    for x1, y1, x2, y2 in lines_p.reshape(-1, 4):\n        cv2.line(canvas_p, (int(x1), int(y1)), (int(x2), int(y2)), (0, 160, 0), 3, cv2.LINE_AA)", "post": "`lines` เก็บเส้นอนันต์ `lines_p` เก็บจุดปลาย และ `canvas_p` แสดงท่อนเส้นบนภาพบ้าน"},
 
- {"type": "explain",
-  "title": "param2 คือคะแนนขั้นต่ำของศูนย์กลาง ค่าสูงเกินไปทำให้พลาดลูกสีแดง",
-  "img": "ch14_hough_circles_param2",
+ {
+  "type": "table",
+  "title": "Hough Gradient หาศูนย์กลางก่อนเลือกรัศมี",
+  "head": [
+   "พารามิเตอร์",
+   "หน้าที่"
+  ],
+  "rows": [
+   [
+    "`cv2.HOUGH_GRADIENT` และ `param1`",
+    "ใช้ Canny ภายใน โดย `param1` คือเกณฑ์สูง แล้วโหวตตามแนว gradient"
+   ],
+   [
+    "`dp`",
+    "กำหนดความละเอียดตารางโหวต `1.2` ให้ช่องกว้างกว่า `1.0`"
+   ],
+   [
+    "`param2`",
+    "กำหนดคะแนนโหวตขั้นต่ำของศูนย์กลาง"
+   ],
+   [
+    "`minRadius` และ `maxRadius`",
+    "จำกัดช่วงรัศมีหลังหาศูนย์กลาง"
+   ],
+   [
+    "`minDist`",
+    "กำหนดระยะขั้นต่ำระหว่างศูนย์กลาง"
+   ]
+  ]
+ },
+
+ {"type": "code", "title": "HoughCircles ใช้ภาพเทาที่เบลอแล้วเพื่อหาวงกลม", "code": "game = cv2.imread(\"../images/game0.jpg\")\ngray_g = cv2.cvtColor(game, cv2.COLOR_BGR2GRAY)\nblur_g = cv2.GaussianBlur(gray_g, (7, 7), 1.5)\nout = game.copy()\n\ncircles = cv2.HoughCircles(\n    blur_g, cv2.HOUGH_GRADIENT, dp=1.2, minDist=60,\n    param1=100, param2=25, minRadius=30, maxRadius=45\n)\nif circles is not None:\n    for x, y, r in np.round(circles.reshape(-1, 3)).astype(int):\n        cv2.circle(out, (x, y), r, (255, 255, 255), 3, cv2.LINE_AA)", "post": "`circles` เก็บพิกัดศูนย์กลางและรัศมี ส่วน `out` แสดงวงกลมที่ตรวจพบ"},
+
+ {
+  "type": "explain",
+  "title": "เมื่อเกณฑ์โหวตสูงขึ้น HoughCircles พบลูกน้อยลง",
+  "img": "ch14_param2_curve",
   "steps": [
-   "**ขั้นที่ 1** Canny ภายในใช้ `param1` แล้วพิกเซลขอบโหวตตามทิศ gradient หาศูนย์กลาง ผ่านเมื่อถึง `param2`",
-   "**ขั้นที่ 2** เลือกรัศมีที่พบมากที่สุดในช่วง `minRadius` ถึง `maxRadius` โดยศูนย์กลางห่างกันอย่างน้อย `minDist`",
-   "**param2=25** พบลูกในตารางครบ {{ch14.hc_p2_25_grid}} ลูก และมีวงปลอม {{ch14.hc_p2_25_false_bottom}} วง",
-   "**param2=60** เหลือ {{ch14.hc_p2_60_grid}} ลูก ลูกสีแดงหายเพราะต่างจากพื้นหลังน้อย"
-  ]},
+   "**เส้นประ** คือจำนวนลูกจริงในตารางบนของ `game0.jpg` ที่ {{ch14.hc_p2_25_grid}} ลูก",
+   "**เส้นส้ม** นับเฉพาะลูกในตาราง ที่ `param2=25` ยังพบครบ ค่าที่ทดสอบสูงกว่านี้เริ่มพลาดลูก",
+   "**เส้นน้ำเงิน** นับทุกวง รวมลูกยิงและวงที่ตรวจพบนอกตาราง"
+  ]
+ },
 
- {"type": "code",
-  "title": "HoughCircles รับภาพ grayscale ที่เบลอแล้ว ไม่ใช่ภาพขอบจาก Canny",
-  "code": "game = cv2.imread(\"../images/game0.jpg\")\ngray_g = cv2.cvtColor(game, cv2.COLOR_BGR2GRAY)\nblur_g = cv2.GaussianBlur(gray_g, (7, 7), 1.5)\nout = game.copy()\n\ncircles = cv2.HoughCircles(\n    blur_g, cv2.HOUGH_GRADIENT, dp=1.2, minDist=60,\n    param1=100, param2=25, minRadius=30, maxRadius=45\n)\nif circles is not None:\n    for x, y, r in np.round(circles.reshape(-1, 3)).astype(int):\n        cv2.circle(out, (x, y), r, (255, 255, 255), 3, cv2.LINE_AA)",
-  "post": "พบ {{ch14.hc_p2_25_total}} วง คือลูกในตาราง {{ch14.hc_p2_25_grid}} ลูก ลูกยิง 1 ลูก และวงปลอม {{ch14.hc_p2_25_false_bottom}} วง รัศมีมัธยฐาน {{ch14.hc_p2_25_median_r:.1f}} พิกเซล"},
+ {"type": "explain", "title": "param2 คือคะแนนขั้นต่ำของศูนย์กลาง ค่าสูงเกินไปทำให้พลาดลูกสีแดง", "img": "ch14_hough_circles_param2", "steps": ["**`param2=25`** พบลูกในตาราง {{ch14.hc_p2_25_grid}} ลูก และวงปลอม {{ch14.hc_p2_25_false_bottom}} วง", "**`param2=60`** เหลือ {{ch14.hc_p2_60_grid}} ลูกในตาราง", "**ลูกสีแดง** พลาดได้ง่ายเมื่อขอบต่างจากพื้นหลังน้อยและคะแนนโหวตต่ำ"]},
 
- {"type": "fig",
-  "title": "HoughCircles พลาดเมื่อรับภาพ Canny หรือตั้งระยะกับรัศมีผิด",
-  "img": "ch14_common_pitfalls",
-  "cap": "ซ้าย: ส่งภาพ Canny เหลือ {{ch14.pitfall_canny_grid_count}} ลูก · กลาง: minDist=10 ได้วงซ้อน {{ch14.pitfall_small_mindist_count}} วง · ขวา: maxRadius=25 จับได้เพียงวงเล็ก {{ch14.pitfall_small_maxradius_count}} วง"},
+ {"type": "fig", "title": "HoughCircles พลาดเมื่อรับภาพ Canny หรือตั้งระยะกับรัศมีผิด", "img": "ch14_common_pitfalls", "cap": "ซ้าย Canny พบในตาราง {{ch14.pitfall_canny_grid_count}} ลูก รวมลูกยิงและวงปลอม {{ch14.pitfall_canny_false_bottom_count}} วงเป็น {{ch14.pitfall_canny_input_count}} วง · กลาง `minDist=10` ได้ {{ch14.pitfall_small_mindist_count}} วง · ขวา `maxRadius=25` ได้วงเล็ก {{ch14.pitfall_small_maxradius_count}} วง"},
 
- {"type": "exercise",
-  "title": "โจทย์ท้ายบท: ปรับพารามิเตอร์ของ Hough ให้ได้ผลครบและไม่เกิน",
-  "items": [
-   "ปรับ `threshold`, `minLineLength` และ `maxLineGap` ให้ได้ท่อนเส้นน้อยที่สุดแต่ครอบคลุมบ้านครบ",
-   "ปรับช่วงรัศมีและ `minDist` เพื่อหาลูกบอลสำรองขนาดเล็ก 5 ลูกใน `game0.jpg` ให้ครบ",
-   "เบลอด้วย kernel (3, 3), (9, 9) และ (15, 15) ก่อน `HoughCircles` แล้วเทียบจำนวนวงกลม"
-  ]}
+ {"type": "exercise", "title": "เกณฑ์โหวตและขนาดกำหนดว่าเส้นและวงใดผ่าน", "items": ["ปรับ `threshold`, `minLineLength` และ `maxLineGap` ให้ได้ท่อนเส้นน้อยที่สุดแต่ครอบคลุมบ้านครบ", "ปรับช่วงรัศมีและ `minDist` เพื่อหาลูกบอลสำรองขนาดเล็ก 5 ลูกใน `game0.jpg` ให้ครบ", "เบลอด้วย kernel (3, 3), (9, 9) และ (15, 15) ก่อน `HoughCircles` แล้วเทียบจำนวนวงกลม"]}
 ]

@@ -14,40 +14,17 @@
             ["red", "(\\lambda_1+\\lambda_2)^2", "trace ยกกำลังสอง", "ไม่ต้องแยกค่าลักษณะเฉพาะโดยตรง"]],
   "post": "ที่ $k = 0.04$: มุม (500, 400) ได้ $R = 167{,}600$ · ขอบ (500, 5) ได้ $R = -7{,}701$ · พื้นเรียบ (2, 1) ได้ $R = 1.64$"},
 
- {"type": "explain",
-  "title": "มุมมีความเข้มเปลี่ยนทุกทิศ จึงเป็นจุดอ้างอิงที่หาซ้ำได้",
-  "img": "ch16_corners_harris_vs_shitomasi",
-  "steps": [
-   "**พื้นเรียบและขอบ** เลื่อนหน้าต่างแล้วบางทิศไม่เปลี่ยน แต่มุมเปลี่ยนทุกทิศ",
-   "**Harris** ที่เกณฑ์ `0.01 * max` พบ {{ch16.house_harris_clusters_01:d}} กลุ่มมุม",
-   "**รอยหยักของเส้นวาดมือ** ทำให้ Shi-Tomasi ที่ `qualityLevel=0.01` ได้ {{ch16.house_shitomasi_01:d}} จุด",
-   "**qualityLevel=0.10** เหลือ {{ch16.house_shitomasi_10:d}} จุด ใกล้มุมจริง 9 มุมของบ้าน"
-  ]},
+ {"type": "explain", "title": "มุมมีความเข้มเปลี่ยนทุกทิศ จึงเป็นจุดอ้างอิงที่หาซ้ำได้", "img": "ch16_corners_harris_vs_shitomasi", "steps": ["**พื้นเรียบและขอบ** เลื่อนหน้าต่างแล้วบางทิศไม่เปลี่ยน แต่มุมเปลี่ยนทุกทิศ", "**Shi-Tomasi** ใช้ `qualityLevel` คัดมุมอ่อน และ `minDistance` เว้นระยะระหว่างมุม", "**รอยหยักของเส้นวาดมือ** ทำให้ Shi-Tomasi ที่ `qualityLevel=0.01` ได้ {{ch16.house_shitomasi_01:d}} จุด", "**qualityLevel=0.10** เหลือ {{ch16.house_shitomasi_10:d}} จุด ใกล้มุมจริง 9 มุมของบ้าน"]},
 
- {"type": "explain",
-  "title": "ORB ให้ตำแหน่ง ทิศทาง และ descriptor จึงหาจุดเดิมได้แม้ภาพหมุน",
-  "img": "ch16_orb_keypoints",
-  "steps": [
-   "**oFAST** ตรวจวงกลม 16 พิกเซลรอบจุดบนพีระมิดภาพหลายขนาด แล้วหาทิศทางหลัก",
-   "**rBRIEF** เทียบความสว่าง 256 คู่จุดที่หมุนตามทิศทาง ได้ descriptor {{ch16.taj_orb_desc_bytes:d}} ไบต์",
-   "**ทั้งสองภาพ** ได้ {{ch16.taj_orb_kp_orig:d}} จุด แม้ภาพขวาหมุน 25° ย่อ 0.75 เท่า และบิด perspective"
-  ]},
+ {"type": "explain", "title": "ORB ให้ตำแหน่ง ทิศทาง และ descriptor จึงหาจุดเดิมได้แม้ภาพหมุน", "img": "ch16_orb_keypoints", "steps": ["**oFAST** ตรวจวงกลม 16 พิกเซลรอบจุดบนพีระมิดภาพหลายขนาด แล้วหาทิศทางหลัก", "**rBRIEF** เทียบความสว่าง 256 คู่จุดที่หมุนตามทิศทาง ได้ descriptor {{ch16.taj_orb_desc_bytes:d}} ไบต์", "**ภาพเดิมและภาพบิด** `cv2.ORB_create` ตั้งจำนวนจุดและระดับพีระมิด แล้ว `detectAndCompute` คืนจุดกับ descriptor"]},
 
- {"type": "equation",
-  "title": "คู่จุดต้องชนะอันดับสองชัดเจน และฉายด้วย H แล้วคลาดเคลื่อนน้อย",
-  "lead": "Hamming distance นับบิตที่ต่างกัน เช่น `10110010` กับ `10011010` มีระยะ 2",
-  "tex": ["\\textcolor{teal}{d_1}<\\textcolor{orange}{r}\\cdot d_2",
-          "\\textcolor{purple}{e_i}=\\|p'_i-\\textcolor{red}{\\hat{p}'_i}\\|_2"],
-  "parts": [["teal", "d_1", "ระยะของเพื่อนบ้านอันดับหนึ่ง", "เทียบกับอันดับสอง $d_2$"],
-            ["orange", "r", "อัตราส่วนเกณฑ์ของ ratio test", "ค่ามาตรฐาน 0.75"],
-            ["purple", "e_i", "ความคลาดเคลื่อนการฉายซ้ำ", "น้อยกว่า `ransacReprojThreshold` เป็น inlier"],
-            ["red", "\\hat{p}'_i", "จุดที่ฉายด้วย $H$", "$H$ มี 8 ตัวแปรอิสระ ต้องใช้อย่างน้อย 4 คู่"]],
-  "post": "ตัวอย่าง: 20/50 = 0.40 จึงเก็บ แต่ 40/44 = 0.91 จึงทิ้ง · จุดฉาย (102.0, 204.0) กับจุดจริง (103.5, 202.0) ได้ $e = 2.5 < 5.0$ px จึงเป็น inlier"},
+ {"type": "equation", "title": "Ratio test คัดเฉพาะคู่ที่เด่นกว่าอันดับสอง", "tex": ["\\textcolor{teal}{d_1}<\\textcolor{orange}{r}\\cdot d_2"], "parts": [["teal", "d_1", "ระยะของเพื่อนบ้านอันดับหนึ่ง", "เทียบกับอันดับสอง $d_2$"], ["orange", "r", "อัตราส่วนเกณฑ์ของ ratio test", "ค่ามาตรฐาน 0.75"]], "lead": "`cv2.BFMatcher` ใช้ `NORM_HAMMING` นับบิตที่ต่างกัน แล้ว `knnMatch(k=2)` หา 2 อันดับแรก", "post": "เกณฑ์ 0.75 เก็บคู่ที่ $20/50=0.40$ และทิ้งคู่ที่ $40/44=0.91$"},
 
- {"type": "code",
-  "title": "โค้ด ORB จับคู่ด้วย Hamming คัดด้วย ratio test แล้วหา H ด้วย RANSAC",
-  "code": "orb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY), None)\nkp2, des2 = orb.detectAndCompute(cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY), None)\n\nbf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)\nknn_matches = bf.knnMatch(des1, des2, k=2)\ngood = [m for m, n in knn_matches if m.distance < 0.75 * n.distance]\n\nsrc_pts = np.float32([kp1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)\ndst_pts = np.float32([kp2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)\nH_est, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)",
-  "post": "จับคู่เริ่มต้น {{ch16.taj_raw_matches:d}} คู่ คัดเหลือ {{ch16.taj_good_matches:d}} คู่ และประมาณ $H$ จาก inlier {{ch16.taj_ransac_inliers:d}} คู่"},
+ {"type": "equation", "title": "RANSAC หา Homography จากคู่จุดที่สอดคล้องกัน", "tex": ["\\textcolor{purple}{e_i}=\\|p^{\\prime}_i-\\textcolor{red}{\\hat{p}^{\\prime}_i}\\|_2"], "parts": [["purple", "e_i", "ความคลาดเคลื่อนการฉายซ้ำ", "ต่ำกว่า `ransacReprojThreshold` คือ inlier"], ["red", "\\hat{p}^{\\prime}_i", "จุดที่ฉายด้วยเมทริกซ์ Homography $H$", "เทียบกับจุดจริงในภาพที่สอง"]], "lead": "Random Sample Consensus (RANSAC) สุ่ม 4 คู่เพื่อประมาณ $H$ ที่ฉายจุดระหว่างสองมุมมอง", "post": "`cv2.findHomography` วนสุ่มแล้วคำนวณ $H$ ใหม่จากกลุ่ม inlier ที่ใหญ่ที่สุด"},
+
+ {"type": "code", "title": "ORB สร้าง descriptor ของภาพเดิมและภาพบิด", "code": "import cv2\nimport numpy as np\ntaj = cv2.imread(\"../images/Taj_Mahal.jpg\")\nh_taj, w_taj = taj.shape[:2]\nM_rot = cv2.getRotationMatrix2D((w_taj / 2.0, h_taj / 2.0), 25.0, 0.75)\nM_rot[0, 2] += 40.0\nM_rot[1, 2] += 20.0\nH_true = np.vstack([M_rot, [0.00015, -0.00010, 1.0]])\ntaj_warped = cv2.warpPerspective(taj, H_true, (w_taj, h_taj), borderValue=(240, 240, 240))\norb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY), None)\nkp2, des2 = orb.detectAndCompute(cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY), None)", "post": "ได้จุดสำคัญและ descriptor ของภาพทัชมาฮาลก่อนและหลังบิด"},
+
+ {"type": "code", "title": "คู่ที่ผ่าน ratio test ใช้ประมาณ Homography ได้", "code": "bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)\nknn_matches = bf.knnMatch(des1, des2, k=2)\ngood = [m for m, n in knn_matches if m.distance < 0.75 * n.distance]\nsrc_pts = np.float32([kp1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)\ndst_pts = np.float32([kp2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)\nH_est, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)", "post": "`H_est` คือเมทริกซ์ที่ประมาณได้ และ `mask` ระบุคู่จุดที่เป็น inlier"},
 
  {"type": "explain",
   "title": "Ratio test เก็บเฉพาะคู่ที่ชนะอันดับสองชัดเจน จึงตัดคู่ผิดออกได้",
@@ -67,21 +44,9 @@
    "**ดึงภาพกลับ** ด้วย $H^{-1}$ ได้ PSNR {{ch16.taj_recovered_psnr_db:.2f}} dB ในพื้นที่ทับซ้อน"
   ]},
 
- {"type": "explain",
-  "title": "Template matching ต้องทำ NMS และใช้ไม่ได้เมื่อวัตถุย่อหรือหมุน",
-  "img": "ch16_template_matching_game0",
-  "steps": [
-   "**แผนที่คะแนน** `TM_CCOEFF_NORMED` อยู่ในช่วง −1 ถึง 1 พิกเซลรอบยอดก็ได้คะแนนสูงด้วย",
-   "**ไม่ทำ NMS** นับได้ {{ch16.game0_raw_px_070:d}} จุดแทน {{ch16.game0_det_070:d}} ลูก จึงต้องกดคะแนนรอบจุดที่พบเป็น −1",
-   "**ย่อหรือขยายต้นแบบ** คะแนนสูงสุดตกเหลือ {{ch16.game0_max_065x:.3f}} และ {{ch16.game0_max_135x:.3f}}",
-   "**ภาพหมุนและบิด** คะแนนสูงสุดเหลือเพียง {{ch16.taj_tmpl_warped_max:.3f}}"
-  ]},
+ {"type": "equation", "title": "การเลื่อนต้นแบบให้แผนที่คะแนนทั่วภาพ", "tex": ["(\\textcolor{teal}{W}-\\textcolor{orange}{w}+1)\\times(\\textcolor{teal}{H}-\\textcolor{orange}{h}+1)"], "parts": [["teal", "W, H", "กว้างและสูงของภาพเป้าหมาย", "`cv2.matchTemplate` ให้คะแนนทุกตำแหน่งที่วางต้นแบบได้"], ["orange", "w, h", "กว้างและสูงของต้นแบบ", "`TM_CCOEFF_NORMED` ให้คะแนน −1 ถึง 1 ค่ายิ่งสูงยิ่งคล้าย"]], "post": "Non-Maximum Suppression (NMS) เลือกยอดที่ผ่านเกณฑ์ แล้วกดคะแนนรอบยอดเป็น −1 เพื่อกันการนับซ้ำ"},
 
- {"type": "exercise",
-  "title": "โจทย์ท้ายบท: หาขีดจำกัดของตัวตรวจจับและการจับคู่",
-  "items": [
-   "ปรับ `qualityLevel` และ `minDistance` ของ Shi-Tomasi บน `house.jpg` ให้เหลือเฉพาะมุมจริง",
-   "หมุน Taj_Mahal 45°, 90°, 135° และย่อขยาย 0.4, 0.5, 1.5 เท่า แล้ววัด inlier และความคลาดเคลื่อนของมุม",
-   "ใช้ `matchTemplate` หาลูกบอลสีแดงที่เกณฑ์ 0.6, 0.7 และ 0.8 แล้วอธิบายลูกที่ได้คะแนนต่ำ"
-  ]}
+ {"type": "explain", "title": "Template matching ไวต่อขนาดและมุมของวัตถุ", "img": "ch16_template_matching_game0", "steps": ["**แผนที่คะแนนของ `game0.jpg`** มีหลายพิกเซลได้คะแนนสูงรอบยอดเดียว", "**เกณฑ์ 0.70** ได้ {{ch16.game0_raw_px_070:d}} จุด ก่อนทำ NMS และ {{ch16.game0_det_070:d}} ลูกหลังทำ", "**ย่อหรือขยายต้นแบบลูกบอล** คะแนนสูงสุดเหลือ {{ch16.game0_max_065x:.3f}} และ {{ch16.game0_max_135x:.3f}}", "**ภาพ `Taj_Mahal.jpg`** เมื่อหมุนและบิด คะแนนยอดของโดมเหลือ {{ch16.taj_tmpl_warped_max:.3f}}"]},
+
+ {"type": "exercise", "title": "มุมหมุนและเกณฑ์คัดกรองเปลี่ยนผลการจับคู่", "items": ["ปรับ `qualityLevel` และ `minDistance` ของ Shi-Tomasi บน `house.jpg` ให้เหลือเฉพาะมุมจริง", "หมุน Taj_Mahal 45°, 90°, 135° และย่อขยาย 0.4, 0.5, 1.5 เท่า แล้ววัด inlier และความคลาดเคลื่อนของมุม", "ตัดต้นแบบลูกบอลสีแดงจาก `game0.jpg` แล้วใช้ `cv2.matchTemplate` กับเกณฑ์ NMS 0.6, 0.7 และ 0.8"]}
 ]

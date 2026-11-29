@@ -4,74 +4,32 @@
   "title": "บทที่ 15 แยกวัตถุที่ชิดกันและพื้นหลังที่ซับซ้อนด้วยเทคนิคขั้นสูง",
   "text": "เมื่อวัตถุวางติดกันจน contour นับรวมเป็นชิ้นเดียว หรือเมื่อพื้นหลังซับซ้อนจนใช้ threshold ค่าเดียวแยกวัตถุหรือบุคคลไม่ได้ เราจะแบ่งส่วนภาพให้แม่นยำขึ้นด้วยวิธีใด"
  },
- {
-  "type": "equation",
-  "title": "Distance transform มียอดที่ศูนย์กลางวัตถุ จึงใช้หาแกนเหรียญได้",
-  "lead": "แต่ละพิกเซลวัตถุเก็บระยะ Euclidean ที่สั้นที่สุดถึงพื้นหลัง",
-  "tex": ["D(\\textcolor{teal}{p})=\\min_{\\textcolor{orange}{q\\in\\text{background}}}\\textcolor{purple}{\\|p-q\\|_2}"],
-  "parts": [
-   ["teal", "p", "พิกเซลวัตถุ", "จุดที่กำลังคำนวณระยะ"],
-   ["orange", "q\\in\\text{background}", "พิกเซลพื้นหลังทุกจุด", "เลือกจุดที่ใกล้ที่สุด"],
-   ["purple", "\\|p-q\\|_2", "ระยะ Euclidean", "รอยสัมผัสระหว่างเหรียญมีค่าต่ำ"]
-  ],
-  "post": "วัตถุ 3×3 กลางตาราง 5×5 (`DIST_L1`): ขอบได้ 1 ศูนย์กลางได้ 2 · เหรียญรัศมี 100 ชิดเหรียญ 60 ตัดที่ 70 เหรียญเล็กหาย ตัดที่ 45 เหลือครบ"
- },
- {
-  "type": "explain",
-  "title": "Marker ของ watershed มาจากแกนกลางเหรียญที่ตัดด้วยระยะถึงพื้นหลัง",
-  "img": "ch15_watershed_markers_pipeline",
-  "steps": [
-   "**Close และ Open** อุดร่องลายในเหรียญจาก mask ของ Otsu",
-   "**Distance transform** มียอดที่ศูนย์กลางเหรียญ ส่วนรอยสัมผัสมีค่าต่ำ",
-   "**ตัดที่ 0.45 เท่าของค่าสูงสุด** ได้ sure_fg {{ch15.coins_sure_fg_components}} เกาะ",
-   "**ป้าย** พื้นหลังเป็น 1 (น้ำเงิน) วงแหวน unknown เป็น 0 (เหลือง) แกนเหรียญเป็น 2, 3, ... (เขียว)"
-  ]
- },
- {
-  "type": "code",
-  "title": "ติดป้ายแกนกลางทีละเกาะ แล้วให้ watershed ท่วมจากป้ายเหล่านั้น",
-  "code": "sure_bg = cv2.dilate(opened_c, k5, iterations=3)\ndist = cv2.distanceTransform(opened_c, cv2.DIST_L2, 5)\n_, sure_fg = cv2.threshold(dist, 0.45 * dist.max(), 255, 0)\nsure_fg = sure_fg.astype(np.uint8)\nunknown = cv2.subtract(sure_bg, sure_fg)\n\n_, markers = cv2.connectedComponents(sure_fg)\nmarkers = markers + 1\nmarkers[unknown == 255] = 0\nws_markers = cv2.watershed(coins.copy(), markers)",
-  "post": "Watershed ท่วมบนความต่างสีของภาพ `coins` ไม่ใช่บนแผนที่ระยะ และขีดเส้นแบ่งเขตเป็นค่า -1"
- },
+
+ {"type": "equation", "title": "Distance transform มียอดที่ศูนย์กลางวัตถุ จึงใช้หาแกนเหรียญได้", "lead": "`cv2.distanceTransform` ใช้ `DIST_L2` วัดระยะ Euclidean และ `maskSize=5` ให้ค่าประมาณอย่างรวดเร็ว", "tex": ["D(\\textcolor{teal}{p})=\\min_{\\textcolor{orange}{q\\in\\text{background}}}\\textcolor{purple}{\\|p-q\\|_2}"], "parts": [["teal", "p", "พิกเซลวัตถุ", "จุดที่กำลังคำนวณระยะ"], ["orange", "q\\in\\text{background}", "พิกเซลพื้นหลังทุกจุด", "เลือกจุดที่ใกล้ที่สุด"], ["purple", "\\|p-q\\|_2", "ระยะ Euclidean", "รอยสัมผัสระหว่างเหรียญมีค่าต่ำ"]], "post": "วัตถุ 3×3 ในตาราง 5×5 เมื่อวัดระยะแบบ Manhattan (`DIST_L1`) ขอบได้ 1 และศูนย์กลางได้ 2"},
+
+ {"type": "explain", "title": "Marker ของ watershed มาจากแกนกลางเหรียญที่ตัดด้วยระยะถึงพื้นหลัง", "img": "ch15_watershed_markers_pipeline", "steps": ["**Close แล้ว open** อุดร่องและเก็บขอบเหรียญจาก mask ของ Otsu", "**`sure_fg`** ตัดระยะที่ 0.45 เท่าของค่าสูงสุด แล้วติดป้ายด้วย `cv2.connectedComponents`", "**`sure_bg`** ขยาย mask สามรอบ นอกขอบที่ขยายเป็นพื้นหลังแน่นอน", "**`unknown`** คือ `sure_bg - sure_fg` ใช้ป้าย 0 พื้นหลังใช้ 1 และแกนใช้ 2 ขึ้นไป"], "post": "`cv2.watershed` เริ่มจากป้ายแล้วแบ่งเขตตามความต่างสีของภาพเหรียญ"},
+
+ {"type": "code", "title": "การปิดแล้วเปิด mask เก็บบริเวณเหรียญให้ต่อเนื่อง", "code": "import cv2\nimport numpy as np\ncoins = cv2.imread(\"images/data/coins.png\")\ngray_c = cv2.cvtColor(coins, cv2.COLOR_BGR2GRAY)\nblur_c = cv2.GaussianBlur(gray_c, (5, 5), 0)\n_, binary_c = cv2.threshold(blur_c, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nk5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\nk9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\nclosed_c = cv2.morphologyEx(binary_c, cv2.MORPH_CLOSE, k9, iterations=2)\nopened_c = cv2.morphologyEx(closed_c, cv2.MORPH_OPEN, k5, iterations=2)", "post": "`opened_c` เป็น mask เหรียญที่ผ่าน closing แล้วตามด้วย opening"},
+
+ {"type": "code", "title": "ติดป้ายแกนกลางทีละเกาะ แล้วให้ watershed ท่วมจากป้ายเหล่านั้น", "code": "sure_bg = cv2.dilate(opened_c, k5, iterations=3)\ndist = cv2.distanceTransform(opened_c, cv2.DIST_L2, 5)\n_, sure_fg = cv2.threshold(dist, 0.45 * dist.max(), 255, 0)\nsure_fg = sure_fg.astype(np.uint8)\nunknown = cv2.subtract(sure_bg, sure_fg)\n\n_, markers = cv2.connectedComponents(sure_fg)\nmarkers = markers + 1\nmarkers[unknown == 255] = 0\nws_markers = cv2.watershed(coins.copy(), markers)", "post": "`ws_markers` เก็บป้ายของแต่ละบริเวณและใช้ค่า −1 ตรงเส้นแบ่งเขต"},
+
  {
   "type": "fig",
   "title": "Watershed แยกเหรียญที่ชิดกันได้ครบ ส่วน contour นับรวมเป็นกลุ่ม",
   "img": "ch15_coins_contour_vs_watershed",
   "cap": "เหรียญจริง {{ch15.coins_true_count}} เหรียญ · contour ธรรมดาได้ {{ch15.coins_plain_contour_count}} กลุ่ม · ระยะสูงสุด {{ch15.coins_dist_max_px:.2f}} พิกเซล · watershed แยกได้ {{ch15.coins_watershed_count}} เหรียญ"
  },
- {
-  "type": "explain",
-  "title": "GrabCut ด้วยกรอบอย่างเดียวติดเมฆมาด้วย ต้องเพิ่มป้ายจึงตัดได้สะอาด",
-  "img": "ch15_grabcut_karate",
-  "steps": [
-   "**GMM** ฝั่งละ 5 องค์ประกอบ เรียนสีพื้นหน้าในกรอบและพื้นหลังนอกกรอบ",
-   "**Min-cut** ตัดกราฟพิกเซลที่ต้นทุนรวมต่ำที่สุด แล้ววนเรียนซ้ำตาม `iterCount`",
-   "**กรอบอย่างเดียว** ได้พื้นหน้า {{ch15.karate_fg_pct_rect:.2f}}% เพราะชุดขาวมีสีใกล้ก้อนเมฆ",
-   "**เพิ่มป้าย** ด้วย `GC_INIT_WITH_MASK` ผลบวกลวงบนพื้นหลังลดจาก {{ch15.karate_heldout_bg_fp_rect:.2f}}% เป็น {{ch15.karate_heldout_bg_fp_refined:.2f}}%"
-  ]
- },
- {
-  "type": "equation",
-  "title": "K-Means หาสีตัวแทน K สีที่ทำให้ผลรวมระยะกำลังสองต่ำที่สุด",
-  "lead": "อัลกอริทึมของ Lloyd จัดพิกเซลเข้ากลุ่มที่ใกล้ที่สุด แล้วคำนวณค่าเฉลี่ยใหม่ซ้ำจนตรงเงื่อนไข `criteria`",
-  "tex": ["J=\\sum_{j=1}^{\\textcolor{teal}{K}}\\sum_{\\mathbf{x}_i\\in\\textcolor{orange}{C_j}}\\|\\mathbf{x}_i-\\textcolor{purple}{\\boldsymbol{\\mu}_j}\\|^2"],
-  "parts": [
-   ["teal", "K", "จำนวนกลุ่มสี", "ผู้ใช้กำหนดเอง"],
-   ["orange", "C_j", "กลุ่มที่ j", "พิกเซลที่ใกล้สีตัวแทนนี้ที่สุด"],
-   ["purple", "\\boldsymbol{\\mu}_j", "สีตัวแทนของกลุ่ม", "ค่าเฉลี่ยของพิกเซลในกลุ่ม"]
-  ],
-  "post": "ตัวอย่าง {10, 12, 14, 200, 205, 210} ที่ K = 2 เริ่มที่ 10 และ 12: รอบแรก μ = 10 และ 128.2 รอบสองได้ 12 และ 205 แล้วลู่เข้า"
- },
- {
-  "type": "explain",
-  "title": "K-Means แทนพิกเซลด้วยสีตัวแทน K สี และ K มากขึ้นให้ PSNR สูงขึ้น",
-  "img": "ch15_kmeans_balloon",
-  "steps": [
-   "**ข้อมูล** ต้องเป็น `float32` ขนาด (N, 3) และตั้ง `cv2.setRNGSeed(0)` ให้ผลคงที่",
-   "**PSNR** เพิ่มจาก {{ch15.kmeans_k2_psnr:.2f}} dB ที่ K = 2 เป็น {{ch15.kmeans_k16_psnr:.2f}} dB ที่ K = 16",
-   "**สีตัวแทน** เลือกตามจำนวนพิกเซล ลูกโป่งสีม่วงจึงปรากฏครบเมื่อ K = 16"
-  ]
- },
+
+ {"type": "explain", "title": "GrabCut เรียนสีสองฝั่งแล้วตัดกราฟซ้ำตามจำนวนรอบ", "img": "ch15_grabcut_karate", "steps": ["**`cv2.grabCut`** รับภาพ mask กรอบ `rect` แบบจำลองสองฝั่ง จำนวนรอบและโหมด", "**โหมดเริ่มต้น** ใช้กรอบด้วย `GC_INIT_WITH_RECT` หรือป้ายด้วย `GC_INIT_WITH_MASK`", "**Gaussian Mixture Model (GMM)** เรียนสีแต่ละฝั่งด้วย 5 กลุ่ม แล้วตัดกราฟที่ต้นทุนต่ำสุด", "**`iterCount`** กำหนดจำนวนรอบที่เรียนสีและตัดกราฟซ้ำ"], "post": "`FG%` ในภาพคือสัดส่วนของทั้งภาพที่ GrabCut จัดเป็นพื้นหน้า"},
+
+ {"type": "tiles", "title": "ป้ายพื้นหน้าและพื้นหลังช่วยตัดเมฆออกจากชุดขาว", "items": [["ใช้กรอบอย่างเดียว", "{{ch15.karate_heldout_bg_fp_rect:.2f}}%", "ผลบวกลวงบนพื้นหลัง", "bad"], ["เพิ่มป้ายกำกับ", "{{ch15.karate_heldout_bg_fp_refined:.2f}}%", "ผลบวกลวงบนพื้นหลัง", "ok"]], "post": "วัดบนกรอบพื้นหลังอิสระ 4 กรอบภายในกรอบครอบนักกีฬา ซึ่งเว้นไว้จากการให้ป้าย"},
+
+ {"type": "equation", "title": "K-Means หาสีตัวแทน K สีที่ทำให้ผลรวมระยะกำลังสองต่ำที่สุด", "lead": "`cv2.kmeans` จัดข้อมูล `float32` เข้ากลุ่มใกล้ที่สุดและคำนวณค่าเฉลี่ยใหม่", "tex": ["J=\\sum_{j=1}^{\\textcolor{teal}{K}}\\sum_{\\mathbf{x}_i\\in\\textcolor{orange}{C_j}}\\|\\mathbf{x}_i-\\textcolor{purple}{\\boldsymbol{\\mu}_j}\\|^2"], "parts": [["teal", "K", "จำนวนกลุ่มสี", "ผู้ใช้กำหนดเอง"], ["orange", "C_j", "กลุ่มที่ j", "พิกเซลที่ใกล้สีตัวแทนนี้ที่สุด"], ["purple", "\\boldsymbol{\\mu}_j", "สีตัวแทนของกลุ่ม", "ค่าเฉลี่ยของพิกเซลในกลุ่ม"]], "post": "`criteria = (type, max_iter, epsilon)` กำหนดให้หยุดเมื่อครบจำนวนรอบหรือเมื่อศูนย์กลางขยับต่ำกว่าเกณฑ์"},
+
+ {"type": "code", "title": "K-Means ใช้สีศูนย์กลางกลุ่มแทนแต่ละพิกเซล", "code": "balloon = cv2.imread(\"../images/balloon.jpg\")\nZ = balloon.reshape((-1, 3)).astype(np.float32)\ncv2.setRNGSeed(0)\nstop = cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER\ncriteria = (stop, 20, 1.0)\ncompactness, labels, centers = cv2.kmeans(\n    Z, 8, None, criteria, attempts=3, flags=cv2.KMEANS_PP_CENTERS)\nquantized = np.uint8(centers)[labels.flatten()].reshape(balloon.shape)", "post": "`quantized` เป็นภาพที่แทนพิกเซลด้วยสีจากศูนย์กลางของ 8 กลุ่ม"},
+
+ {"type": "explain", "title": "K-Means แทนพิกเซลด้วยสีตัวแทน K สี และ K มากขึ้นให้ PSNR สูงขึ้น", "img": "ch15_kmeans_balloon", "steps": ["**ข้อมูลสี** จัดกลุ่มบน BGR หรือ LAB ได้ โดยแปลงผลกลับเป็น BGR ก่อนเทียบ PSNR กับต้นฉบับ", "**PSNR** เพิ่มจาก {{ch15.kmeans_k2_psnr:.2f}} dB ที่ K = 2 เป็น {{ch15.kmeans_k16_psnr:.2f}} dB ที่ K = 16", "**สีตัวแทน** เลือกตามจำนวนพิกเซล ลูกโป่งสีม่วงจึงปรากฏครบเมื่อ K = 16"]},
+
  {
   "type": "explain",
   "title": "ตัดแกนที่ 0.70 หรือข้าม MORPH_CLOSE ทำให้นับเหรียญผิด",
@@ -82,13 +40,6 @@
    "**วิธีแก้** อุดรูด้วย `MORPH_CLOSE` ก่อนเสมอ และตั้งสัดส่วนตามวัตถุที่เล็กที่สุด เช่น 0.45"
   ]
  },
- {
-  "type": "exercise",
-  "title": "โจทย์ท้ายบท: หาช่วงพารามิเตอร์ที่ให้ผลแบ่งส่วนถูกต้อง",
-  "items": [
-   "ปรับสัดส่วน threshold ของ distance transform จาก 0.25 ถึง 0.75 แล้วหาช่วงที่นับได้ 12 เหรียญ",
-   "เปลี่ยน `iterCount` ของ GrabCut เป็น 1, 3, 5 และ 10 แล้วรายงานสัดส่วนพื้นหน้าและเวลา",
-   "ทำ K-Means ในปริภูมิสี LAB ที่ K = 4 และ 8 แล้วเทียบ PSNR กับการทำบน BGR"
-  ]
- }
+
+ {"type": "exercise", "title": "พารามิเตอร์เปลี่ยนขอบเขตวัตถุและสีที่แบ่งได้", "items": ["ปรับสัดส่วน threshold ของ distance transform จาก 0.25 ถึง 0.75 แล้วหาช่วงที่นับได้ 12 เหรียญ", "เปลี่ยน `iterCount` ของ GrabCut เป็น 1, 3, 5 และ 10 แล้วรายงานสัดส่วนพื้นหน้าและเวลา", "ทำ K-Means ในปริภูมิสี LAB ที่ K = 4 และ 8 แล้วเทียบ PSNR กับการทำบน BGR"]}
 ]

@@ -101,7 +101,7 @@
   "img": "ch03_blend",
   "steps": [
    "**`cv2.addWeighted`** คำนวณ $\\operatorname{saturate}(\\alpha\\,\\text{src1}+\\beta\\,\\text{src2}+\\gamma)$ จากภาพขนาดและชนิดเดียวกัน",
-   "**การผสมโปร่งแสง** ใช้ $\\beta=1-\\alpha$ และ $\\gamma=0$ ค่า $\\alpha$ สูงขึ้นเผยทัชมาฮาลมากขึ้น",
+   "**ทัชมาฮาล** เด่นขึ้นเมื่อเพิ่ม $\\alpha$ โดยให้ $\\beta=1-\\alpha$ และ $\\gamma=0$",
    "**น้ำหนักรายคอลัมน์** ใช้ array ค่า $\\alpha$ เพราะ `addWeighted` รับน้ำหนักคงที่"
   ]
  },

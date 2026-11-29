@@ -12,11 +12,10 @@
   },
   {
     "type": "equation",
-    "title": "พิกัดมุมใช้จัดลำดับและกำหนดขนาดภาพได้",
+    "title": "ผลรวมและผลต่างพิกัดช่วยจัดลำดับมุม",
     "lead": "เรียงมุมต้นทางตามลำดับมุมปลายทางก่อนแปลงมุมมอง",
     "tex": [
-      "\\textcolor{teal}{s_i} = x_i + y_i,\\qquad \\textcolor{orange}{d_i} = y_i - x_i",
-      "\\textcolor{purple}{\\text{out\\_w}} = \\lfloor\\max(w_{\\text{bottom}}, w_{\\text{top}})\\rfloor,\\qquad \\textcolor{green}{\\text{out\\_h}} = \\lfloor\\max(h_{\\text{right}}, h_{\\text{left}})\\rfloor"
+      "\\textcolor{teal}{s_i} = x_i + y_i,\\qquad \\textcolor{orange}{d_i} = y_i - x_i"
     ],
     "parts": [
       [
@@ -30,21 +29,30 @@
         "d_i",
         "ผลต่างพิกัด",
         "ต่ำสุดคือบนขวา สูงสุดคือล่างซ้าย"
-      ],
+      ]
+    ]
+  },
+  {
+    "type": "equation",
+    "title": "ด้านที่ยาวกว่ากำหนดขนาดภาพหน้าตรง",
+    "tex": [
+      "\\textcolor{purple}{\\text{out\\_w}} = \\lfloor\\max(w_{\\text{bottom}}, w_{\\text{top}})\\rfloor,\\qquad \\textcolor{green}{\\text{out\\_h}} = \\lfloor\\max(h_{\\text{right}}, h_{\\text{left}})\\rfloor"
+    ],
+    "parts": [
       [
         "purple",
         "\\text{out\\_w}",
         "ความกว้างโดยประมาณ",
-        "ใช้ด้านบนหรือล่างที่ยาวกว่า"
+        "$w_{\\text{top}}$ และ $w_{\\text{bottom}}$ คือระยะยุคลิดระหว่างมุมคู่บนและมุมคู่ล่างตามลำดับ"
       ],
       [
         "green",
         "\\text{out\\_h}",
         "ความสูงโดยประมาณ",
-        "ใช้ด้านซ้ายหรือขวาที่ยาวกว่า"
+        "$h_{\\text{left}}$ และ $h_{\\text{right}}$ คือระยะยุคลิดระหว่างมุมคู่ซ้ายและมุมคู่ขวาตามลำดับ"
       ]
     ],
-    "post": "วัดด้านด้วยระยะทางยุคลิดแล้วปัดลงเป็นจำนวนเต็ม"
+    "post": "เลือกด้านที่ยาวกว่าจากแต่ละคู่แล้วปัดลงเป็นจำนวนพิกเซล"
   },
   {
     "type": "explain",

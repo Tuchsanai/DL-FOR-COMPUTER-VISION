@@ -13,7 +13,7 @@
   {
     "type": "equation",
     "title": "ครึ่งเส้นรอบรูปใช้ประมาณความยาวรอยร้าวบาง",
-    "lead": "ใช้ contour พื้นที่อย่างน้อย 10 ตารางพิกเซลจาก mask Black-Hat ที่เกิน 15",
+    "lead": "บน mask Black-Hat ที่เกิน 15 ให้ $M$ เป็นจำนวน contour รอยร้าวที่มีพื้นที่อย่างน้อย 10 ตารางพิกเซล",
     "tex": [
       "\\textcolor{teal}{\\hat{L}} = \\frac{1}{2}\\sum_{i=1}^{M}\\textcolor{orange}{P_i},\\qquad P_i = \\text{arcLength}(c_i, \\text{True})"
     ],

@@ -25,13 +25,34 @@
 
  {
   "type": "explain",
-  "title": "การอ่านและแสดงภาพกำหนดลำดับช่องสีได้",
+  "title": "การแสดงภาพด้วย Matplotlib ต้องเรียงช่องสีเป็น RGB",
   "img": "ch02_bgr_vs_rgb",
   "steps": [
-   "**`cv2.imread(path, flags)`** ใช้ `IMREAD_COLOR` อ่านเป็น BGR และคืน `None` หากอ่านไม่ได้",
-   "**`IMREAD_REDUCED_COLOR_2/4/8`** อ่านภาพสีที่ย่อแต่ละด้าน 2, 4 หรือ 8 เท่า",
-   "**Matplotlib** ต้องการ RGB จึงใช้ `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` เพื่อให้สีท้องฟ้าถูกต้อง"
-  ]
+   "**ภาพซ้าย** `cv2.imread` ใช้ `IMREAD_COLOR` อ่านเป็น BGR เมื่อส่งให้ `plt.imshow` โดยตรง สีจึงเพี้ยน",
+   "**ภาพกลาง** `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` สลับช่องให้ท้องฟ้ามีสีถูกต้อง",
+   "**ภาพขวา** `img[:, :, ::-1]` อ่านช่องย้อนลำดับ จึงแสดงสีตรงกับภาพกลาง"
+  ],
+  "post": "`cv2.imread` คืน `None` เมื่ออ่านไฟล์ไม่สำเร็จ"
+ },
+
+ {
+  "type": "table",
+  "title": "OpenCV ลดขนาดภาพสีได้ตั้งแต่ตอนอ่าน",
+  "head": [
+   "วิธีอ่านและย่อ",
+   "ผลที่ได้"
+  ],
+  "rows": [
+   [
+    "`IMREAD_REDUCED_COLOR_2/4/8`",
+    "อ่านเป็น BGR ที่กว้างและสูงเหลือ 1/2, 1/4 หรือ 1/8"
+   ],
+   [
+    "`IMREAD_COLOR` แล้วใช้ `img[::4, ::4]`",
+    "อ่านเต็มขนาดแล้วเลือกทุกพิกเซลที่สี่ตามแถวและคอลัมน์"
+   ]
+  ],
+  "post": "เมื่อใช้ `IMREAD_REDUCED_COLOR_2` ภาพ `Taj_Mahal.jpg` มีขนาด {{ch02.taj_reduced2_width:d}} × {{ch02.taj_reduced2_height:d}} พิกเซล"
  },
 
  {
@@ -50,7 +71,7 @@
  {
   "type": "code",
   "title": "การเข้ารหัสในหน่วยความจำใช้วัดขนาด JPEG ได้",
-  "code": "import cv2, os\n\nIMG = \"../../images\"\ndef load(path, flag=cv2.IMREAD_COLOR):\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\n\nimg = load(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nfor q in range(10, 101, 10):\n    ok, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(q, len(buf) / 1024, cv2.PSNR(img, dec))",
+  "code": "import cv2, os\nIMG = \"../../images\"\ndef load(path, flag=cv2.IMREAD_COLOR):\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\nimg = load(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nfor q in range(10, 101, 10):\n    ok, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(q, len(buf) / 1024, cv2.PSNR(img, dec))",
   "post": "พิมพ์ระดับคุณภาพ ขนาด JPEG (KB) และ PSNR (dB) ของแต่ละรอบ"
  },
 
@@ -60,9 +81,10 @@
   "img": "ch02_jpeg_quality_curve",
   "steps": [
    "**คุณภาพ 10** ไฟล์ {{ch02.jpeg_q10_kb}} KB และ PSNR {{ch02.jpeg_q10_psnr:.2f}} dB",
-   "**คุณภาพ 90** ไฟล์ {{ch02.jpeg_q90_kb}} KB และ PSNR {{ch02.jpeg_q90_psnr:.2f}} dB ขณะที่ PNG ใหญ่ถึง {{ch02.png_kb}} KB",
-   "**PSNR อย่างน้อย 35 dB** ต้องใช้คุณภาพตั้งแต่ {{ch02.jpeg_min_quality_psnr35:d}} ขึ้นไป"
-  ]
+   "**คุณภาพ 90 ถึง 100** ขนาดไฟล์เพิ่มจาก {{ch02.jpeg_q90_kb}} เป็น {{ch02.jpeg_q100_kb}} KB",
+   "**คุณภาพ 100** ยังได้ PSNR {{ch02.jpeg_q100_psnr:.2f}} dB ส่วน PNG ขนาด {{ch02.png_kb}} KB มี PSNR อนันต์"
+  ],
+  "post": "ในกราฟ คุณภาพต่ำสุดที่ให้ PSNR อย่างน้อย 35 dB คือ {{ch02.jpeg_min_quality_psnr35:d}}"
  },
 
  {"type": "equation",

@@ -122,3 +122,20 @@
 กฎหลักของผู้สอน (ทฤษฎีก่อนโค้ด) ตรวจซ้ำบนไฟล์ปัจจุบัน: ฟังก์ชันใหม่ของบททุกตัว (`cornerHarris`, `goodFeaturesToTrack`, `connectedComponents` สำหรับนับกลุ่มมุม, `ORB_create`/`detectAndCompute`, `drawKeypoints`, `BFMatcher`/`NORM_HAMMING`/`match`/`knnMatch`/`crossCheck`, `drawMatches`, `findHomography`/`RANSAC`, `perspectiveTransform`, `matchTemplate`/`TM_*`, `minMaxLoc`, `applyColorMap`, `copyMakeBorder`) มีคำอธิบายใน markdown ก่อน cell โค้ดแรกที่ใช้ (ตรวจด้วยสคริปต์ที่หา cell แรกของแต่ละ `cv2.*`) ฟังก์ชันที่ไม่ได้อธิบายใน markdown ก่อนใช้ (`imread`, `cvtColor`, `dilate`, `circle`, `getRotationMatrix2D`, `warpPerspective`, `erode`, `polylines`, `inRange`, `resize`, `rectangle`, `putText`) อยู่ในแถว "ฟังก์ชันจากบทก่อน" ของ readme 16.2 พร้อมเลขบท ไม่พบฟังก์ชันที่ยังไม่ได้สอน
 
 ผลรอบที่ 3: ผ่าน
+
+
+## การแก้ไขรอบที่ 3 (โดยผู้เขียน)
+
+- **N6:** ปรับเลขหัวข้อใน `notebooks/16_features_and_matching.ipynb` ให้ตรงกับ `readme_parts/ch16.md` และเทมเพลต โดยเปลี่ยน cell 22 จาก `## 16.5 Template Matching และข้อจำกัดเมื่อขนาดหรือมุมเปลี่ยน` เป็น `### 16.4.1 Template Matching และข้อจำกัดเมื่อขนาดหรือมุมเปลี่ยน`, cell 28 จาก `## 16.6 ข้อผิดพลาดที่พบบ่อย` เป็น `## 16.5 ข้อผิดพลาดที่พบบ่อย` และ cell 30 จาก `## 16.7 โจทย์ท้ายบท` เป็น `## 16.6 โจทย์ท้ายบท`
+- **N7:** เปลี่ยนข้อความ "ความกว้าง 61 พิกเซล" ใน `readme_parts/ch16.md` บรรทัด 172 เป็น placeholder `ความกว้าง {{ch16.game0_tmpl_w:d}} พิกเซล`
+- รัน `notebooks/16_features_and_matching.ipynb` ซ้ำทั้งไฟล์ด้วย `nbconvert --execute --inplace` (exit 0) และตรวจ placeholder ใน `readme_parts/ch16.md` (67 จุด, 49/49 key ใน `results/ch16.json`) ผ่านครบถ้วน
+
+
+## ตรวจรอบที่ 4 (โดยผู้ตรวจ Codex)
+
+- **N6 — แก้แล้ว** `notebooks/16_features_and_matching.ipynb` cell 22 ใช้หัวข้อย่อย `16.4.1 Template Matching และข้อจำกัดเมื่อขนาดหรือมุมเปลี่ยน` ส่วน cell 28 และ 30 ใช้ `16.5 ข้อผิดพลาดที่พบบ่อย` และ `16.6 โจทย์ท้ายบท` ตามลำดับ ตรงกับหัวข้อท้ายบทใน `readme_parts/ch16.md` บรรทัด 174 และ 183
+- **N7 — แก้แล้ว** `readme_parts/ch16.md` บรรทัด 172 ใช้ `ความกว้าง {{ch16.game0_tmpl_w:d}} พิกเซล` ค่า `game0_tmpl_w` เท่ากับ 61 ทั้งใน JSON ปัจจุบันและฉบับที่รันใหม่ จึงน้อยกว่าระยะเว้นขอบสองฝั่งรวมกัน 62 พิกเซล ผลรันใหม่รายงาน ORB ค่าเริ่มต้นพบ 0 keypoint บนต้นแบบขนาด 61 × 71 พิกเซล
+- รัน notebook ด้วย `nbconvert --execute` ในสำเนาใต้ `/tmp` ได้ exit code 0 รันครบ 15 code cell โดยไม่มี error และตรวจดูภาพผลลัพธ์ที่บันทึกไว้ทั้ง 5 ภาพ
+- ตรวจ placeholder ใน `readme_parts/ch16.md` ครบ 67 ตำแหน่ง อ้างถึง 49 คีย์ ทุกคีย์มีใน `results/ch16.json` ทั้งฉบับปัจจุบันและฉบับที่รันใหม่ และจัดรูปแบบค่าได้ครบ
+
+ผลรอบที่ 4: ผ่าน
