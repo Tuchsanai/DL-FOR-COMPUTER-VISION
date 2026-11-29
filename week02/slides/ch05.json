@@ -1,0 +1,186 @@
+[
+ {"type": "question",
+  "title": "บทที่ 5 แสดงว่า histogram บอกลักษณะของภาพและใช้ปรับ contrast ได้",
+  "text": "ภาพที่มืด สว่างจ้า หรือซีดจางมีลักษณะทางตัวเลขอย่างไร และเราจะปรับ contrast ของภาพให้อัตโนมัติโดยไม่ทำให้บริเวณที่มีเงาหรือบริเวณที่เรียบเสียหายได้อย่างไร"},
+
+ {
+  "type": "equation",
+  "title": "CDF สะสมจำนวนพิกเซลจาก histogram",
+  "tex": [
+   "h(k)=\\#\\{(x,y):\\textcolor{teal}{I(x,y)=k}\\},\\qquad \\sum_{k=0}^{255}h(k)=\\textcolor{orange}{N}",
+   "\\textcolor{purple}{\\text{cdf}(k)}=\\sum_{j=0}^{k}h(j)"
+  ],
+  "parts": [
+   [
+    "teal",
+    "I(x,y)=k",
+    "พิกเซลที่มีค่าเท่ากับระดับ $k$",
+    "นับเฉพาะค่า ไม่เก็บตำแหน่ง"
+   ],
+   [
+    "orange",
+    "N",
+    "จำนวนพิกเซลทั้งภาพ",
+    "หารด้วย $N$ ได้ $p(k)$"
+   ],
+   [
+    "purple",
+    "\\text{cdf}(k)",
+    "จำนวนพิกเซลที่มีค่าไม่เกิน $k$",
+    "เพิ่มขึ้นจนถึง $N$"
+   ]
+  ],
+  "post": "ตัวอย่างภาพ 4×4: ค่า 50 มี 6 จุด และค่า 60 มี 4 จุด จึงได้ cdf(50) = 6 และ cdf(60) = 10 จาก $N = 16$",
+  "lead": "CDF ย่อจาก Cumulative Distribution Function"
+ },
+
+ {
+  "type": "explain",
+  "title": "รูปร่างของ histogram บอกได้ทันทีว่าภาพมืด สว่างจ้า หรือซีด",
+  "img": "ch05_reading_histograms",
+  "steps": [
+   "**ภาพมืด** มี histogram กองทางซ้าย ส่วนภาพสว่างกองทางขวา",
+   "**ภาพสว่างจ้า** มีพิกเซลที่ 255 ถึง {{ch05.read_bright_sat255_percent}}% ข้อมูลส่วนนั้นหายถาวร",
+   "**ภาพ contrast ต่ำ** ค่าเฉลี่ย {{ch05.read_low_mean}} ใกล้ต้นฉบับ แต่ค่าเบี่ยงเบนมาตรฐานเพียง {{ch05.read_low_std}}"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "calcHist นับเฉพาะบริเวณที่ mask เลือกได้",
+  "img": "ch05_color_hist_mask",
+  "steps": [
+   "**`cv2.calcHist([gray], [0], mask, [256], [0, 256])`** นับช่อง 0 เป็น 256 bin โดยขอบบน 256 อยู่นอกช่วง",
+   "**`mask`** ใช้ `uint8` ช่องเดียวเพื่อเลือกพิกเซล หรือใช้ `None` เพื่อนับทั้งภาพ",
+   "**`.ravel()`** ทำให้ผล histogram หนึ่งช่องเป็น array หนึ่งมิติ"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "Equalization ใช้ CDF เป็นฟังก์ชันแปลง จึงกระจายระดับที่แออัดออก",
+  "tex": [
+   "s_k=\\operatorname{round}\\!\\left(255\\times\\frac{\\textcolor{teal}{\\text{cdf}(k)}-\\textcolor{orange}{\\text{cdf}_{min}}}{\\textcolor{purple}{N}-\\textcolor{orange}{\\text{cdf}_{min}}}\\right)"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\text{cdf}(k)",
+    "CDF ที่ระดับ $k$",
+    "ระดับที่มีพิกเซลมากจะกระโดดไกล"
+   ],
+   [
+    "orange",
+    "\\text{cdf}_{min}",
+    "CDF ของระดับแรกที่มีพิกเซล",
+    "ระดับที่มืดที่สุดกลายเป็น 0"
+   ],
+   [
+    "purple",
+    "N",
+    "จำนวนพิกเซลทั้งภาพ",
+    "ระดับที่สว่างที่สุดกลายเป็น 255"
+   ]
+  ],
+  "post": "ตัวอย่าง 4×4 ($N = 16$, $\\text{cdf}_{min} = 6$): ระดับ 60 ได้ $255 \\times 4/10 = 102$ และระดับ 90 ได้ 229.5 ปัดเป็น 230",
+  "lead": "`cv2.equalizeHist(src)` ใช้ฟังก์ชันแปลงเดียวกับภาพ `uint8` ช่องเดียว"
+ },
+
+ {"type": "explain",
+  "title": "Equalization ทำให้ CDF เกือบเป็นเส้นตรง แต่ไม่สร้างระดับใหม่",
+  "img": "ch05_equalize_cdf",
+  "steps": ["**`cv2.equalizeHist`** ให้ระดับ 60 เป็น {{ch05.eq_tiny_value_60:d}} และระดับ 90 เป็น {{ch05.eq_tiny_value_90:d}} ตรงกับการคำนวณมือ",
+            "**ภาพ contrast ต่ำ** std เพิ่มจาก {{ch05.eq_low_std_before}} เป็น {{ch05.eq_low_std_after}} และ CDF เกือบเป็นเส้นตรง",
+            "**ไม่สร้างระดับใหม่** ใช้ {{ch05.eq_low_levels_before:d}} ระดับก่อนปรับ และ {{ch05.eq_low_levels_after:d}} ระดับหลังปรับ histogram จึงเป็นซี่"]},
+
+ {
+  "type": "explain",
+  "title": "CLAHE ใช้ข้อมูลเฉพาะบริเวณเพื่อลดผลของเงา",
+  "img": "ch05_equalize_vs_clahe_scan",
+  "steps": [
+   "**Equalization ทั้งภาพ** ใช้ฟังก์ชันแปลงเดียว ผลต่างของกระดาษบน–ล่างเพิ่มเป็น {{ch05.scan_paper_gap_eq}}",
+   "**CLAHE** ย่อจาก Contrast Limited Adaptive Histogram Equalization แบ่งภาพเป็น tile และนับ histogram แยกกัน",
+   "**ที่รอยต่อ** เฉลี่ยผลแบบ bilinear จาก 4 tile ใกล้ที่สุด ผลต่างกระดาษลดเหลือ {{ch05.scan_paper_gap_clahe}}"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "clipLimit จำกัดความสูงของ bin จึงจำกัดความชันของฟังก์ชันแปลง",
+  "lead": "CLAHE ตัด histogram ของแต่ละ tile ที่ค่า clip แล้วกระจายส่วนที่เกินคืนให้ทุก bin",
+  "tex": [
+   "\\text{clip}=\\textcolor{teal}{\\text{clipLimit}}\\times\\frac{\\textcolor{orange}{N_{tile}}}{256}",
+   "\\text{slope}(k)=\\frac{255\\,\\textcolor{purple}{h'(k)}}{\\textcolor{orange}{N_{tile}}},\\qquad \\textcolor{purple}{h'(k)}\\le\\text{clip}+\\frac{\\textcolor{orange}{N_{tile}}}{256}"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\text{clipLimit}",
+    "พารามิเตอร์ของ CLAHE",
+    "ความชันไม่เกินราว clipLimit + 1 เท่า"
+   ],
+   [
+    "orange",
+    "N_{tile}",
+    "จำนวนพิกเซลใน tile",
+    "เช่น 64 × 64 = 4096"
+   ],
+   [
+    "purple",
+    "h'(k)",
+    "histogram หลังตัดและกระจาย",
+    "กำหนดความชันที่ระดับ $k$"
+   ]
+  ],
+  "post": "ตัวอย่าง tile 4096 พิกเซลที่ clipLimit = 1 ได้ความชัน 1.93 เทียบกับ 15.9 เมื่อ equalize เต็มรูปแบบ"
+ },
+
+ {
+  "type": "explain",
+  "title": "การปรับเฉพาะช่อง L ช่วยรักษาสีของภาพ",
+  "img": "ch05_color_equalization",
+  "steps": [
+   "**Lab** แยกความสว่าง L จากสีในแกน a และ b การ equalize B, G, R แยกกันเปลี่ยนสัดส่วนสี",
+   "**แยกช่อง** ใช้ `COLOR_BGR2Lab` แล้วใช้ `cv2.split` แยก L, a และ b",
+   "**ปรับ L** ใช้ `cv2.createCLAHE(clipLimit, tileGridSize)` แล้วเรียก `.apply(L)` โดย `tileGridSize` ระบุจำนวน tile",
+   "**รวมช่อง** ใช้ `cv2.merge` กับ L ที่ปรับแล้วและ a, b เดิม แล้วแปลงกลับด้วย `COLOR_Lab2BGR`"
+  ],
+  "post": "ระยะสี a–b เฉลี่ย {{ch05.color_shift_lab_l}} เมื่อปรับ L และ {{ch05.color_shift_per_channel}} เมื่อปรับ B, G, R แยกช่อง"
+ },
+
+ {
+  "type": "code",
+  "title": "CLAHE เพิ่ม contrast ผ่านช่องความสว่าง L",
+  "code": "import cv2, os\n\ncoffee = cv2.imread(os.path.join(\"../../images\", \"coffee_view.jpeg\"))\nif coffee is None:\n    raise FileNotFoundError(\"ไม่พบ coffee_view.jpeg\")\n\nclahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))\nlab = cv2.cvtColor(coffee, cv2.COLOR_BGR2Lab)\nL, A, B = cv2.split(lab)\nout = cv2.cvtColor(cv2.merge([clahe.apply(L), A, B]), cv2.COLOR_Lab2BGR)",
+  "post": "ได้ภาพ BGR ใน `out` จากช่อง L ที่ปรับแล้วและช่อง a, b เดิม"
+ },
+
+ {"type": "explain",
+  "title": "ใช้ค่าเริ่มต้น clipLimit 40 แล้วพื้นเรียบจะด่างและเห็นขอบ tile",
+  "img": "ch05_clahe_params",
+  "steps": ["**clipLimit 1 ถึง 40** contrast เฉพาะที่เพิ่มจาก {{ch05.clip1_local_contrast}} เป็น {{ch05.clip40_local_contrast}}",
+            "**สัญญาณรบกวนบนท้องฟ้า** เพิ่มจาก {{ch05.clip1_sky_noise}} เป็น {{ch05.clip40_sky_noise}} และเห็นขอบ tile ที่ค่า 8 และ 40",
+            "**tileGridSize 1×1** ทำงานเหมือน equalization ทั้งภาพ ผลต่างกระดาษกว้างถึง {{ch05.tile1_gap}}",
+            "**วิธีแก้** เริ่มที่ clipLimit 2–4 แล้วปรับทีละน้อย"]},
+
+ {
+  "type": "explain",
+  "title": "Histogram H–S เปรียบเทียบการกระจายสีของภาพได้",
+  "img": "ch05_compare_hist",
+  "steps": [
+   "**Histogram สองมิติ** ใช้ `calcHist` กับภาพ HSV ช่อง `[0, 1]` เพื่อนับคู่ H และ S",
+   "**`cv2.compareHist(H1, H2, method)`** เปรียบเทียบ histogram ที่ปรับผลรวมเป็น 1 ด้วยวิธีเดียวกัน",
+   "**`HISTCMP_CORREL`** ยิ่งใกล้ 1 ยิ่งคล้าย ภาพกลับซ้ายขวาได้ {{ch05.cmp_flipped_correl}} เพราะ histogram ไม่เก็บตำแหน่ง"
+  ]
+ },
+
+ {
+  "type": "exercise",
+  "title": "Histogram ใช้เปรียบเทียบสีและปรับ contrast ได้",
+  "items": [
+   "ปรับ `clipLimit` 1 ถึง 6 ทีละ 0.5 บน `coffee_view` แล้วเลือกค่าที่สมดุลระหว่างเงากับสัญญาณรบกวน",
+   "คำนวณ histogram ของช่อง H ภายใน mask ถ้วยกาแฟ เทียบกับ histogram ของทั้งภาพ",
+   "ใช้ `compareHist` แบบ `HISTCMP_CORREL` กับภาพที่มืดลง 0.8, 0.6, 0.4 และ 0.2 เท่า แล้วอธิบายการเปลี่ยนของ histogram H–S"
+  ]
+ }
+]

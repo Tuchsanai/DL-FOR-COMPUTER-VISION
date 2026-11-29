@@ -1,0 +1,118 @@
+[
+ {"type": "question",
+  "title": "บทที่ 3 แสดงวิธีแก้ค่าพิกเซลโดยไม่วนกลับและไม่แก้ต้นฉบับ",
+  "text": "จะอ่าน แก้ และคำนวณค่าพิกเซลทั้งภาพหรือเฉพาะบริเวณได้อย่างไร โดยไม่เกิดค่าวนกลับ (overflow) และไม่แก้ภาพต้นฉบับโดยไม่ตั้งใจ"},
+
+ {"type": "explain",
+  "title": "NumPy บวก uint8 แล้ววนกลับ แต่ OpenCV อิ่มตัวที่ 0 และ 255",
+  "img": "ch03_overflow",
+  "steps": ["**NumPy** คิด $(a + b) \\bmod 256$ จึงได้ 250 + 10 = {{ch03.np_250_plus_10:d}} และ 10 − 20 = {{ch03.np_10_minus_20:d}}",
+            "**`cv2.add` และ `cv2.subtract`** คิด $\\min(\\max(a + b, 0), 255)$ จึงได้ {{ch03.cv_250_plus_10:d}} และ {{ch03.cv_10_minus_20:d}}",
+            "**บวก 100 ด้วย NumPy** ค่า {{ch03.wrap_add100_pct}}% ของภาพวนกลับ เมฆและโดมกลายเป็นสีเข้ม"]},
+
+ {"type": "equation",
+  "title": "ความสว่าง contrast และการยืดช่วงค่าล้วนเป็นการแปลงเชิงเส้น",
+  "lead": "บรรทัดแรกคือการปรับความสว่างและ contrast บรรทัดที่สองคือ min-max normalization",
+  "tex": ["g(y,x)=\\operatorname{saturate}\\big(\\textcolor{teal}{\\alpha}\\cdot f(y,x)+\\textcolor{orange}{\\beta}\\big)",
+          "g=(f-f_{\\min})\\cdot\\frac{\\textcolor{green}{b-a}}{\\textcolor{purple}{f_{\\max}-f_{\\min}}}+a"],
+  "parts": [["teal", "\\alpha", "gain", "ควบคุม contrast"],
+            ["orange", "\\beta", "bias", "ควบคุมความสว่าง"],
+            ["purple", "f_{\\max}-f_{\\min}", "ช่วงค่าเดิมของภาพ", "ภาพตัวอย่างใช้ 90 ถึง 166"],
+            ["green", "b-a", "ช่วงเป้าหมาย", "ยืดเป็น $a = 0$ ถึง $b = 255$"]],
+  "post": "ตัวอย่าง: $f = 100$, $\\alpha = 1.5$, $\\beta = 20$ ได้ 170 แต่ $f = 200$ ได้ 320 → 255 ส่วนการยืด 90–166 เป็น 0–255 ให้ $f = 128$ ได้ $127.5 \\approx 128$"},
+
+ {
+  "type": "explain",
+  "title": "alpha ปรับ contrast ส่วน beta เลื่อนความสว่างของทั้งภาพ",
+  "img": "ch03_brightness_contrast",
+  "steps": [
+   "**$\\beta = 60$** ค่าเฉลี่ยเพิ่มจาก {{ch03.bc_a1p0_b0_mean}} เป็น {{ch03.bc_a1p0_b60_mean}} ส่วนค่าเบี่ยงเบนมาตรฐาน (std) ลดลงเล็กน้อย",
+   "**$\\alpha = 0.5$** ทำให้ std ลดเหลือ {{ch03.bc_a0p5_b0_std}} ภาพจึงมี contrast ต่ำลง",
+   "**$\\alpha = 1.5$** ทำให้ std เพิ่มเป็น {{ch03.bc_a1p5_b0_std}} แต่ท้องฟ้าบางส่วนอิ่มตัวที่ 255"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "Gamma ยกกำลังค่าพิกเซล จึงปรับส่วนมืดและส่วนสว่างไม่เท่ากัน",
+  "tex": [
+   "g=255\\cdot\\left(\\textcolor{orange}{\\frac{f}{255}}\\right)^{\\textcolor{teal}{\\gamma}}"
+  ],
+  "parts": [
+   [
+    "orange",
+    "\\frac{f}{255}",
+    "ค่าพิกเซลที่ย่อเป็นช่วง 0–1",
+    "0 และ 1 ยกกำลังแล้วเท่าเดิม ค่า 0 และ 255 จึงไม่เปลี่ยน"
+   ],
+   [
+    "teal",
+    "\\gamma",
+    "เลขชี้กำลัง",
+    "น้อยกว่า 1 ยกส่วนมืดขึ้น มากกว่า 1 กดส่วนกลางและส่วนมืดลง"
+   ]
+  ],
+  "post": "Lookup Table (LUT) เก็บผลทั้ง 256 ค่าไว้ให้ `cv2.LUT(src, lut)` ใช้แทนค่าพิกเซล"
+ },
+
+ {
+  "type": "code",
+  "title": "OpenCV ตัดผลบวกและผลลบให้อยู่ในช่วง uint8",
+  "code": "import cv2, os\nimport numpy as np\n\nIMG = \"../../images\"\ncoffee = cv2.imread(os.path.join(IMG, \"coffee_view.jpeg\"))\nif coffee is None:\n    raise FileNotFoundError(\"ไม่พบ coffee_view.jpeg\")\n\na = np.array([[250, 10]], np.uint8)\nprint(a + 10, cv2.add(a, 10))\nprint(a - 20, cv2.subtract(a, 20))",
+  "post": "NumPy ให้ {{ch03.np_250_plus_10:d}} และ {{ch03.np_10_minus_20:d}} ส่วน OpenCV ให้ {{ch03.cv_250_plus_10:d}} และ {{ch03.cv_10_minus_20:d}} ตามลำดับ"
+ },
+
+ {
+  "type": "code",
+  "title": "ตาราง gamma ยกค่าพิกเซลมืดเมื่อใช้เลขชี้กำลัง 0.5",
+  "code": "def gamma_lut(gamma):\n    return np.clip(np.round(255.0 * (np.arange(256) / 255.0) ** gamma),\n                   0, 255).astype(np.uint8)\n\nbright = cv2.LUT(coffee, gamma_lut(0.5))\nprint(gamma_lut(0.5)[64], gamma_lut(2.0)[64])",
+  "post": "ได้ภาพ `bright` และพิมพ์ค่าใหม่ของระดับ 64 เป็น {{ch03.gamma05_of_64:d}} และ {{ch03.gamma2_of_64:d}}"
+ },
+
+ {"type": "explain",
+  "title": "gamma น้อยกว่า 1 ยกส่วนมืดขึ้นโดยท้องฟ้าเปลี่ยนไม่มาก",
+  "img": "ch03_gamma",
+  "steps": ["**เส้นโค้ง $\\gamma = 0.5$** ชันที่ค่าต่ำและราบที่ค่าสูง ค่าเฉลี่ยทั้งภาพเพิ่มจาก {{ch03.gamma_1p0_mean}} เป็น {{ch03.gamma_0p5_mean}}",
+            "**บริเวณเงา** (ค่าต่ำกว่า 60) เพิ่มจาก {{ch03.shadow_mean_original}} เป็น {{ch03.gamma_0p5_shadow_mean}} จนเห็นรายละเอียด",
+            "**$\\gamma = 2$** เงาเหลือ {{ch03.gamma_2p0_shadow_mean}} เกือบดำ แต่เมฆและผิวโต๊ะยังแยกระดับได้",
+            "**`cv2.LUT`** เร็วกว่ายกกำลังทุกพิกเซล {{ch03.lut_speedup}} เท่า โดยผลเท่ากันทุกพิกเซล"]},
+
+ {"type": "explain",
+  "title": "normalize ยืดช่วงค่าให้เต็ม 0–255 แต่ไม่สร้างระดับความสว่างใหม่",
+  "img": "ch03_normalize",
+  "steps": ["**ภาพ contrast ต่ำ** $0.3f + 90$ มีค่าเพียง {{ch03.low_min:d}}–{{ch03.low_max:d}} และ PSNR {{ch03.psnr_low:.2f}} dB",
+            "**`cv2.normalize(low, None, 0, 255, cv2.NORM_MINMAX)`** ทำให้ std เพิ่มจาก {{ch03.low_std}} เป็น {{ch03.norm_std}} ใกล้ต้นฉบับ",
+            "**histogram** หลังยืดมีช่องว่างระหว่างแท่ง เพราะระดับที่ติดกันห่างกัน $255/76 \\approx 3.4$"]},
+
+ {
+  "type": "explain",
+  "title": "แก้ภาพที่ตัดมาแล้วต้นฉบับเปลี่ยนด้วย เพราะ slice เป็น view",
+  "img": "ch03_view_vs_copy",
+  "steps": [
+   "**Region of Interest (ROI)** คือบริเวณที่เลือกประมวลผล เช่น `img[y1:y2, x1:x2]`",
+   "**แก้ผ่าน view** ต้นฉบับใช้หน่วยความจำร่วมกัน พิกเซลตัวอย่างจึงเปลี่ยนจาก {{ch03.view_demo_before:d}} เป็น {{ch03.view_demo_after_view:d}}",
+   "**แก้ผ่าน `.copy()`** สำเนาใช้หน่วยความจำแยก ต้นฉบับยังคงค่า {{ch03.view_demo_after_copy:d}}"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "น้ำหนักกำหนดสัดส่วนของแต่ละภาพที่นำมาผสม",
+  "img": "ch03_blend",
+  "steps": [
+   "**`cv2.addWeighted`** คำนวณ $\\operatorname{saturate}(\\alpha\\,\\text{src1}+\\beta\\,\\text{src2}+\\gamma)$ จากภาพขนาดและชนิดเดียวกัน",
+   "**การผสมโปร่งแสง** ใช้ $\\beta=1-\\alpha$ และ $\\gamma=0$ ค่า $\\alpha$ สูงขึ้นเผยทัชมาฮาลมากขึ้น",
+   "**น้ำหนักรายคอลัมน์** ใช้ array ค่า $\\alpha$ เพราะ `addWeighted` รับน้ำหนักคงที่"
+  ]
+ },
+
+ {
+  "type": "exercise",
+  "title": "เราปรับภาพทั้งภาพหรือเฉพาะบริเวณได้",
+  "items": [
+   "ทดลอง gamma 0.3, 0.7, 1.5 และ 3.0 วัดค่าเฉลี่ยในเงาและสัดส่วนพิกเซลที่เกิน 250",
+   "เพิ่ม contrast เฉพาะ ROI แก้วกาแฟด้วย $\\alpha = 1.4$, $\\beta = -30$ ผ่าน view แล้วทำซ้ำด้วย `.copy()`",
+   "ผสมทัชมาฮาลกับทะเลโดยให้ $\\alpha$ เปลี่ยนตามคอลัมน์จาก 1 ถึง 0"
+  ]
+ }
+]

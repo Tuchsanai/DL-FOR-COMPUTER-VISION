@@ -1,0 +1,5 @@
+# ภาพผลที่ notebook สร้างใหม่ตอนรัน (รีโปเก็บฉบับ .jpg ที่ tools/compact.py แปลงแล้ว)
+images/results/*.png
+tools/__pycache__/
+tools/_sheet.py
+.ipynb_checkpoints/

@@ -1,0 +1,117 @@
+[
+ {"type": "question",
+  "title": "บทที่ 2 แสดงวิธีอ่าน แสดง และบันทึกภาพโดยรู้ว่าข้อมูลเสียไปเท่าใด",
+  "text": "จะอ่านไฟล์ภาพเข้ามาเป็น array แสดงผลใน notebook ให้สีถูกต้อง และบันทึกกลับเป็นไฟล์ได้อย่างไร โดยรู้ว่าแต่ละรูปแบบไฟล์ทำให้ข้อมูลเสียหายเพียงใด"},
+
+ {"type": "equation",
+  "title": "คุณภาพ JPEG ต่ำทำให้ขั้น Q ใหญ่ การปัดเศษจึงทิ้งข้อมูลมากขึ้น",
+  "lead": "JPEG แบ่งภาพเป็นบล็อก 8×8 แปลงด้วย DCT แล้วปัดสัมประสิทธิ์แต่ละตัวด้วยขั้น $Q$",
+  "tex": ["\\textcolor{purple}{F_q}=\\operatorname{round}\\!\\left(\\frac{\\textcolor{red}{F}}{\\textcolor{teal}{Q}}\\right)\\ \\rightarrow\\ \\textcolor{purple}{F_q}\\cdot\\textcolor{teal}{Q}",
+          "\\textcolor{teal}{Q}=\\left\\lfloor\\frac{Q_{50}\\cdot\\textcolor{orange}{s}+50}{100}\\right\\rfloor,\\qquad \\textcolor{orange}{s}=\\begin{cases}5000/q & q<50\\\\ 200-2q & q\\ge 50\\end{cases}"],
+  "parts": [["red", "F", "สัมประสิทธิ์ DCT ของบล็อก", "ค่าที่ไกลจากมุมบนซ้ายคือความถี่สูง"],
+            ["teal", "Q", "ขั้นจากตารางมาตรฐาน", "ความถี่สูงมีขั้นใหญ่ จึงถูกปัดเป็น 0 มากที่สุด"],
+            ["purple", "F_q", "ค่าที่ปัดแล้วซึ่งเก็บในไฟล์", "ความต่างจาก $F$ หายไปถาวร"],
+            ["orange", "s", "สเกลจากคุณภาพ $q$ (0–100)", "คุณภาพต่ำทำให้ $s$ และ $Q$ ใหญ่"]],
+  "post": "ตัวอย่าง $F = 45$, $Q_{50} = 16$: คุณภาพ 10 ได้ $Q = 80$ ถอดกลับ 80 (ผิด 35) คุณภาพ 50 ได้ 48 (ผิด 3) คุณภาพ 90 ได้ $Q = 3$ ถอดกลับ 45 พอดี"},
+
+ {"type": "equation",
+  "title": "PSNR วัดความเสียหายจากการบีบอัด ยิ่ง MSE น้อย PSNR ยิ่งสูง",
+  "tex": ["\\text{MSE}=\\frac{1}{\\textcolor{teal}{HWC}}\\sum_{y,x,c}\\textcolor{orange}{\\big(I(y,x,c)-K(y,x,c)\\big)^2}",
+          "\\text{PSNR}=10\\log_{10}\\frac{\\textcolor{purple}{255^2}}{\\text{MSE}}\\ \\text{dB}"],
+  "parts": [["teal", "HWC", "จำนวนค่าทั้งหมด", "สูง × กว้าง × จำนวนช่อง"],
+            ["orange", "\\big(I(y,x,c)-K(y,x,c)\\big)^2", "ผลต่างกำลังสอง", "ต้นฉบับ $I$ เทียบกับภาพที่บีบอัด $K$"],
+            ["purple", "255^2", "ค่าสูงสุดของ `uint8` ยกกำลังสอง", "ภาพเหมือนกันทุกพิกเซลได้ MSE = 0 และ PSNR อนันต์"]],
+  "post": "ตัวอย่าง: ทุกพิกเซลต่างกัน 5 ระดับ ได้ MSE = 25 และ PSNR = $10\\log_{10}(65025/25)$ = {{ch02.psnr_example_diff5:.2f}} dB"},
+
+ {
+  "type": "explain",
+  "title": "การอ่านและแสดงภาพกำหนดลำดับช่องสีได้",
+  "img": "ch02_bgr_vs_rgb",
+  "steps": [
+   "**`cv2.imread(path, flags)`** ใช้ `IMREAD_COLOR` อ่านเป็น BGR และคืน `None` หากอ่านไม่ได้",
+   "**`IMREAD_REDUCED_COLOR_2/4/8`** อ่านภาพสีที่ย่อแต่ละด้าน 2, 4 หรือ 8 เท่า",
+   "**Matplotlib** ต้องการ RGB จึงใช้ `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` เพื่อให้สีท้องฟ้าถูกต้อง"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "OpenCV เข้ารหัสภาพ JPEG เป็นไบต์แล้วอ่านกลับได้",
+  "img": "ch02_jpeg_artifacts",
+  "steps": [
+   "**`cv2.imencode(ext, img, params)`** คืน `(ok, buf)` ส่วน `cv2.imwrite(path, img, params)` เขียนไฟล์และคืนสถานะ",
+   "**`IMWRITE_JPEG_QUALITY`** กำหนดคุณภาพ JPEG ช่วง 0–100 ใน `params`",
+   "**`cv2.imdecode(buf, flags)`** ถอดไบต์เป็นภาพโดยใช้ flags เดียวกับ `imread`",
+   "**`cv2.PSNR(a, b)`** วัดผลเมื่อภาพสองภาพมีขนาดและชนิดเดียวกัน"
+  ],
+  "post": "ภาพตัวอย่างแสดง blocking และ ringing ที่คุณภาพต่ำ โดยแถวล่างขยายผลต่างจากต้นฉบับ 8 เท่า"
+ },
+
+ {
+  "type": "code",
+  "title": "การเข้ารหัสในหน่วยความจำใช้วัดขนาด JPEG ได้",
+  "code": "import cv2, os\n\nIMG = \"../../images\"\ndef load(path, flag=cv2.IMREAD_COLOR):\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\n\nimg = load(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nfor q in range(10, 101, 10):\n    ok, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(q, len(buf) / 1024, cv2.PSNR(img, dec))",
+  "post": "พิมพ์ระดับคุณภาพ ขนาด JPEG (KB) และ PSNR (dB) ของแต่ละรอบ"
+ },
+
+ {
+  "type": "explain",
+  "title": "JPEG คุณภาพ 100 ก็ยังสูญเสียข้อมูล",
+  "img": "ch02_jpeg_quality_curve",
+  "steps": [
+   "**คุณภาพ 10** ไฟล์ {{ch02.jpeg_q10_kb}} KB และ PSNR {{ch02.jpeg_q10_psnr:.2f}} dB",
+   "**คุณภาพ 90** ไฟล์ {{ch02.jpeg_q90_kb}} KB และ PSNR {{ch02.jpeg_q90_psnr:.2f}} dB ขณะที่ PNG ใหญ่ถึง {{ch02.png_kb}} KB",
+   "**PSNR อย่างน้อย 35 dB** ต้องใช้คุณภาพตั้งแต่ {{ch02.jpeg_min_quality_psnr35:d}} ขึ้นไป"
+  ]
+ },
+
+ {"type": "equation",
+  "title": "Alpha blending ผสมภาพหน้ากับพื้นหลังตามความทึบของพิกเซล",
+  "tex": ["O=\\textcolor{teal}{\\alpha}\\,\\textcolor{orange}{F}+(1-\\textcolor{teal}{\\alpha})\\,\\textcolor{navy}{B},\\qquad \\textcolor{teal}{\\alpha}=\\frac{\\textcolor{green}{A}}{255}"],
+  "parts": [["teal", "\\alpha", "ความทึบในช่วง 0–1", "ใช้เป็นน้ำหนักของภาพหน้า"],
+            ["orange", "F", "ภาพหน้า", "บริเวณที่ alpha = 255 เป็นสีของภาพหน้า"],
+            ["navy", "B", "พื้นหลัง", "บริเวณที่ alpha = 0 เห็นพื้นหลังผ่านได้"],
+            ["green", "A", "ค่าช่องที่ 4 ของภาพ BGRA", "0 โปร่งใสทั้งหมด และ 255 ทึบทั้งหมด"]],
+  "post": "ตัวอย่าง: $F = 200$, $B = 40$, $A = 128$ ได้ $\\alpha \\approx 0.502$ และ $O \\approx 0.502 \\times 200 + 0.498 \\times 40 = 120.3$"},
+
+ {
+  "type": "explain",
+  "title": "IMREAD_UNCHANGED อ่านภาพ PNG พร้อมช่อง alpha",
+  "img": "ch02_alpha",
+  "steps": [
+   "**`IMREAD_UNCHANGED`** อ่าน PNG เป็น BGRA เมื่อไฟล์มี alpha",
+   "**ภาพตัวอย่าง** สร้าง alpha ให้พื้นที่เกือบขาวโปร่งใส ส่วน `IMREAD_COLOR` อ่านกลับเป็นพื้นดำ",
+   "**Alpha blending** เผยลายตารางหรือท้องฟ้าผ่านบริเวณโปร่งใส"
+  ]
+ },
+
+ {
+  "type": "tiles",
+  "title": "PNG เก็บสองระดับของ mask ได้ครบ",
+  "items": [
+   [
+    "PNG แบบ lossless",
+    "{{ch02.mask_png_unique_values:d}} ค่า",
+    "อ่านกลับได้ตรงทุกพิกเซล",
+    "ok"
+   ],
+   [
+    "JPEG คุณภาพ 95",
+    "{{ch02.mask_jpeg_unique_values:d}} ค่า",
+    "การบีบอัดแบบ lossy ทำให้เกิดค่ากลาง",
+    "warn"
+   ]
+  ],
+  "post": "Binary mask ระบุพิกเซลที่เลือกด้วย 255 และพิกเซลที่เหลือด้วย 0"
+ },
+
+ {
+  "type": "exercise",
+  "title": "คุณภาพ JPEG และวิธีอ่านมีผลต่อภาพที่ได้",
+  "items": [
+   "หาคุณภาพ JPEG ต่ำสุดที่ให้ PSNR อย่างน้อย 35 dB ของ `Taj_Mahal.jpg` และ `4star.jpg` แล้วอธิบายความต่าง",
+   "บันทึก `dragon.png` เป็น PNG และ JPEG คุณภาพ 90 แล้วเทียบขนาดไฟล์กับภาพถ่าย",
+   "จับเวลา `IMREAD_REDUCED_COLOR_4` เทียบกับ `img[::4, ::4]` และวัด PSNR ระหว่างผลทั้งสอง"
+  ]
+ }
+]

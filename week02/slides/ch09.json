@@ -1,0 +1,220 @@
+[
+ {
+  "type": "question",
+  "title": "บทที่ 9 ตอบคำถามว่าจะแยกวัตถุออกจากพื้นหลังเป็นภาพขาวดำอย่างไร",
+  "text": "เราต้องแยกพิกเซลของวัตถุ เช่น ตัวอักษร ออกจากพื้นหลัง และต้องรับมือกับภาพที่ความสว่างของพื้นหลังไม่เท่ากันทั้งภาพ เช่น หน้าหนังสือที่มีเงาทอดอยู่"
+ },
+
+ {
+  "type": "equation",
+  "title": "Threshold แบบ BINARY เทียบแต่ละพิกเซลกับ T แล้วให้ผลเพียงสองค่า",
+  "lead": "เงื่อนไขของทุกแบบคือมากกว่า $T$ อย่างเคร่งครัด",
+  "tex": [
+   "\\text{BINARY:}\\quad D = \\textcolor{orange}{M}\\ \\text{if}\\ \\textcolor{teal}{I} > \\textcolor{purple}{T},\\ \\text{otherwise}\\ 0",
+   "\\text{BINARY\\_INV:}\\quad D = 0\\ \\text{if}\\ I > T,\\ \\text{otherwise}\\ M"
+  ],
+  "parts": [
+   [
+    "teal",
+    "I",
+    "ค่าของพิกเซลต้นทาง",
+    "$D$ คือค่าผลลัพธ์"
+   ],
+   [
+    "purple",
+    "T",
+    "ค่าขีดแบ่ง (threshold)",
+    "พิกเซลที่เท่ากับ $T$ ไม่ผ่าน"
+   ],
+   [
+    "orange",
+    "M",
+    "ค่าสูงสุด `maxval`",
+    "มักเป็น 255"
+   ]
+  ],
+  "post": "ตัวอย่าง T = 127: ค่า 10, 100, 127, 128, 200, 255 ได้ 0, 0, {{ch09.demo_pixel_127_binary:d}}, {{ch09.demo_pixel_128_binary:d}}, 255, 255 ในแบบ BINARY"
+ },
+
+ {
+  "type": "explain",
+  "title": "Threshold ทั้ง 5 แบบเป็นฟังก์ชันแปลงค่าที่เปลี่ยนพฤติกรรมที่ T",
+  "img": "ch09_threshold_curves",
+  "steps": [
+   "**BINARY และ BINARY_INV** เป็นขั้นบันได จึงได้ภาพสองระดับ 0 กับ 255",
+   "**TRUNC, TOZERO และ TOZERO_INV** เก็บค่าเดิมไว้บางช่วง ผลจึงมีได้หลายระดับ",
+   "**ที่ T = 127** TRUNC ตัดค่า 200 และ 255 เหลือ 127 ส่วน TOZERO เก็บ 128, 200 และ 255 ไว้"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "Otsu เลือก T ที่ทำให้ความแปรปรวนระหว่างสองกลุ่มสูงสุด",
+  "lead": "ให้ $p_i$ คือสัดส่วนของพิกเซลที่มีค่า $i$ แล้วคำนวณทุกค่า $T$",
+  "tex": [
+   "\\textcolor{teal}{\\omega_0}(T) = \\sum_{i=0}^{T} p_i,\\quad \\omega_1 = 1-\\omega_0,\\quad \\textcolor{orange}{\\mu_0}(T) = \\frac{1}{\\omega_0}\\sum_{i=0}^{T} i\\,p_i",
+   "\\textcolor{purple}{\\sigma_B^2}(T) = \\omega_0\\,\\omega_1\\,(\\mu_0-\\mu_1)^2,\\qquad \\textcolor{red}{T^{*}} = \\arg\\max_{T}\\ \\sigma_B^2(T)"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\omega_0",
+    "สัดส่วนของกลุ่มที่มีค่าไม่เกิน $T$",
+    "$\\omega_1$ คือสัดส่วนของกลุ่มที่เหลือ"
+   ],
+   [
+    "orange",
+    "\\mu_0",
+    "ค่าเฉลี่ยของกลุ่ม 0",
+    "$\\mu_1$ คิดแบบเดียวกันจากค่า $T+1$ ถึง 255"
+   ],
+   [
+    "purple",
+    "\\sigma_B^2",
+    "between-class variance",
+    "สองกลุ่มยิ่งห่างกัน ค่ายิ่งสูง"
+   ],
+   [
+    "red",
+    "T^{*}",
+    "ค่า $T$ ที่ Otsu เลือก",
+    "ค่าที่ทำให้ $\\sigma_B^2$ สูงสุด"
+   ]
+  ],
+  "post": "ตัวอย่าง 20, 20, 20, 30, 30, 200, 200, 210, 210, 220: T = 30 ได้ 0.5 × 0.5 × 184.00² = 8464 สูงกว่า T = 20 (≈ 3950) และ T = 200 (≈ 4060) และ OpenCV คืน {{ch09.otsu_toy_T:d}}"
+ },
+
+ {
+  "type": "equation",
+  "title": "การลดความแปรปรวนภายในกลุ่มให้เกณฑ์ Otsu เดียวกัน",
+  "tex": [
+   "\\textcolor{teal}{\\sigma_W^2}(T)=\\omega_0\\textcolor{orange}{\\sigma_0^2}+\\omega_1\\textcolor{purple}{\\sigma_1^2}",
+   "\\sigma_{\\text{total}}^2=\\sigma_W^2+\\sigma_B^2"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\sigma_W^2",
+    "ความแปรปรวนภายในกลุ่มรวม",
+    "ถ่วงด้วยสัดส่วน $\\omega_0$ และ $\\omega_1$"
+   ],
+   [
+    "orange",
+    "\\sigma_0^2",
+    "ความแปรปรวนของกลุ่มค่าต่ำ",
+    "ใช้พิกเซลที่มีค่าไม่เกิน $T$"
+   ],
+   [
+    "purple",
+    "\\sigma_1^2",
+    "ความแปรปรวนของกลุ่มค่าสูง",
+    "ใช้พิกเซลที่มีค่ามากกว่า $T$"
+   ]
+  ],
+  "post": "ความแปรปรวนรวมคงที่ เมื่อ $\\sigma_W^2$ ต่ำสุด $\\sigma_B^2$ จึงสูงสุด"
+ },
+
+ {
+  "type": "explain",
+  "title": "threshold คืนทั้งค่าขีดแบ่งและภาพผลลัพธ์",
+  "img": "ch09_five_types",
+  "steps": [
+   "**`cv2.threshold(src, thresh, maxval, type)`** รับภาพเทา ค่า T ค่าสูงสุด และชนิด threshold",
+   "**ผลลัพธ์** `(retval, dst)` คือค่า T ที่ใช้จริงและภาพที่แปลงแล้ว",
+   "**`THRESH_OTSU`** เพิ่มต่อจาก `THRESH_BINARY` เพื่อเลือก T อัตโนมัติ ค่า `thresh=0` จึงเป็นเพียงค่าที่ส่งให้ครบ"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "Otsu แยกหัวข้อสีขาวออกจากแถบข้อความได้",
+  "img": "ch09_otsu_histogram",
+  "steps": [
+   "**แถบต้นฉบับ** มีหัวข้อสีขาวและบรรทัดที่สองสีเข้มบนพื้นม่วงเทา",
+   "**Histogram** ยอดหลักคือพื้นหลัง หางซ้ายคือบรรทัดสีเข้ม และหางขวาคือหัวข้อ",
+   "**Otsu** เลือก T = {{ch09.otsu_text_strip:d}} ที่ยอดความแปรปรวนระหว่างกลุ่ม จึงเหลือหัวข้อในภาพขวา"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "ภาพที่มีเงาไม่มีค่า T เดียวที่ถูกต้องสำหรับทั้งหน้า",
+  "img": "ch09_shadow_profile",
+  "steps": [
+   "**Otsu ของทั้งหน้า** ได้ T = {{ch09.otsu_scan:d}}",
+   "**กระดาษในที่สว่าง** มีระดับ {{ch09.paper_level_row200:d}} แต่กระดาษในเงามีเพียง {{ch09.paper_level_row1100_left:d}} จึงถูกนับเป็นหมึก",
+   "**ค่าทับซ้อนกัน** ตัวอักษรในที่สว่างกับกระดาษในเงามีค่าใกล้กัน ไม่มี T ใดแยกได้ทั้งหน้า"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "Adaptive threshold คำนวณเกณฑ์ใหม่จากเพื่อนบ้านของทุกพิกเซล",
+  "lead": "แบบ GAUSSIAN ใช้ค่าเฉลี่ยถ่วงน้ำหนักแบบ Gaussian แทน mean",
+  "tex": [
+   "\\textcolor{teal}{T(x,y)} = \\operatorname{mean}_{\\textcolor{orange}{\\text{block}(x,y)}}(I) - \\textcolor{purple}{C}",
+   "D(x,y) = M\\ \\text{if}\\ I(x,y) > T(x,y)"
+  ],
+  "parts": [
+   [
+    "teal",
+    "T(x,y)",
+    "เกณฑ์เฉพาะตำแหน่ง",
+    "เปลี่ยนไปตามความสว่างของบริเวณนั้น"
+   ],
+   [
+    "orange",
+    "\\text{block}(x,y)",
+    "หน้าต่าง `blockSize` × `blockSize`",
+    "เลขคี่ตั้งแต่ 3 และใหญ่กว่าความหนาของเส้นหลายเท่า"
+   ],
+   [
+    "purple",
+    "C",
+    "ค่าที่ลบออกจากค่าเฉลี่ย",
+    "ค่าบวกช่วยตัดจุดรบกวนบนพื้นเรียบ"
+   ]
+  ],
+  "post": "คำถามจึงเปลี่ยนเป็นว่าพิกเซลมืดกว่าเพื่อนบ้านของตัวเองอย่างชัดเจนหรือไม่ ซึ่งไม่ขึ้นกับเงา"
+ },
+
+ {
+  "type": "explain",
+  "title": "adaptiveThreshold ใช้ค่าเฉลี่ยเฉพาะบริเวณกำหนดเกณฑ์",
+  "img": "ch09_blocksize_C",
+  "steps": [
+   "**`cv2.adaptiveThreshold(src, maxValue, adaptiveMethod, thresholdType, blockSize, C)`** รับภาพเทาและคืนภาพผลลัพธ์หนึ่งภาพ",
+   "**`maxValue` และ `thresholdType`** กำหนดค่าสูงสุดและเลือก BINARY หรือ BINARY_INV",
+   "**`adaptiveMethod`** เลือก `ADAPTIVE_THRESH_MEAN_C` หรือ `ADAPTIVE_THRESH_GAUSSIAN_C`",
+   "**`blockSize` และ `C`** ระบุด้านของหน้าต่างและค่าที่ลบจากค่าเฉลี่ย"
+  ]
+ },
+
+ {
+  "type": "code",
+  "title": "หน้าต่างเฉพาะบริเวณช่วยแยกข้อความในเงา",
+  "code": "import cv2\n\nscan = cv2.imread(\"../../images/scan.jpeg\", cv2.IMREAD_GRAYSCALE)\nassert scan is not None, \"ไม่พบไฟล์ scan.jpeg\"\nret, glob = cv2.threshold(scan, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nadap = cv2.adaptiveThreshold(scan, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\n                             cv2.THRESH_BINARY, 31, 10)",
+  "post": "`ret` คือเกณฑ์ Otsu {{ch09.otsu_scan:d}} ส่วน `glob` และ `adap` คือภาพไบนารีของแต่ละวิธี"
+ },
+
+ {
+  "type": "explain",
+  "title": "การใช้เกณฑ์เดียวทำให้เงาถูกนับเป็นหมึก",
+  "img": "ch09_global_vs_adaptive",
+  "steps": [
+   "**สัดส่วนพิกเซลหมึกแบบ Otsu** ได้ {{ch09.ink_bright_global_otsu:.3f}} ในกรอบน้ำเงิน (สว่าง) และ {{ch09.ink_shadow_global_otsu:.3f}} ในกรอบส้ม (เงา)",
+   "**Adaptive Gaussian** ได้สัดส่วน {{ch09.ink_bright_adaptive_gaussian:.3f}} และ {{ch09.ink_shadow_adaptive_gaussian:.3f}} ตามลำดับ",
+   "**หน้าต่าง 31×31 และ C = 10** ทำให้สัดส่วนหมึกของสองบริเวณใกล้กันขึ้น"
+  ]
+ },
+
+ {
+  "type": "exercise",
+  "title": "เกณฑ์แบ่งภาพขึ้นกับบริเวณและวิธีคำนวณ",
+  "items": [
+   "ขยายแถบข้อความของ `thai_text1.jpg` ขึ้นจากแถว 455 แล้วอธิบายค่า Otsu ที่เปลี่ยนไปจาก histogram",
+   "หา `blockSize` และ `C` ของ `ADAPTIVE_THRESH_MEAN_C` ที่ทำให้สัดส่วนหมึกในที่สว่างและในเงาต่างกันน้อยที่สุด",
+   "เขียน Otsu แบบลดความแปรปรวนภายในกลุ่ม แล้วเทียบค่า T กับ `cv2.threshold` แบบ `THRESH_OTSU` บนภาพอย่างน้อยสองภาพ"
+  ]
+ }
+]

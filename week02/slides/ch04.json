@@ -1,0 +1,176 @@
+[
+ {
+  "type": "question",
+  "title": "บทที่ 4 ตอบว่าควรเลือก color space ใดเพื่อแยกวัตถุตามสี",
+  "text": "ภาพสีหนึ่งภาพเขียนเป็นตัวเลขได้หลายระบบ (color space) เราควรเลือกระบบใดเพื่อแยกวัตถุตามสีได้ถูกต้อง แม้ความสว่างของฉากจะเปลี่ยนไป"
+ },
+
+ {
+  "type": "equation",
+  "title": "Luma ถ่วงน้ำหนักสีเขียวมากที่สุด และ YCrCb ใช้ Y เดียวกันนี้",
+  "lead": "`cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)` แปลง BGR เป็นภาพเทาตาม Rec. 601",
+  "tex": [
+   "Y=\\textcolor{red}{0.299}\\,R+\\textcolor{green}{0.587}\\,G+\\textcolor{navy}{0.114}\\,B",
+   "C_r=0.713(R-Y)+\\textcolor{purple}{128},\\qquad C_b=0.564(B-Y)+\\textcolor{purple}{128}"
+  ],
+  "parts": [
+   [
+    "red",
+    "0.299",
+    "น้ำหนักของสีแดง",
+    "ตาไวต่อสีแดงรองจากสีเขียว"
+   ],
+   [
+    "green",
+    "0.587",
+    "น้ำหนักของสีเขียว",
+    "เซลล์รูปกรวยไวต่อสีเขียวมากที่สุด"
+   ],
+   [
+    "navy",
+    "0.114",
+    "น้ำหนักของสีน้ำเงิน",
+    "น้ำหนักรวมได้ 1 สีขาวจึงยังได้ 255"
+   ],
+   [
+    "purple",
+    "128",
+    "ค่าคงที่ที่บวกเพิ่ม",
+    "สีเทาทุกระดับมี $C_r = C_b = 128$"
+   ]
+  ],
+  "post": "ตัวอย่างกล้วย $R = 235, G = 210, B = 90$: $Y = 70.265 + 123.27 + 10.26 = 203.795$ OpenCV ให้ {{ch04.gray_example_cv}} ส่วนค่าเฉลี่ยธรรมดาได้ {{ch04.gray_example_avg}}"
+ },
+
+ {
+  "type": "explain",
+  "title": "Rec. 601 แยกแดง เขียว น้ำเงินได้ แต่ค่าเฉลี่ยธรรมดาให้เทาเท่ากัน",
+  "img": "ch04_gray_weights",
+  "steps": [
+   "**สีบริสุทธิ์** แดง เขียว น้ำเงินได้ {{ch04.gray_pure_red}}, {{ch04.gray_pure_green}} และ {{ch04.gray_pure_blue}} แต่ค่าเฉลี่ยธรรมดาได้ 85 เท่ากัน",
+   "**ภาพลูกโป่ง** สองวิธีให้ความสว่างต่างกันตามสัดส่วนของสีเดิม",
+   "**ผลต่าง** เฉลี่ย {{ch04.gray_mean_diff_avg_vs_601}} ระดับ และมากที่สุด {{ch04.gray_max_diff_avg_vs_601}} ระดับ"
+  ]
+ },
+
+ {
+  "type": "code",
+  "title": "OpenCV ปัดค่า luma ตามสูตร Rec. 601",
+  "code": "import cv2, os\nimport numpy as np\n\nIMG = \"../../images\"\nbanana = cv2.imread(os.path.join(IMG, \"banana.jpg\"))\nassert banana is not None, \"ไม่พบไฟล์ banana.jpg\"\n\npx = np.uint8([[[90, 210, 235]]])  # B, G, R\ny_cv = cv2.cvtColor(px, cv2.COLOR_BGR2GRAY)[0, 0]\ny_manual = 0.299 * 235 + 0.587 * 210 + 0.114 * 90\nprint(y_manual, y_cv)",
+  "post": "พิมพ์ {{ch04.gray_example_manual}} จากสูตร และ {{ch04.gray_example_cv}} จาก OpenCV"
+ },
+
+ {
+  "type": "equation",
+  "title": "HSV แยกชนิดของสีออกจากค่าความสว่าง",
+  "tex": [
+   "V=\\textcolor{teal}{V_{\\max}},\\quad S=255\\frac{\\textcolor{orange}{\\Delta}}{\\textcolor{teal}{V_{\\max}}},\\quad H=\\frac{\\textcolor{purple}{H^\\circ}}{2}",
+   "\\textcolor{purple}{H^\\circ}=\\begin{cases}60(G-B)/\\Delta & R=V\\\\120+60(B-R)/\\Delta & G=V\\\\240+60(R-G)/\\Delta & B=V\\end{cases}"
+  ],
+  "parts": [
+   [
+    "teal",
+    "V_{\\max}",
+    "ค่าสูงสุดของ R, G, B",
+    "กำหนดค่า V และเลือกแถวของสูตร"
+   ],
+   [
+    "orange",
+    "\\Delta",
+    "ผลต่างระหว่างค่าสูงสุดกับต่ำสุด",
+    "เมื่อ $\\Delta=0$ ให้ $H=S=0$"
+   ],
+   [
+    "purple",
+    "H^\\circ",
+    "มุม Hue ก่อนหารสอง",
+    "ถ้ามุมติดลบให้บวก 360°"
+   ]
+  ],
+  "lead": "ให้ $\\Delta=V_{\\max}-V_{\\min}$ เป็นผลต่างระหว่างช่องที่สว่างที่สุดกับช่องที่มืดที่สุด"
+ },
+
+ {
+  "type": "explain",
+  "title": "OpenCV เก็บ Hue เป็นองศาหารสอง และสีแดงอยู่ทั้งสองปลายของช่วง",
+  "img": "ch04_hue_scale",
+  "steps": [
+   "**H = องศา / 2** สีแดง เหลือง เขียว ฟ้า น้ำเงิน ม่วงแดงอยู่ที่ 0, 30, 60, 90, 120, 150",
+   "**สีแดงอมชมพู** ที่ (R, G, B) = (230, 80, 90) ได้มุม 356° หรือ H = {{ch04.hsv_example_h}} จึงอยู่ปลายอีกด้านของสีแดง",
+   "**S หรือ V ต่ำ** สีกลายเป็นเทาหรือดำ ค่า H ของพิกเซลนั้นจึงไม่มีความหมาย"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "ช่วง HSV ใช้สร้าง mask ที่เลือกพิกเซลของกล้วย",
+  "img": "ch04_banana_hsv",
+  "steps": [
+   "**`cv2.cvtColor`** ใช้ `COLOR_BGR2HSV` แปลงภาพ `banana.jpg` จาก BGR เป็น HSV",
+   "**`cv2.inRange(src, lowerb, upperb)`** ตรวจ H, S, V ด้วยขอบล่างและขอบบนแบบรวมขอบ",
+   "**ผลลัพธ์** mask ให้ 255 เมื่อทั้งสามช่องอยู่ในช่วง และให้ 0 ในตำแหน่งอื่น"
+  ]
+ },
+
+ {
+  "type": "code",
+  "title": "ช่วงสีเหลืองใน HSV แยกกล้วยออกจากพื้นหลัง",
+  "code": "hsv = cv2.cvtColor(banana, cv2.COLOR_BGR2HSV)\nmask = cv2.inRange(hsv, np.array([20, 100, 100]), np.array([30, 255, 255]))\nsegmented = np.zeros_like(banana)\nsegmented[mask > 0] = banana[mask > 0]\nprint(int((mask > 0).sum()))",
+  "post": "พิมพ์จำนวนพิกเซลที่ mask เลือก {{ch04.banana_mask_pixels}} พิกเซล และได้ภาพ `segmented`"
+ },
+
+ {
+  "type": "explain",
+  "title": "IoU วัดว่า mask ตรงกับขอบเขตอ้างอิงเพียงใด",
+  "img": "ch04_channels_lab_ycrcb",
+  "steps": [
+   "**Intersection over Union (IoU)** คือ $|A\\cap B|/|A\\cup B|$ ของ mask ผลลัพธ์ $A$ กับ mask อ้างอิง $B$",
+   "**Lab** ใช้ L แทนความสว่าง ส่วน a แทนแกนเขียว–แดง และ b แทนแกนน้ำเงิน–เหลือง",
+   "**mask อ้างอิงของมือ** เลือกพิกเซลที่ระยะบนระนาบ a–b ห่างจากสีพื้นหลังเกิน 6 หน่วย"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "การเปิดช่วง V ช่วยให้ HSV แยกกล้วยเมื่อแสงลดลง",
+  "img": "ch04_lighting_rgb_vs_hsv",
+  "steps": [
+   "**แสงคูณด้วย $k$** ทำให้ $V'=kV$ ส่วนตัวคูณหักล้างกันในสูตร H และ S",
+   "**กล่อง BGR** ได้ IoU {{ch04.iou_bgr_x10}} ที่แสงเดิม และ {{ch04.iou_bgr_x07}} ที่แสง ×0.7",
+   "**ขอบล่าง V = 100** ได้ IoU {{ch04.iou_hsv_v100_x03}} ที่แสง ×0.3",
+   "**ขอบล่าง V = 30** ได้ IoU {{ch04.iou_hsv_v30_shadow}} ในภาพเงาไล่ระดับ"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "YCrCb แยกมือในภาพทดลองได้ตรงกว่า HSV",
+  "img": "ch04_skin_hsv_vs_ycrcb",
+  "steps": [
+   "**YCrCb** เลือก Cr 133–173 และ Cb 77–127 โดยเปิดช่วง Y",
+   "**เทียบกับ mask อ้างอิง** YCrCb ได้ IoU {{ch04.skin_iou_ycrcb}} ส่วน HSV ได้ {{ch04.skin_iou_hsv}}",
+   "**HSV** พลาดผิวซีดที่ S < 30 และผิวอมชมพูที่ H ≥ 170"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "ช่วงสีแดงช่วงเดียวจับลูกโป่งได้บางส่วน ต้องรวมสองช่วงด้วย OR",
+  "img": "ch04_red_two_ranges",
+  "steps": [
+   "**ช่วง H 0–10** จับได้เพียง {{ch04.red_low_share_percent}}% ของพิกเซลสีแดงทั้งหมด",
+   "**ช่วง H 170–179** จับส่วนใหญ่ของลูกโป่งหัวใจ สองช่วงรวมกันได้ {{ch04.red_pixels_union}} พิกเซล",
+   "**วิธีแก้** เรียก `inRange` สองครั้งแล้วรวมด้วย OR และกำหนดขอบล่างของ S กับ V เสมอ เพราะสีขาวได้ H = 0"
+  ]
+ },
+
+ {
+  "type": "exercise",
+  "title": "ช่วงค่าที่เหมาะสมขึ้นกับสีและแสงของวัตถุ",
+  "items": [
+   "เปลี่ยนขอบล่างของ V เป็น 10, 50 และ 150 แล้ววัด IoU บนภาพกล้วยทั้ง 5 แบบ",
+   "หาช่วง HSV ที่แยกลูกโป่งสีฟ้าและสีม่วงใน `balloon.jpg` และอธิบายบทบาทของช่อง S",
+   "นำช่วงสีผิว HSV และ YCrCb ไปใช้กับ `hand.jpg` แล้วเทียบสัดส่วนพิกเซลสีผิว"
+  ]
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "type": "question",
+  "title": "บทที่ 8 ตอบคำถามว่าจะทำงานกับเฉพาะบางส่วนของภาพได้อย่างไร",
+  "text": "เราต้องการตัดตัวอาคารออกจากท้องฟ้า เปลี่ยนพื้นหลัง หรือวางโลโก้ลงบนภาพโดยไม่ให้พื้นขาวของโลโก้ติดมาด้วย"
+ },
+
+ {
+  "type": "explain",
+  "title": "Bitwise ของ mask ที่มีเพียง 0 และ 255 คือการดำเนินการของเซต",
+  "img": "ch08_rect_ops",
+  "steps": [
+   "**คิดทีละบิต** 200 กับ 100 ได้ AND = {{ch08.and_200_100:d}}, OR = {{ch08.or_200_100:d}}, XOR = {{ch08.xor_200_100:d}} ซึ่ง AND ไม่ใช่ค่าที่น้อยกว่า",
+   "**NOT** กลับทุกบิต จึงได้ 255 − a เช่น NOT 200 = {{ch08.not_200:d}}",
+   "**mask** มีเพียง 0 (ทุกบิตเป็น 0) และ 255 (ทุกบิตเป็น 1) ผลจึงเป็น 0 หรือ 255 เสมอ",
+   "**สี่เหลี่ยมสองรูป** AND คือ intersection, OR คือ union, XOR คือส่วนที่ไม่ซ้อน และ NOT คือ complement"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "จำนวนพิกเซลของ mask เป็นไปตามหลักการเพิ่มเข้าตัดออก",
+  "lead": "IoU ที่ได้จากสองจำนวนนี้คือตัววัดมาตรฐานของงาน detection และ segmentation",
+  "tex": [
+   "|A\\cup B| = |A| + |B| - \\textcolor{teal}{|A\\cap B|},\\qquad \\textcolor{orange}{|A\\oplus B|} = |A\\cup B| - |A\\cap B|",
+   "\\textcolor{purple}{\\text{IoU}} = \\frac{|A\\cap B|}{|A\\cup B|}"
+  ],
+  "parts": [
+   ["teal", "|A\\cap B|", "จำนวนพิกเซลที่ซ้อนกัน (AND)", "ถูกนับซ้ำใน $|A| + |B|$ จึงต้องลบออก"],
+   ["orange", "|A\\oplus B|", "พิกเซลที่สอง mask ไม่ตรงกัน (XOR)", "union ลบส่วนที่ซ้อนกัน"],
+   ["purple", "\\text{IoU}", "Intersection over Union", "ส่วนซ้อนหารด้วยส่วนรวม"]
+  ],
+  "post": "ตัวอย่าง: OR = 40,401 + 22,500 − 10,201 = 52,700 และ XOR = 52,700 − 10,201 = 42,499 ตรงกับที่นับได้ IoU = {{ch08.rect_iou:.4f}}"
+ },
+
+ {
+  "type": "explain",
+  "title": "bitwise_and คงค่าภาพตรงตำแหน่งที่ mask เลือก",
+  "img": "ch08_circle_mask",
+  "steps": [
+   "**`cv2.circle`** วาดวงกลมทึบค่า 255 บน mask ช่องเดียวด้วยความหนา −1",
+   "**`cv2.bitwise_and(img, img, mask=...)`** คงค่าพิกเซลที่ mask เลือก เพราะค่า AND กับตัวเองให้ค่าเดิม",
+   "**กลับด้านด้วย NOT** แล้วทำ AND กับภาพเดิมเพื่อเก็บส่วนนอกวงกลม"
+  ]
+ },
+
+ {
+  "type": "code",
+  "title": "mask วงกลมกับ NOT ของมันแบ่งภาพเป็นสองส่วนที่รวมกันได้ทั้งภาพ",
+  "code": "import cv2\nimport numpy as np\n\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\nh, w = img.shape[:2]\n\ncircle_mask = np.zeros((h, w), dtype=np.uint8)\ncv2.circle(circle_mask, (w // 2, h // 2), 150, 255, -1)\ninside = cv2.bitwise_and(img, img, mask=circle_mask)\noutside = cv2.bitwise_and(img, img, mask=cv2.bitwise_not(circle_mask))",
+  "post": "ได้ภาพส่วนในวงกลมใน `inside` และภาพส่วนนอกวงกลมใน `outside`"
+ },
+
+ {
+  "type": "equation",
+  "title": "ค่า S และ V ช่วยแยกท้องฟ้าออกจากเมฆ",
+  "tex": [
+   "\\text{sky}:\\quad 90\\le H\\le130,\\quad \\textcolor{teal}{40\\le S\\le255},\\quad 120\\le V\\le255",
+   "\\text{cloud}:\\quad 90\\le H\\le130,\\quad \\textcolor{orange}{0\\le S\\le40},\\quad 170\\le V\\le255"
+  ],
+  "parts": [
+   [
+    "teal",
+    "40\\le S\\le255",
+    "ท้องฟ้าสีฟ้า",
+    "เลือกพิกเซลที่มีความอิ่มสีสูงกว่า"
+   ],
+   [
+    "orange",
+    "0\\le S\\le40",
+    "เมฆ",
+    "เลือกพิกเซลที่มีความอิ่มสีต่ำและ V สูง"
+   ]
+  ],
+  "lead": "`cv2.inRange` ใช้ช่วง H 90–130 ร่วมกันและรวมค่าที่ขอบทั้งสอง"
+ },
+
+ {
+  "type": "code",
+  "title": "การกลับ mask พื้นหลังช่วยเลือกตัวอาคาร",
+  "code": "hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nsky = cv2.inRange(hsv, (90, 40, 120), (130, 255, 255))\ncloud = cv2.inRange(hsv, (90, 0, 170), (130, 40, 255))\nbackground = cv2.bitwise_or(sky, cloud)\nregion = np.zeros((h, w), dtype=np.uint8)\ncv2.rectangle(region, (0, 0), (w - 1, 596), 255, -1)\nbuilding = cv2.bitwise_and(cv2.bitwise_not(background), region)",
+  "post": "ได้ mask พื้นหลังใน `background` และ mask อาคารใน `building`"
+ },
+
+ {
+  "type": "explain",
+  "title": "รวม mask ท้องฟ้ากับเมฆด้วย OR แล้วกลับด้านจึงได้ตัวอาคาร",
+  "img": "ch08_mask_algebra",
+  "steps": [
+   "**ท้องฟ้าและเมฆ** ใช้ H = 90–130 เมื่อรวมด้วย OR ได้พื้นหลัง {{ch08.sky_or_cloud_pct:.2f}}% ของภาพ",
+   "**NOT แล้ว AND กับสี่เหลี่ยม** ตัดสวนด้านล่างออก เหลือ mask อาคาร {{ch08.building_pct:.2f}}% ของภาพ",
+   "**เมฆขาวทางซ้าย** มี S ใกล้ 0 และ H เป็น 0 จึงอยู่นอกช่วง H ของทั้งสอง mask"
+  ]
+ },
+
+ {
+  "type": "equation",
+  "title": "วางโลโก้โดยเจาะรูในพื้นหลังแล้ว OR กับโลโก้บนพื้นดำ",
+  "lead": "ROI คือส่วนของภาพปลายทางที่รับโลโก้ ส่วน `bg_mask` เลือกพื้นโลโก้ที่ทุกช่องมีค่าตั้งแต่ $T$ ขึ้นไป",
+  "tex": [
+   "\\text{result} = (\\text{roi} \\wedge \\textcolor{teal}{\\text{bg\\_mask}}) \\textcolor{purple}{\\vee} (\\text{logo} \\wedge \\textcolor{orange}{\\neg\\,\\text{bg\\_mask}})"
+  ],
+  "parts": [
+   [
+    "teal",
+    "\\text{bg\\_mask}",
+    "mask ของพื้นขาวของโลโก้",
+    "AND กับ roi คือเจาะรูรูปโลโก้"
+   ],
+   [
+    "orange",
+    "\\neg\\,\\text{bg\\_mask}",
+    "mask ของตัวโลโก้",
+    "AND กับ logo ได้โลโก้บนพื้นดำ"
+   ],
+   [
+    "purple",
+    "\\vee",
+    "รวมสองส่วนด้วย OR",
+    "สองส่วนไม่ซ้อนกัน"
+   ]
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "วางโลโก้ด้วย mask ไม่มีขาวรั่ว ต่างจาก cv2.add ที่ได้กล่องขาว",
+  "img": "ch08_logo_overlay",
+  "steps": [
+   "**คัดลอกตรงและ `cv2.add`** มีพิกเซลขาวรั่ว {{ch08.leak_copy:d}} และ {{ch08.leak_cv2_add:d}} จาก ROI {{ch08.roi_px:d}} พิกเซล",
+   "**`addWeighted`** รั่วเพียง {{ch08.leak_addweighted:d}} พิกเซล แต่ทั้งกล่องจางและโลโก้โปร่งแสง",
+   "**วิธี mask (T = 240)** มีขาวรั่ว {{ch08.leak_mask:d}} พิกเซล และโลโก้มีสีเต็มเหมือนต้นฉบับ"
+  ]
+ },
+
+ {
+  "type": "explain",
+  "title": "เกณฑ์ T สูงทำให้ขอบเกือบขาวติดมากับโลโก้",
+  "img": "ch08_logo_threshold",
+  "steps": [
+   "**ขอบโลโก้** มีพิกเซลเกือบขาวจาก anti-aliasing และการย่อด้วย `INTER_AREA`",
+   "**T = 254** นับพิกเซลเหล่านั้นเป็นโลโก้ จึงเกิด fringe {{ch08.fringe_px_t254:d}} พิกเซล",
+   "**T = 150** ได้ fringe {{ch08.fringe_px_t150:d}} พิกเซล แต่ขอบสีฟ้าอ่อนบางส่วนของโลโก้ถูกตัดทิ้ง",
+   "**วิธีแก้** คือลด T หรือกัดขอบ mask ด้วย erosion ในบทที่ 12"
+  ]
+ },
+
+ {
+  "type": "exercise",
+  "title": "ขอบเขตของวัตถุเปลี่ยนตามเกณฑ์ที่ใช้สร้าง mask",
+  "items": [
+   "สร้าง mask วงกลมกับสามเหลี่ยมที่ซ้อนกัน แล้วตรวจ $|A \\cup B| = |A| + |B| - |A \\cap B|$ และ IoU",
+   "เปลี่ยน S ต่ำสุดของ `sky` จาก 40 เป็น 20 และ 60 ปรับ S สูงสุดของ `cloud` ให้ตรงกัน แล้วนับพิกเซล",
+   "วางโลโก้บนสวนสีเข้มด้วย T = 240 และ 200 แล้วเทียบ fringe กับการวางบนท้องฟ้า"
+  ]
+ }
+]

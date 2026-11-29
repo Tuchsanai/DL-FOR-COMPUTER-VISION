@@ -1,0 +1,14 @@
+{
+  "orig_h": 960,
+  "orig_w": 720,
+  "doc_contour_area_px": 276434,
+  "warped_w": 600,
+  "warped_h": 800,
+  "hough_horiz_segments": 13,
+  "hough_vert_segments": 18,
+  "grid_rows": 4,
+  "grid_cols": 2,
+  "n_cells_cropped": 8,
+  "cell_mean_w": 227.0,
+  "cell_mean_h": 96.2
+}
