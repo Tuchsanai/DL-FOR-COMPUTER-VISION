@@ -1,0 +1,130 @@
+[
+ {
+  "type": "table",
+  "title": "การบ้าน 6 ข้อเรียงจากง่ายไปยาก",
+  "head": [
+   "ข้อ",
+   "โจทย์",
+   "ภาพ",
+   "บทหลักที่ใช้"
+  ],
+  "rows": [
+   [
+    "1",
+    "ย่อภาพหลายขนาดแล้วใช้ kernel หาขอบ เทียบ kernel 3 ชนิด ออกแบบ kernel เอง และผสมภาพผลลัพธ์",
+    "Taj_Mahal, coffee_view",
+    "4, 6, 10, 11"
+   ],
+   [
+    "2",
+    "กู้คืนข้อความที่มีสัญญาณรบกวนและถูกเบลอ รายงาน PSNR ของแต่ละวิธี",
+    "word, test_noise",
+    "4, 9, 10, 12, 13"
+   ],
+   [
+    "3",
+    "แยกลูกโป่งทุกลูกออกจากพื้นหลัง และบอกจำนวนของแต่ละสี",
+    "balloon",
+    "4, 7, 8, 12, 13, 15"
+   ],
+   [
+    "4",
+    "ดึงข้อความไทยออกจากภาพให้เป็นตัวดำบนพื้นขาว",
+    "thai_text1",
+    "4, 8, 9, 12, 13"
+   ],
+   [
+    "5",
+    "หารอยร้าวของไข่ และวาดเส้นรอยร้าวทับบนภาพต้นฉบับ",
+    "cegg",
+    "4, 7, 8, 9, 10, 11, 12, 13"
+   ],
+   [
+    "6",
+    "สแกนใบงานคณิตศาสตร์ให้ตรง แล้วตัดออกเป็นช่องคำตอบรายข้อ",
+    "scan1",
+    "4, 6, 7, 8, 9, 10, 11, 12, 13, 14"
+   ]
+  ],
+  "post": "เปิดโจทย์ใน exercises/ และเฉลยใน solutions/ ข้อ 2 วัดคุณภาพด้วย Peak Signal-to-Noise Ratio (PSNR)",
+  "src": "README · readme_parts/hw_intro.md · ภาพรวมของการบ้าน"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 1 เปลี่ยน kernel แล้วความคมของภาพต่างกันหลายสิบเท่า",
+  "img": "hw1_kernel_comparison",
+  "steps": [
+   "**โจทย์** ย่อภาพ เทียบ kernel ออกแบบตัวกรอง แล้วผสมภาพ",
+   "**เทคนิคและบทที่ใช้** kernel หาขอบและเพิ่มความคม (บทที่ 4, 6, 10, 11)",
+   "**ผลของเฉลย** ภาพต้นฉบับ {{hw1.lap_var_orig_50}} หลังเบลอ {{hw1.lap_var_blur_50}}"
+  ],
+  "post": "ทุกค่าวัดความแปรปรวนของ Laplacian ที่ขนาด 50% เมื่อเพิ่มความคมได้ {{hw1.lap_var_sharpen_50}} และเมื่อใช้ kernel ภาพนูนได้ {{hw1.lap_var_emboss_50}}",
+  "src": "README · readme_parts/homework.md · ข้อที่ 1 · hw1_resize_kernels_solution C03,C06,C09",
+  "nb": "hw1"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 2 เลือกฟิลเตอร์ตามชนิดสัญญาณรบกวนจึงกู้ข้อความได้ดีขึ้น",
+  "img": "hw2_restoration_word",
+  "steps": [
+   "**โจทย์** กู้ข้อความที่มีจุดรบกวนและเบลอ แล้ววัด PSNR",
+   "**เทคนิคและบทที่ใช้** median และ bilateral (บทที่ 4, 9, 10, 12, 13)",
+   "**ผลของเฉลย** จุดขาวดำ {{hw2.psnr_sp_raw}} → {{hw2.psnr_sp_median3}} dB ด้วย median 3×3"
+  ],
+  "post": "median 5×5 เหลือ {{hw2.psnr_sp_median5}} dB ส่วน bilateral เพิ่ม PSNR ของภาพมี Gaussian noise จาก {{hw2.psnr_gauss_raw}} เป็น {{hw2.psnr_gauss_bilateral}} dB และลดจุดรบกวนในเอกสารจริงจาก {{hw2.test_noise_specks_raw_adap:,d}} เหลือ {{hw2.test_noise_specks_bilat_adap}} จุด",
+  "src": "README · readme_parts/homework.md · ข้อที่ 2 · hw2_denoise_deblur_solution C06,C09",
+  "nb": "hw2"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 3 แยกลูกโป่งแดงที่ซ้อนกันด้วย Watershed แล้วนับได้ครบ {{hw3.count_total_detected}} ลูก",
+  "img": "hw3_balloon_counts",
+  "steps": [
+   "**โจทย์** แยกลูกโป่งทุกลูกออกจากพื้นหลัง และบอกจำนวนของแต่ละสี",
+   "**เทคนิคและบทที่ใช้** Watershed บนสีแดง (บทที่ 4, 7, 8, 12, 13, 15)",
+   "**ผลของเฉลย** เดิม {{hw3.count_total_baseline}} ลูก (แดง {{hw3.count_red_baseline}}) หลังแยก {{hw3.count_total_detected}} ลูก (แดง {{hw3.count_red}})"
+  ],
+  "post": "ต่อยอดจากแอป 1 หน้ากากลูกโป่งทุกสีก่อนแยกด้วย Watershed ครอบคลุม {{hw3.foreground_pct}}% ของภาพ",
+  "src": "README · readme_parts/homework.md · ข้อที่ 3 · hw3_balloon_count_solution C05,C07",
+  "nb": "hw3"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 4 กรองชิ้นส่วนสีขาว {{hw4.raw_white_components}} ชิ้น เหลือข้อความหลัก {{hw4.filtered_text_components}} ชิ้น",
+  "img": "hw4_extracted_text",
+  "steps": [
+   "**โจทย์** ดึงข้อความไทยออกจากภาพให้เป็นตัวดำบนพื้นขาว",
+   "**เทคนิคและบทที่ใช้** Connected Components (บทที่ 4, 8, 9, 12, 13)",
+   "**ผลของเฉลย** หลัก {{hw4.filtered_text_components}} ชิ้นที่เกณฑ์ 215 รอง {{hw4.subtitle_components}} ชิ้นจากแถบล่าง"
+  ],
+  "post": "ต่อยอดจากแอป 3 ค่า Otsu คือ {{hw4.otsu_threshold}} ส่วนเกณฑ์ 215 ใช้คัดข้อความหลัก เมื่อรวมข้อความรอง ตัวอักษรกินพื้นที่ {{hw4.text_pixel_pct}}% ของภาพ",
+  "src": "README · readme_parts/homework.md · ข้อที่ 4 · hw4_thai_text_extract_solution C03,C06",
+  "nb": "hw4"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 5 รอยร้าวที่วาดทับบนภาพไข่กินพื้นที่ {{hw5.crack_mask_pct_of_egg}}% ของเปลือก",
+  "img": "hw5_crack_overlay",
+  "steps": [
+   "**โจทย์** หารอยร้าวของไข่ และวาดเส้นรอยร้าวทับบนภาพต้นฉบับ",
+   "**เทคนิคและบทที่ใช้** black-hat และขอบ Canny (บทที่ 4, 7–13)",
+   "**ผลของเฉลย** กรองขอบ {{hw5.raw_crack_contours}} เส้นเหลือ {{hw5.filtered_crack_regions}} บริเวณ เส้นรอบรูป {{hw5.crack_contour_perimeter_px}} พิกเซล"
+  ],
+  "post": "ต่อยอดจากแอป 4 ใช้ Otsu บนช่อง a ของ Lab ได้เกณฑ์ {{hw5.egg_otsu_a_thresh}} สำหรับแยกไข่ก่อนวัดรอยที่อยู่ในเปลือก",
+  "src": "README · readme_parts/homework.md · ข้อที่ 5 · hw5_egg_crack_solution C03,C05,C07",
+  "nb": "hw5"
+ },
+ {
+  "type": "explain",
+  "title": "การบ้านข้อ 6 สแกนใบงานให้ตรงแล้วตัดตามเส้นตารางได้ {{hw6.n_cells_cropped}} ช่อง",
+  "img": "hw6_cropped_cells",
+  "steps": [
+   "**โจทย์** สแกนใบงานคณิตศาสตร์ให้ตรง แล้วตัดออกเป็นช่องคำตอบรายข้อ",
+   "**เทคนิคและบทที่ใช้** หาเส้นด้วย `HoughLinesP` (บทที่ 4, 6–14)",
+   "**ผลของเฉลย** พบแนวนอน {{hw6.hough_horiz_segments}} ท่อน แนวตั้ง {{hw6.hough_vert_segments}} ท่อน จัดเป็นตาราง {{hw6.grid_rows}}×{{hw6.grid_cols}}"
+  ],
+  "post": "ต่อยอดจากแอป 2 เมื่อปรับใบงานเป็นภาพหน้าตรง {{hw6.warped_w}}×{{hw6.warped_h}} พิกเซล จึงตัดตามตารางได้ {{hw6.n_cells_cropped}} ช่อง",
+  "src": "README · readme_parts/homework.md · ข้อที่ 6 · hw6_worksheet_scanner_solution C03,C07,C09",
+  "nb": "hw6"
+ }
+]

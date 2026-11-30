@@ -1,202 +1,129 @@
 [
- {"type": "question", "title": "บทที่ 6 แสดงวิธีย่อขยาย หมุน และดึงภาพเอียงให้ตรงอย่างถูกวิธี", "text": "ภาพจากกล้องจริงมักมีขนาด ทิศทาง หรือมุมมองไม่ตรงกับที่งานต้องการ เราจะย่อขยาย หมุน และดึงภาพกระดาษที่ถ่ายเอียงให้ตรงได้อย่างไร โดยเสียคุณภาพน้อยที่สุดและไม่ทำให้ส่วนใดของภาพหายไป"},
-
- {"type": "equation", "title": "Bilinear ถ่วงน้ำหนัก 4 พิกเซลตามระยะจากตำแหน่งที่เป็นทศนิยม", "lead": "Backward mapping หาตำแหน่งต้นทาง $(x_0 + a,\\ y_0 + b)$ ของทุกพิกเซลปลายทาง ซึ่งมักเป็นทศนิยม", "tex": ["I=(1-\\textcolor{teal}{a})(1-\\textcolor{orange}{b})\\,I_{00}+\\textcolor{teal}{a}(1-\\textcolor{orange}{b})\\,I_{10}+(1-\\textcolor{teal}{a})\\,\\textcolor{orange}{b}\\,I_{01}+\\textcolor{teal}{a}\\,\\textcolor{orange}{b}\\,I_{11}", "x=\\frac{x'+0.5}{\\textcolor{purple}{s}}-0.5"], "parts": [["teal", "a", "เศษทศนิยมในแนว $x$", "$0 \\le a < 1$"], ["orange", "b", "เศษทศนิยมในแนว $y$", "$0 \\le b < 1$"], ["purple", "s", "อัตราการขยาย", "พิกัดวางที่กึ่งกลางพิกเซล"]], "post": "ตัวอย่าง: ขยายภาพ 2×2 ค่า 10, 20, 30, 40 เป็น 4×4 พิกเซล (1, 1) ได้ $a = b = 0.25$ และ $I = 5.625 + 3.75 + 5.625 + 2.5 = 17.5$"},
-
  {
   "type": "explain",
-  "title": "การรักษาสัดส่วนขณะ resize ทำให้โดมคงรูป",
+  "title": "OpenCV หาค่าทุกพิกเซลปลายทางด้วยการย้อนหาตำแหน่งต้นทาง",
+  "img": "n06_backward_mapping",
+  "steps": [
+   "**ตามลูกศรแถวบน** เมื่อย้ายพิกเซลไปข้างหน้า บางช่องในภาพขยายไม่ได้รับค่า",
+   "**ย้อนลูกศรแถวล่าง** เริ่มจากแต่ละช่องปลายทาง แล้วหาต้นทางด้วย $(x,y)=T^{-1}(x',y')$",
+   "**อ่านจุดระหว่างช่อง** ถ้าพิกัดต้นทางเป็นทศนิยม วิธี bilinear จะถ่วงน้ำหนักพิกเซลรอบจุดนั้นตามระยะ",
+   "**ตรวจค่าตัวอย่าง** คำนวณด้วยมือได้ {{ch06.bilinear_by_hand}} ตรงกับ `cv2.resize` ที่ได้ {{ch06.bilinear_cv2}}"
+  ],
+  "post": "$I=(1-a)(1-b)I_{00}+a(1-b)I_{10}+(1-a)bI_{01}+abI_{11}$ โดย $a,b$ คือเศษทศนิยมของพิกัดต้นทาง",
+  "src": "NB06 C03,C08,C09"
+ },
+ {
+  "type": "explain",
+  "title": "`cv2.resize` รับขนาดเป็น (กว้าง, สูง) จึงต้องคำนวณความสูงเพื่อคงสัดส่วน",
   "img": "ch06_resize_aspect",
   "steps": [
-   "**`cv2.resize`** รับ `dsize` เป็น (กว้าง, สูง) ภาพซ้ายปรับความสูงตามความกว้างเพื่อรักษาสัดส่วน",
-   "**ภาพกลางสองแผง** บังคับขนาดเป็น 400×200 หรือ 300×300 โดยไม่เติมขอบ จึงบีบรูปโดม",
-   "**Letterbox ทางขวา** ย่อภาพให้พอดีแล้วเติมขอบดำ จึงได้กรอบ 300×300 ที่โดมยังคงรูป"
-  ]
- },
-
- {
-  "type": "table",
-  "title": "วิธี interpolation กำหนดรายละเอียดหลังย่อและขยาย",
-  "head": [
-   "วิธี",
-   "พิกเซลที่นำมาคิด",
-   "ผลที่ต้องระวัง"
+   "**รักษารูปโดม** ภาพ {{ch06.taj_width}}×{{ch06.taj_height}} พิกเซล เมื่อย่อเป็นกว้าง 400 ต้องสูง {{ch06.keep_aspect_h_for_w400}} พิกเซล",
+   "**ดูโดมภาพกลาง** การบังคับขนาด 400×200 เปลี่ยนอัตราส่วนกว้างต่อสูงจาก {{ch06.aspect_original}} เป็น {{ch06.aspect_squashed}}",
+   "**เติมขอบดำ** วิธี letterbox ย่อให้พอดีแล้ววางกลางกรอบจัตุรัส โดมจึงคงรูปเดิม"
   ],
-  "rows": [
-   [
-    "`INTER_NEAREST`",
-    "เลือกจุดใกล้ที่สุด",
-    "ย่อแล้วเส้นหยักหรือขาด (aliasing)"
-   ],
-   [
-    "`INTER_LINEAR`",
-    "ถ่วงน้ำหนัก 4 จุด",
-    "ขยายแล้วเนียน ย่อมากแล้วอาจเกิด aliasing"
-   ],
-   [
-    "`INTER_AREA`",
-    "เฉลี่ยตามพื้นที่เมื่อย่อ",
-    "ลด aliasing แต่ขยายแล้วเป็นบล็อก"
-   ],
-   [
-    "`INTER_CUBIC`",
-    "ถ่วงน้ำหนัก 16 จุด",
-    "ขยายได้คม แต่อาจเห็นเส้นเรืองรอบขอบ (halo)"
-   ],
-   [
-    "`INTER_LANCZOS4`",
-    "ถ่วงน้ำหนัก 64 จุด",
-    "ขยายได้คม แต่อาจเกิด halo และใช้เวลามาก"
-   ]
-  ],
-  "post": "น้ำหนักติดลบของ Cubic และ Lanczos4 ทำให้ค่ารอบขอบสว่างหรือมืดเกินต้นทางได้"
+  "src": "NB06 C04,C05,C06"
  },
-
- {
-  "type": "explain",
-  "title": "Nearest และ Area ทำให้เห็นบล็อกเมื่อขยายภาพ",
-  "img": "ch06_interp_zoom",
-  "steps": [
-   "**`INTER_NEAREST` และ `INTER_AREA`** ขยาย 8 เท่าแล้วเห็นบล็อก 8×8",
-   "**`INTER_LINEAR`** ผสม 4 พิกเซล ภาพจึงนุ่มและขอบเบลอลง",
-   "**`INTER_CUBIC` และ `INTER_LANCZOS4`** ให้ขอบคมขึ้น ส่วน halo ในภาพนี้มีขนาดเล็ก"
-  ]
- },
-
- {
-  "type": "explain",
-  "title": "Area ได้ PSNR สูงสุดเมื่อย่อ และ Cubic สูงสุดเมื่อขยาย",
-  "img": "ch06_interp_psnr_time",
-  "steps": [
-   "**ชุด A** ย่อด้วย Area เหมือนกัน แล้วเปลี่ยนวิธีขยาย Cubic ได้ {{ch06.psnr_up_cubic:.2f}} dB",
-   "**ชุด B** เปลี่ยนวิธีย่อ แล้วขยายด้วย Cubic เหมือนกัน Area ได้ {{ch06.psnr_down_area:.2f}} dB เทียบกับ Nearest {{ch06.psnr_down_nearest:.2f}} dB",
-   "**เวลาเมื่อขยาย 4 เท่า** Lanczos4 ใช้เวลาประมาณ {{ch06.lanczos_vs_linear_up_time_ratio}} เท่าของ Linear"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "เมทริกซ์หมุนรักษาศูนย์กลางไว้ แต่กรอบภาพหลังหมุนต้องโตขึ้น",
-  "lead": "`cv2.getRotationMatrix2D(center, angle, scale)` สร้างเมทริกซ์หมุน 2×3 และ `scale` กำหนดอัตราย่อขยาย",
-  "tex": [
-   "M=\\begin{bmatrix}\\textcolor{teal}{\\alpha} & \\textcolor{orange}{\\beta} & \\textcolor{purple}{(1-\\alpha)\\,c_x-\\beta\\,c_y}\\\\ -\\beta & \\alpha & \\beta\\,c_x+(1-\\alpha)\\,c_y\\end{bmatrix},\\quad \\textcolor{teal}{\\alpha}=s\\cos\\theta,\\ \\textcolor{orange}{\\beta}=s\\sin\\theta",
-   "\\textcolor{navy}{W_{new}}=H|\\sin\\theta|+W|\\cos\\theta|,\\qquad H_{new}=H|\\cos\\theta|+W|\\sin\\theta|"
-  ],
-  "parts": [
-   [
-    "teal",
-    "\\alpha",
-    "$s\\cos\\theta$",
-    "ส่วนหมุนและย่อขยาย"
-   ],
-   [
-    "orange",
-    "\\beta",
-    "$s\\sin\\theta$",
-    "ส่วนหมุนและย่อขยาย"
-   ],
-   [
-    "purple",
-    "(1-\\alpha)\\,c_x-\\beta\\,c_y",
-    "คอลัมน์การเลื่อน",
-    "ให้ $(c_x, c_y)$ อยู่ที่เดิม"
-   ],
-   [
-    "navy",
-    "W_{new}",
-    "ขนาดกรอบหลังหมุน",
-    "ต้องบวกการเลื่อน $W_{new}/2 - c_x$ เพิ่ม"
-   ]
-  ],
-  "post": "`cv2.warpAffine(src, M, dsize)` ใช้เมทริกซ์กับภาพ โดย `dsize=(width, height)` คือขนาดกรอบปลายทาง"
- },
-
  {
   "type": "code",
-  "title": "กรอบที่ขยายตามมุมหมุนเก็บมุมภาพไว้ได้",
-  "code": "import cv2, numpy as np\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\ndef rotate_bound(image, angle_deg):\n    hh, ww = image.shape[:2]\n    c = (ww / 2, hh / 2)\n    M = cv2.getRotationMatrix2D(c, angle_deg, 1.0)\n    cos, sin = abs(M[0, 0]), abs(M[0, 1])\n    new_w, new_h = round(hh * sin + ww * cos), round(hh * cos + ww * sin)\n    M[:, 2] += (new_w / 2 - c[0], new_h / 2 - c[1])\n    return cv2.warpAffine(image, M, (new_w, new_h)), M\nrotated, M = rotate_bound(img, 30)",
-  "post": "ได้ภาพหมุน 30 องศาขนาด {{ch06.rot30_bound_w}}×{{ch06.rot30_bound_h}} พิกเซล"
+  "title": "ย่อภาพให้คงสัดส่วน แล้วพลิกหรือหมุนทีละ 90 องศา",
+  "code": "def resize_keep_aspect(image, width=None, height=None, interpolation=cv2.INTER_AREA):\n    # ย่อขยายโดยกำหนดด้านเดียว แล้วคำนวณอีกด้านจากสัดส่วนเดิม\n    hh, ww = image.shape[:2]\n    if width is not None:\n        new_w, new_h = width, int(round(width * hh / ww))\n    else:\n        new_w, new_h = int(round(height * ww / hh)), height\n    return cv2.resize(image, (new_w, new_h), interpolation=interpolation)\n\nkeep = resize_keep_aspect(img, width=400)                        # รักษาสัดส่วน\nboxed = letterbox(img, 300)\n\nf0 = cv2.flip(img, 0)\nf1 = cv2.flip(img, 1)\nfm1 = cv2.flip(img, -1)\nr90 = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)\nr180 = cv2.rotate(img, cv2.ROTATE_180)\nr270 = cv2.rotate(img, cv2.ROTATE_90_COUNTERCLOCKWISE)",
+  "copy_code": "import cv2\nimport numpy as np\nimport os\nIMG = \"../../images\"          # ภาพหลักของรายวิชา\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nif img is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ Taj_Mahal.jpg ให้ตรวจสอบ path\")\nh, w = img.shape[:2]\n\ndef resize_keep_aspect(image, width=None, height=None, interpolation=cv2.INTER_AREA):\n    # ย่อขยายโดยกำหนดด้านเดียว แล้วคำนวณอีกด้านจากสัดส่วนเดิม\n    hh, ww = image.shape[:2]\n    if width is not None:\n        new_w, new_h = width, int(round(width * hh / ww))\n    else:\n        new_w, new_h = int(round(height * ww / hh)), height\n    return cv2.resize(image, (new_w, new_h), interpolation=interpolation)\n\n\ndef letterbox(image, size=300):\n    # ย่อให้ด้านยาวเท่ากับ size แล้ววางกลางผืนสีดำขนาด size x size\n    hh, ww = image.shape[:2]\n    s = size / max(hh, ww)\n    small = cv2.resize(image, (int(round(ww * s)), int(round(hh * s))), interpolation=cv2.INTER_AREA)\n    canvas = np.zeros((size, size, 3), dtype=np.uint8)\n    y0 = (size - small.shape[0]) // 2\n    x0 = (size - small.shape[1]) // 2\n    canvas[y0:y0 + small.shape[0], x0:x0 + small.shape[1]] = small\n    return canvas\nhalf = cv2.resize(img, None, fx=0.5, fy=0.5)                    # กำหนดด้วยอัตราส่วน\nsquashed = cv2.resize(img, (400, 200))                           # กำหนดขนาดตายตัว สัดส่วนเพี้ยน\nkeep = resize_keep_aspect(img, width=400)                        # รักษาสัดส่วน\nsquare = cv2.resize(img, (300, 300))                             # บังคับเป็นจัตุรัส ภาพถูกบีบ\nboxed = letterbox(img, 300)\n\nf0 = cv2.flip(img, 0)\nf1 = cv2.flip(img, 1)\nfm1 = cv2.flip(img, -1)\nr90 = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)\nr180 = cv2.rotate(img, cv2.ROTATE_180)\nr270 = cv2.rotate(img, cv2.ROTATE_90_COUNTERCLOCKWISE)\n\nprint(\"rotate 90 shape:\", r90.shape, \"(width and height swapped)\")\nsame = np.array_equal(fm1, r180)\nprint(\"flip(-1) == rotate(180):\", same)\nprint(\"Aspect-preserving width and height:\", keep.shape[1], keep.shape[0])",
+  "post": "ภาพกว้าง 400 พิกเซลมีความสูง {{ch06.keep_aspect_h_for_w400}} พิกเซล ส่วนการหมุน 90 องศาทำให้กว้างกับสูงสลับกัน",
+  "src": "NB06 C02,C04,C06,C23"
  },
-
  {
   "type": "explain",
-  "title": "กรอบเดิมทำให้มุมภาพถูกตัดเมื่อหมุน 30 องศา",
+  "title": "ภาพทัชมาฮาลย่อด้วย `INTER_AREA` และขยายด้วย `INTER_CUBIC` ได้คะแนนสูงสุด",
+  "img": "ch06_interp_psnr_time",
+  "steps": [
+   "**กราฟขยายด้านซ้าย** cubic ได้ {{ch06.psnr_up_cubic}} dB เทียบกับ Lanczos {{ch06.psnr_up_lanczos4}} และ bilinear {{ch06.psnr_up_linear}} dB",
+   "**กราฟย่อตรงกลาง** `INTER_AREA` ได้ {{ch06.psnr_down_area}} dB และ `INTER_NEAREST` ได้ {{ch06.psnr_down_nearest}} dB",
+   "**เทียบเวลาขยาย** `INTER_LANCZOS4` ใช้เวลา {{ch06.lanczos_vs_linear_up_time_ratio}} เท่าของ `INTER_LINEAR`"
+  ],
+  "post": "Peak Signal-to-Noise Ratio (PSNR) ยิ่งสูงยิ่งใกล้ต้นฉบับ · สำหรับ mask ใช้ `INTER_NEAREST` เพื่อคงค่าประจำกลุ่ม",
+  "src": "NB06 C08,C12,C14,C15,C16"
+ },
+ {
+  "type": "explain",
+  "title": "วิธี cubic และ Lanczos ทำขอบคมขึ้น แต่ค่าความสว่างอาจล้นใกล้ขอบ",
+  "img": "ch06_ringing_profile",
+  "steps": [
+   "**ตามแนวเส้นกราฟ** เทียบค่าที่ขยายกับช่วงค่าของพิกเซลต้นทางรอบตำแหน่งเดียวกัน",
+   "**อ่านยอดที่ล้น** วิธี cubic ล้น {{ch06.ringing_pct_cubic}}% สูงสุด {{ch06.ringing_max_cubic}} ระดับ ส่วน Lanczos ล้น {{ch06.ringing_pct_lanczos4}}% สูงสุด {{ch06.ringing_max_lanczos4}} ระดับ",
+   "**เทียบวิธีที่อยู่ในช่วง** วิธี nearest และ bilinear มีพิกเซลล้น {{ch06.ringing_pct_nearest}}% และ {{ch06.ringing_pct_linear}}% ตามลำดับ"
+  ],
+  "src": "NB06 C18,C19,C20"
+ },
+ {
+  "type": "explain",
+  "title": "การพลิกและหมุนทีละ 90 องศาคงค่าพิกเซลเดิมทุกจุด",
+  "img": "ch06_flip_rotate",
+  "steps": [
+   "**ดูภาพพลิก** `cv2.flip` ใช้ 0 เพื่อสลับบน–ล่าง ใช้ 1 เพื่อสลับซ้าย–ขวา และ −1 เพื่อพลิกทั้งสองแกน",
+   "**ดูภาพหมุน** `cv2.rotate` รับ `ROTATE_90_CLOCKWISE` หรือ `ROTATE_90_COUNTERCLOCKWISE` เพื่อเลือกทิศ",
+   "**เทียบทุกพิกเซล** การพลิกทั้งสองแกนให้ภาพเดียวกับการหมุนด้วย `ROTATE_180`"
+  ],
+  "src": "NB06 C22,C23"
+ },
+ {
+  "type": "explain",
+  "title": "หมุนภาพแล้วขยายกรอบให้พอดี เพื่อเก็บมุมภาพทั้งสี่ไว้",
   "img": "ch06_rotate_crop_fix",
   "steps": [
-   "**ภาพซ้าย** กรอบขนาดเดิมตัดพิกเซลต้นทางที่ล้นออก {{ch06.rot30_pct_lost_same_size:.2f}}%",
-   "**ภาพกลาง** ขยายกรอบและปรับคอลัมน์การเลื่อน พิกเซลที่ล้นเหลือ {{ch06.rot30_pct_lost_bound:.2f}}%",
-   "**ภาพขวา** มุมติดลบหมุนตามเข็มนาฬิกา ส่วนการลด `scale` ช่วยให้ภาพอยู่ในกรอบ"
-  ]
+   "**ดูภาพในกรอบเดิม** เมื่อหมุน 30 องศา พิกเซลต้นทาง {{ch06.rot30_pct_lost_same_size}}% ตกนอกภาพ",
+   "**เผื่อพื้นที่ให้มุมภาพ** คำนวณกรอบใหม่กว้าง {{ch06.rot30_bound_w}} สูง {{ch06.rot30_bound_h}} พิกเซล",
+   "**เลื่อนจุดศูนย์กลาง** เมื่อจุดหมุนอยู่กลางกรอบใหม่ พิกเซลที่ตกนอกภาพเหลือ {{ch06.rot30_pct_lost_bound}}%"
+  ],
+  "post": "ความกว้างของกรอบใหม่คือ $W_{\\mathrm{new}}=H|\\sin\\theta|+W|\\cos\\theta|$",
+  "src": "NB06 C28,C29,C30"
  },
-
  {
   "type": "equation",
-  "title": "Affine มี 6 ค่าใช้จุด 3 คู่ ส่วน homography มี 8 ค่าใช้ 4 คู่",
-  "lead": "Affine คงความขนานของเส้น ส่วน homography หารด้วย $t$ จึงทำให้เส้นขนานลู่เข้าหากันได้",
+  "title": "Affine คงเส้นขนาน ส่วน perspective หารด้วย t จึงแก้มุมมองได้",
+  "lead": "ทั้งสองวิธีเติม 1 ต่อท้ายพิกัดต้นทางก่อนคูณเมทริกซ์",
   "tex": [
-   "\\begin{bmatrix}x'\\\\ y'\\end{bmatrix}=\\begin{bmatrix}m_{00} & m_{01} & \\textcolor{teal}{m_{02}}\\\\ m_{10} & m_{11} & m_{12}\\end{bmatrix}\\begin{bmatrix}x\\\\ y\\\\ \\textcolor{orange}{1}\\end{bmatrix}",
-   "\\begin{bmatrix}u\\\\ v\\\\ \\textcolor{purple}{t}\\end{bmatrix}=H\\begin{bmatrix}x\\\\ y\\\\ 1\\end{bmatrix},\\qquad x'=\\frac{u}{\\textcolor{purple}{t}},\\;\\; y'=\\frac{v}{\\textcolor{purple}{t}}"
+   "\\begin{bmatrix}x'\\\\y'\\end{bmatrix}=\\textcolor{teal}{\\begin{bmatrix}m_{00}&m_{01}&m_{02}\\\\m_{10}&m_{11}&m_{12}\\end{bmatrix}}\\begin{bmatrix}x\\\\y\\\\1\\end{bmatrix}",
+   "\\begin{bmatrix}u\\\\v\\\\\\textcolor{purple}{t}\\end{bmatrix}=\\textcolor{orange}{\\begin{bmatrix}h_{00}&h_{01}&h_{02}\\\\h_{10}&h_{11}&h_{12}\\\\h_{20}&h_{21}&h_{22}\\end{bmatrix}}\\begin{bmatrix}x\\\\y\\\\1\\end{bmatrix}"
   ],
   "parts": [
    [
     "teal",
-    "m_{02}",
-    "คอลัมน์การเลื่อน $t_x, t_y$",
-    "รวมการเลื่อนในการคูณครั้งเดียว"
+    "M",
+    "Affine ใช้จุด 3 คู่",
+    "เมทริกซ์ 2×3 มี 6 degrees of freedom"
    ],
    [
     "orange",
-    "1",
-    "homogeneous coordinate",
-    "ทำให้คูณกับคอลัมน์การเลื่อนได้"
+    "H",
+    "Perspective ใช้จุด 4 คู่",
+    "เมทริกซ์ 3×3 มี 8 degrees of freedom เพราะปรับสเกลทั้งเมทริกซ์ได้"
    ],
    [
     "purple",
     "t",
-    "ตัวหารของ homography",
-    "จุดไกลถูกย่อมากกว่าจุดใกล้"
+    "แปลงกลับเป็นพิกัดภาพ",
+    "หารด้วย $t$ เพื่อให้ได้ $x'=u/t$ และ $y'=v/t$"
    ]
   ],
-  "post": "ตัวอย่าง: $M = [[1, 0, 100], [0, 1, 50]]$ ย้ายจุด (10, 20) ไปที่ (110, 70) ส่วน $H$ กำหนด $h_{22} = 1$ จึงเหลือ 8 ค่า"
+  "src": "NB06 C25,C35"
  },
-
  {
   "type": "explain",
-  "title": "Affine ใช้จุดสามคู่ในการเฉือนภาพ",
-  "img": "ch06_affine_shear",
-  "steps": [
-   "**ภาพซ้าย** จุดแดงสามจุดบนภาพต้นทางต้องไม่อยู่บนเส้นเดียวกัน",
-   "**`cv2.getAffineTransform(src, dst)`** คำนวณเมทริกซ์ 2×3 จากจุด `float32` สามคู่",
-   "**`cv2.warpAffine(src, M, dsize)`** ใช้เมทริกซ์เฉือนภาพจนจุดแดงย้ายไปตามภาพขวา"
-  ]
- },
-
- {
-  "type": "explain",
-  "title": "Perspective จากสี่มุมทำให้ตารางบนกระดาษตั้งฉาก",
+  "title": "จับคู่มุมกระดาษทั้งสี่เพื่อดึงภาพถ่ายใบงานให้ตรง",
   "img": "ch06_perspective_scan",
   "steps": [
-   "**ภาพซ้าย** ขอบบนยาว {{ch06.paper_top_edge_px:.1f}} พิกเซล ขอบล่างยาว {{ch06.paper_bottom_edge_px:.1f}} พิกเซล จึงใช้จุดมุมสี่คู่",
-   "**`cv2.getPerspectiveTransform`** สร้างเมทริกซ์ 3×3 จากจุด `float32` ที่เรียงตรงกัน",
-   "**`cv2.warpPerspective`** ใช้เมทริกซ์กับ `dsize` (กว้าง, สูง) ให้ตารางตั้งฉากในภาพกลาง",
-   "**ภาพขวา** Affine ใช้สามคู่ มุมที่เหลือจึงคลาด {{ch06.affine_4th_corner_error_px:.1f}} พิกเซล"
-  ]
+   "**ดูมุมในภาพถ่าย** ขอบบนยาว {{ch06.paper_top_edge_px}} พิกเซล ส่วนขอบล่างยาว {{ch06.paper_bottom_edge_px}} พิกเซล",
+   "**ดูภาพตรงกลาง** จับคู่มุมต้นทางกับมุมสี่เหลี่ยมในลำดับเดียวกัน ได้ใบงาน {{ch06.scan_out_w}}×{{ch06.scan_out_h}} พิกเซล",
+   "**ดูมุมที่คลาด** เมื่อใช้ affine กับมุมเพียงสามคู่ มุมที่สี่ห่างจากตำแหน่งที่ต้องการ {{ch06.affine_4th_corner_error_px}} พิกเซล"
+  ],
+  "src": "NB06 C35,C36,C38"
  },
-
  {
   "type": "code",
-  "title": "จุดสี่คู่ที่เรียงตรงกันทำให้ภาพใบงานตั้งฉาก",
-  "code": "doc = cv2.imread(\"../../images/scan1.jpg\")\nassert doc is not None, \"ไม่พบไฟล์ scan1.jpg\"\nsrc4 = np.float32([[326, 16], [697, 212], [531, 779], [84, 617]])   # ซ้ายบน ขวาบน ขวาล่าง ซ้ายล่าง\nW_out, H_out = 420, 594                                               # สัดส่วน A4\ndst4 = np.float32([[0, 0], [W_out - 1, 0], [W_out - 1, H_out - 1], [0, H_out - 1]])\nH = cv2.getPerspectiveTransform(src4, dst4)\nwarped = cv2.warpPerspective(doc, H, (W_out, H_out))",
-  "post": "ได้ภาพใบงานขนาด {{ch06.scan_out_w}}×{{ch06.scan_out_h}} พิกเซลใน `warped`"
- },
-
- {
-  "type": "exercise",
-  "title": "การแปลงภาพทำให้วัดผลของขนาดและมุมได้",
-  "items": [
-   "ย่อภาพ 8 เท่าแล้วขยายกลับ รายงาน PSNR และเวลาของชุด A และชุด B แล้วอธิบายด้วยแนวคิด aliasing",
-   "วัดร้อยละของพิกเซลที่หายเมื่อหมุนด้วย `dsize` เดิมที่มุม 0 ถึง 90 องศา ทีละ 15 องศา",
-   "ดึงกล่องโจทย์ \"0 + 3 =\" จาก `scan1.jpg` ออกมาเป็นภาพตรงขนาด 300×150 พิกเซล"
-  ]
+  "title": "ขยายกรอบก่อนหมุน แล้วใช้จุดสามคู่หรือสี่คู่กำหนดการแปลง",
+  "code": "def rotate_bound(image, angle_deg):\n    hh, ww = image.shape[:2]\n    c = (ww / 2, hh / 2)\n    M = cv2.getRotationMatrix2D(c, angle_deg, 1.0)\n    cos, sin = abs(M[0, 0]), abs(M[0, 1])\n    new_w = int(round(hh * sin + ww * cos))\n    new_h = int(round(hh * cos + ww * sin))\n    M[0, 2] += new_w / 2 - c[0]\n    M[1, 2] += new_h / 2 - c[1]\n    return cv2.warpAffine(image, M, (new_w, new_h)), M\n\nsrc3 = np.float32([[0, 0], [w - 1, 0], [0, h - 1]])\ndst3 = np.float32([[0, 0], [w - 1, 0], [150, h - 1]])\nM_s = cv2.getAffineTransform(src3, dst3)\n\nsrc4 = np.float32([[326, 16], [697, 212], [531, 779], [84, 617]])\nW_out, H_out = 420, 594\ndst4 = np.float32([[0, 0], [W_out - 1, 0], [W_out - 1, H_out - 1], [0, H_out - 1]])\nH = cv2.getPerspectiveTransform(src4, dst4)\nwarped = cv2.warpPerspective(doc, H, (W_out, H_out))",
+  "copy_code": "import cv2\nimport numpy as np\nimport os\nIMG = \"../../images\"          # ภาพหลักของรายวิชา\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nif img is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ Taj_Mahal.jpg ให้ตรวจสอบ path\")\nh, w = img.shape[:2]\n\nangle = 30\ndef rotate_bound(image, angle_deg):\n    # หมุนโดยขยายกรอบให้พอดี ไม่ให้มุมภาพหาย\n    hh, ww = image.shape[:2]\n    c = (ww / 2, hh / 2)\n    M = cv2.getRotationMatrix2D(c, angle_deg, 1.0)\n    cos, sin = abs(M[0, 0]), abs(M[0, 1])\n    new_w = int(round(hh * sin + ww * cos))\n    new_h = int(round(hh * cos + ww * sin))\n    M[0, 2] += new_w / 2 - c[0]\n    M[1, 2] += new_h / 2 - c[1]\n    return cv2.warpAffine(image, M, (new_w, new_h)), M\nrot_fit, M_fit = rotate_bound(img, angle)\n\nsrc3 = np.float32([[0, 0], [w - 1, 0], [0, h - 1]])\ndst3 = np.float32([[0, 0], [w - 1, 0], [150, h - 1]])\nM_s = cv2.getAffineTransform(src3, dst3)\nsheared = cv2.warpAffine(img, M_s, (w + 150, h))\n\ndoc = cv2.imread(os.path.join(IMG, \"scan1.jpg\"))\nif doc is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ scan1.jpg\")\n# มุมกระดาษ (x, y) เรียงตามลำดับ: ซ้ายบน ขวาบน ขวาล่าง ซ้ายล่าง\nsrc4 = np.float32([[326, 16], [697, 212], [531, 779], [84, 617]])\nW_out, H_out = 420, 594\ndst4 = np.float32([[0, 0], [W_out - 1, 0], [W_out - 1, H_out - 1], [0, H_out - 1]])\n\nH = cv2.getPerspectiveTransform(src4, dst4)\nprint(\"homography H:\\n\", H)\nwarped = cv2.warpPerspective(doc, H, (W_out, H_out))\n\nwrong = cv2.resize(img, img.shape[:2])          # ผิด: shape[:2] = (712, 796) คือ (h, w)\nright = cv2.resize(img, (w, h))                 # ถูก: (width, height)\nprint(\"input shape :\", img.shape)\nprint(\"wrong output:\", wrong.shape, \"<- width and height swapped, image distorted\")\nprint(\"right output:\", right.shape)\nprint(\"Rotated canvas:\", rot_fit.shape[1], rot_fit.shape[0])\nprint(\"Rectified document:\", warped.shape[1], warped.shape[0])",
+  "post": "`dsize` ใช้ (กว้าง, สูง) ถ้าส่ง `img.shape[:2]` แกนจะสลับกัน · กรอบหมุนได้ {{ch06.rot30_bound_w}}×{{ch06.rot30_bound_h}} พิกเซล",
+  "src": "NB06 C02,C04,C29,C30,C33,C36,C41"
  }
 ]

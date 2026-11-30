@@ -22,6 +22,22 @@ def main():
             st.reconfigure(encoding="utf-8", errors="replace")
     res = {os.path.splitext(os.path.basename(p))[0]: json.load(io.open(p, encoding="utf-8"))
            for p in glob.glob(os.path.join(ROOT, "results", "*.json"))}
+    manifest_p = os.path.join(ROOT, "slides", "deck_manifest.json")
+    if os.path.exists(manifest_p):
+        man = json.load(io.open(manifest_p, encoding="utf-8"))
+        dk = {"total_slides": man.get("total_slides", 0)}
+        for d in man.get("decks", []):
+            did = d["id"]
+            dk["d%s_count" % did] = d["count"]
+            dk["d%s_file" % did] = d["out"]
+            for pre, info in d.get("units", {}).items():
+                dk["%s_start" % pre] = info["start"]
+                dk["%s_slides" % pre] = info["slides"]
+                dk["%s_link" % pre] = "[ชุด %s · หน้า %d](%s#%d)" % (did, info["start"], d["out"], info["start"])
+            if "hw_start" in d:
+                dk["hw_start"] = d["hw_start"]
+                dk["hw_link"] = "[ชุด %s · หน้า %d](%s#%d)" % (did, d["hw_start"], d["out"], d["hw_start"])
+        res["deck"] = dk
     errors, used = [], 0
 
     def fill(m):
@@ -58,7 +74,7 @@ def main():
     for img in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text):
         if not img.startswith("http") and not os.path.exists(os.path.join(ROOT, img)):
             errors.append("ไม่พบภาพ " + img)
-    for link in re.findall(r"(?<!!)\[[^\]]*\]\(((?:notebooks|exercises|solutions)/[^)#]+)\)", text):
+    for link in re.findall(r"(?<!!)\[[^\]]*\]\(((?:notebooks|exercises|solutions)/[^)#]+|week02_[^)#]+\.html)\)", text):
         if not os.path.exists(os.path.join(ROOT, link)):
             errors.append("ไม่พบไฟล์ " + link)
     if missing:

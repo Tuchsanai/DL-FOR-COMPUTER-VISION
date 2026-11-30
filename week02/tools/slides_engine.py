@@ -128,7 +128,7 @@ GREEK = {"theta": "θ", "eta": "η", "tau": "τ", "nabla": "∇", "star": "★",
 NODE_JS = """const katex=require(process.argv[1]);
 const items=JSON.parse(require('fs').readFileSync(0,'utf8'));
 process.stdout.write(JSON.stringify(items.map(([tex,display])=>{
-  try{return katex.renderToString(tex,{displayMode:display,throwOnError:true,strict:false,output:'html'});}
+  try{return katex.renderToString(tex,{displayMode:display,throwOnError:true,strict:false,output:'htmlAndMathml'});}
   catch(e){return 'ERR:'+e.message;}})));"""
 
 
@@ -351,9 +351,14 @@ def hl_text(text):
     return "\n".join(out)
 
 
-def pre_html(text, lang="", cls=""):
+def pre_html(text, lang="", cls="", full_text=""):
     body = hl_py(text) if lang == "python" else hl_text(text)
-    return '<pre class="code %s"><button class="copy">คัดลอก</button><span class="t">%s</span></pre>' % (cls, body)
+    full_attr = ""
+    if full_text:
+        cid = "copy%d" % len(COPY_FULL)
+        COPY_FULL.append(full_text)
+        full_attr = ' data-full="%s" title="คัดลอกโค้ดฉบับสมบูรณ์พร้อม import และโหลดภาพ"' % cid
+    return '<pre class="code %s"><button class="copy"%s>คัดลอก</button><span class="t" tabindex="0" data-scroll-x>%s</span></pre>' % (cls, full_attr, body)
 
 
 # ------------------------------------------------------------------ บล็อก -> HTML
@@ -367,7 +372,7 @@ def table_html(b):
             cls = ' class="yes"' if c.startswith("✓") or c.startswith("✅") else ' class="no"' if c.startswith("✗") or c.startswith("❌") else ""
             tds.append("<td%s>%s</td>" % (cls, inline(c)))
         rows.append("<tr>%s</tr>" % "".join(tds))
-    return '<table class="c%d"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (cols, h, "".join(rows))
+    return '<div class="table-scroll" tabindex="0" data-scroll-x><table class="c%d"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (cols, h, "".join(rows))
 
 
 def render(b):
@@ -404,6 +409,7 @@ def S(kicker, title, body, tag="", cls="", maxfs=1.4, lead=""):
 
 
 PROMPTS = []
+COPY_FULL = []
 PW = 138  # ตัวอักษรต่อบรรทัดของกล่องพรอมต์ (ประมาณ)
 
 
@@ -663,8 +669,8 @@ def tbl(title, t, pre="", post="", tag="ตารางหลัก"):
     return slide(title, pre + table_html(t) + post, tag=tag)
 
 
-def code(title, text, lang="text", pre="", post="", maxfs=1.3):
-    return slide(title, pre + pre_html(text, lang) + post, maxfs=maxfs)
+def code(title, text, lang="text", pre="", post="", maxfs=1.3, copy_text=""):
+    return slide(title, pre + pre_html(text, lang, full_text=copy_text) + post, maxfs=maxfs)
 
 
 def heat_color(v):
@@ -695,12 +701,12 @@ def check_slide(key, items, ref, note_text, title):
     return slide("ตรวจผลของคุณ · " + title, body, tag="Checklist", cls="cslide", maxfs=1.4)
 
 
-def cover(title, sub, img, small="", hint=""):
+def cover(title, sub, img, small="", hint="", extra_html=""):
     """หน้าปก: ภาพเต็มหน้า + ชื่อบท"""
     hint = hint or ('กด <span class="kbd">→</span> หรือ <span class="kbd">Space</span> เพื่อไปต่อ · <span class="kbd">O</span> สารบัญ · '
                     '<span class="kbd">F</span> เต็มจอ · คลิกภาพเพื่อขยาย')
     raw = ('<div class="shade"></div><div class="inner"><div class="small">%s</div><h1>%s</h1><div class="sub">%s</div>'
-           '<div class="hint">%s</div><div class="imgnote">ภาพจำลอง</div></div>') % (esc(small), esc(title), esc(sub), hint)
+           '<div class="hint">%s</div>%s<div class="imgnote">ภาพประกอบสร้างด้วย AI</div></div>') % (esc(small), esc(title), esc(sub), hint, extra_html)
     return {"raw": raw, "cls": "cover", "style": ' style="background-image:url(%s)"' % img, "title": "ปก", "kicker": "", "tag": "", "lead": ""}
 
 
@@ -711,9 +717,16 @@ def slide_html(s):
         return '<section class="slide %s"%s data-title="%s" data-group="%s">%s</section>' % (s["cls"], s["style"], dt, html.escape(s["group"]), s["raw"])
     tag = '<span class="tag">%s</span>' % s["tag"] if s["tag"] else ""
     pg = '<span class="pg">%s</span>' % s["pg"] if s.get("pg") else ""
-    return ('<section class="slide %s"' + s.get("style", "") + ' data-title="%s" data-group="%s" data-max="%.2f"><header class="hd"><div class="kicker">%s</div>'
+    nb = s.get("notebook")
+    if nb:
+        nb_href, nb_label = nb if isinstance(nb, tuple) else (nb, os.path.basename(nb))
+        kicker_html = '<div class="kicker-row"><div class="kicker">%s</div><a class="notebook-link" href="%s" target="_blank" rel="noopener">%s</a></div>' % (
+            inline(s["kicker"]), html.escape(nb_href), html.escape(nb_label))
+    else:
+        kicker_html = '<div class="kicker">%s</div>' % inline(s["kicker"])
+    return ('<section class="slide %s"' + s.get("style", "") + ' data-title="%s" data-group="%s" data-max="%.2f"><header class="hd">%s'
             '<h2><span class="tt">%s</span>%s%s</h2></header><div class="body">%s</div></section>') % (
-        s["cls"], dt, html.escape(s["group"]), s["maxfs"], inline(s["kicker"]), inline(s["title"]), tag, pg, s["body"])
+        s["cls"], dt, html.escape(s["group"]), s["maxfs"], kicker_html, inline(s["title"]), tag, pg, s["body"])
 
 
 CSS = r"""
@@ -856,7 +869,7 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 .eqbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:.3em .6em;text-align:center;box-shadow:0 4px 14px rgba(18,48,94,.06);font-size:2.2em;color:var(--ink);display:flex;flex-direction:column;gap:.12em}
 .eqbox .row+.row{border-top:1px dashed var(--line);padding-top:.12em}
 .eqbox .sub{font-size:.36em;color:var(--muted);line-height:1.4;padding-bottom:.3em}
-.eqlead{color:var(--muted);font-size:.95em;line-height:1.45}
+.eqlead{color:var(--muted);font-size:.95em;line-height:1.45;padding-block-start:.35em}
 .parts{display:grid;gap:16px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
 .part{background:#fff;border:1px solid var(--line);border-top:9px solid var(--c);border-radius:14px;padding:.55em .8em .65em;display:flex;flex-direction:column;gap:.22em;box-shadow:0 3px 10px rgba(18,48,94,.05)}
 .part>*{margin:0}
@@ -946,22 +959,22 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 /* ปก และหน้าคั่น */
 .cover,.divider{padding:0;background:linear-gradient(135deg,#0d2447 0%,#163f7a 62%,#0f8f8c 140%);background-size:cover;background-position:center;color:#fff}
 .cover .shade,.divider.photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,26,.96) 0%,rgba(6,13,26,.86) 46%,rgba(6,13,26,.25) 80%)}
-.inner{position:relative;height:100%;padding:90px 96px 70px;display:flex;flex-direction:column;max-width:1120px;font-size:25px}
-.divider:not(.photo) .inner{max-width:1400px}
-.divider.photo .inner{max-width:940px}
-.inner .small{font-size:21px;font-weight:600;color:#8fe0dc;letter-spacing:.03em;min-height:28px}
-.inner .big{font-size:120px;font-weight:700;line-height:1.05;color:#fff;margin-top:8px}
-.inner h1{font-size:54px;line-height:1.2;margin:10px 0 0;color:#fff}
-.cover .inner h1{font-size:68px;margin-top:120px}
-.inner .sub{margin-top:26px;color:#d6e4fb;line-height:1.55;display:flex;flex-direction:column;gap:.55em}
-.cover .inner .sub{font-size:34px;color:#cfe0ff}
-.inner .sub p,.inner .sub ul{margin:0}
-.inner b{color:#fff}
-.inner code{background:rgba(255,255,255,.14);color:#fff}
-.inner a{color:#9fd8ff;border-bottom-color:rgba(159,216,255,.4)}
-.inner .xref{color:#fff}
-.inner .hint{margin-top:auto;font-size:19px;color:#9fb6dd}
-.inner .v.accept{background:rgba(134,227,174,.2);color:#9af0bf}.inner .v.reject{background:rgba(255,155,155,.2);color:#ffb3b3}
+.cover>.inner,.divider>.inner{position:relative;height:100%;padding:90px 96px 70px;display:flex;flex-direction:column;max-width:1120px;font-size:25px}
+.divider:not(.photo)>.inner{max-width:1400px}
+.divider.photo>.inner{max-width:940px}
+:is(.cover,.divider)>.inner .small{font-size:21px;font-weight:600;color:#8fe0dc;letter-spacing:.03em;min-height:28px}
+:is(.cover,.divider)>.inner .big{font-size:120px;font-weight:700;line-height:1.05;color:#fff;margin-top:8px}
+:is(.cover,.divider)>.inner h1{font-size:54px;line-height:1.2;margin:10px 0 0;color:#fff}
+.cover>.inner h1{font-size:68px;margin-top:120px}
+:is(.cover,.divider)>.inner .sub{margin-top:26px;color:#d6e4fb;line-height:1.55;display:flex;flex-direction:column;gap:.55em}
+.cover>.inner .sub{font-size:34px;color:#cfe0ff}
+:is(.cover,.divider)>.inner .sub p,:is(.cover,.divider)>.inner .sub ul{margin:0}
+:is(.cover,.divider)>.inner b{color:#fff}
+:is(.cover,.divider)>.inner code{background:rgba(255,255,255,.14);color:#fff}
+:is(.cover,.divider)>.inner a{color:#9fd8ff;border-bottom-color:rgba(159,216,255,.4)}
+:is(.cover,.divider)>.inner .xref{color:#fff}
+:is(.cover,.divider)>.inner .hint{margin-top:auto;font-size:19px;color:#9fb6dd}
+:is(.cover,.divider)>.inner .v.accept{background:rgba(134,227,174,.2);color:#9af0bf}:is(.cover,.divider)>.inner .v.reject{background:rgba(255,155,155,.2);color:#ffb3b3}
 .imgnote{position:absolute;right:22px;bottom:14px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:7px}
 .facts{display:flex;flex-wrap:wrap;row-gap:.3em;gap:0;margin-top:14px;font-size:24px;color:#fff;font-weight:600}
 .facts div{white-space:nowrap}
@@ -1027,33 +1040,65 @@ JS = r"""
   }
   const next=()=>go(cur+1), prev=()=>go(cur-1);
   function fs(){ if(!document.fullscreenElement){ const r=document.documentElement; r.requestFullscreen&&r.requestFullscreen(); } else document.exitFullscreen&&document.exitFullscreen(); }
-  const ovEl=document.getElementById('ov'); let grid=null,last=null;
+  const stageEl=document.getElementById('stage'), hudEl=document.getElementById('hud');
+  const ovEl=document.getElementById('ov'); let grid=null,last=null,ovReturnFocus=null,lbReturnFocus=null;
   slides.forEach((s,k)=>{
     if(s.dataset.group!==last){ last=s.dataset.group; const h=document.createElement('h4'); h.textContent=last; ovEl.appendChild(h); grid=document.createElement('div'); grid.className='grid'; ovEl.appendChild(grid); }
-    const d=document.createElement('div'); d.className='th';
+    const d=document.createElement('button'); d.type='button'; d.className='th';
     const n=document.createElement('span'); n.textContent=k+1; d.appendChild(n); d.appendChild(document.createTextNode(s.dataset.title||''));
     d.onclick=()=>{ go(k); ov(false); }; grid.appendChild(d);
   });
-  function ov(on){ const v=on===undefined?!document.body.classList.contains('ov'):on; document.body.classList.toggle('ov',v);
-    if(v){ const c=ovEl.querySelector('.th.cur'); c&&c.scrollIntoView({block:'center'}); } }
+  function setBgInert(on){ if(stageEl) stageEl.inert=on; if(hudEl) hudEl.inert=on; }
+  function ov(on){
+    const v=on===undefined?!document.body.classList.contains('ov'):on;
+    if(v){ ovReturnFocus=document.activeElement; }
+    document.body.classList.toggle('ov',v);
+    setBgInert(v||lb.classList.contains('on'));
+    if(v){
+      const c=ovEl.querySelector('.th.cur')||ovEl.querySelector('a,button');
+      if(c){ c.scrollIntoView({block:'center'}); c.focus(); }
+    } else if(ovReturnFocus&&ovReturnFocus.focus){ ovReturnFocus.focus(); ovReturnFocus=null; }
+  }
   const lb=document.getElementById('lb'), lbi=lb.querySelector('img');
-  deck.addEventListener('click',e=>{ const im=e.target.closest('.fig img'); if(im){ lbi.src=im.src; lbi.alt=im.alt; lb.classList.add('on'); lb.scrollTop=0; } });
-  lb.addEventListener('click',()=>lb.classList.remove('on'));
+  lb.tabIndex=-1; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','ภาพขยาย');
+  function openLb(im){
+    lbReturnFocus=document.activeElement;
+    lbi.src=im.src; lbi.alt=im.alt; lb.classList.add('on'); lb.scrollTop=0;
+    setBgInert(true); lb.focus();
+  }
+  function closeLb(){
+    lb.classList.remove('on');
+    setBgInert(document.body.classList.contains('ov'));
+    if(lbReturnFocus&&lbReturnFocus.focus){ lbReturnFocus.focus(); lbReturnFocus=null; }
+  }
+  deck.querySelectorAll('.fig img').forEach(im=>{
+    im.tabIndex=0; im.setAttribute('role','button');
+    im.setAttribute('aria-label','ขยายภาพ: '+(im.alt||'ภาพประกอบ'));
+  });
+  deck.addEventListener('click',e=>{ const im=e.target.closest('.fig img'); if(im) openLb(im); });
+  lb.addEventListener('click',closeLb);
   document.addEventListener('keydown',e=>{
     if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey) return;
     const k=e.key;
-    if(lb.classList.contains('on')){ if(k==='Escape'||k==='Enter'||k===' '){ e.preventDefault(); lb.classList.remove('on'); } return; }
+    if(lb.classList.contains('on')){ if(k==='Escape'||k==='Enter'||k===' '){ e.preventDefault(); closeLb(); } return; }
+    if(document.body.classList.contains('ov')){
+      if(k==='Escape'||k==='o'||k==='O'){ e.preventDefault(); ov(false); }
+      return;
+    }
+    if((k==='Enter'||k===' ')&&e.target.matches&&e.target.matches('.fig img')){ e.preventDefault(); openLb(e.target); return; }
+    if((k==='Enter'||k===' ')&&e.target.closest&&e.target.closest('a,button')) return;
+    const sx=e.target.closest&&e.target.closest('[data-scroll-x]');
+    if(sx&&(k==='ArrowLeft'||k==='ArrowRight')&&sx.scrollWidth>sx.clientWidth+2) return;
     if(['ArrowRight','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); next(); }
     else if(['ArrowLeft','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
     else if(k==='Home') go(0); else if(k==='End') go(N-1);
     else if(k==='f'||k==='F') fs(); else if(k==='o'||k==='O') ov();
-    else if(k==='Escape'&&document.body.classList.contains('ov')) ov(false);
   });
   document.getElementById('bn').onclick=next; document.getElementById('bp').onclick=prev;
   document.getElementById('bf').onclick=fs; document.getElementById('bo').onclick=()=>ov();
   let tx=null;
-  document.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
-  document.addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>60)(dx<0?next:prev)(); });
+  document.addEventListener('touchstart',e=>{ if(document.body.classList.contains('ov')||lb.classList.contains('on')||(e.target.closest&&e.target.closest('[data-scroll-x]'))){ tx=null; return; } tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(tx===null||document.body.classList.contains('ov')||lb.classList.contains('on')) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>60)(dx<0?next:prev)(); });
   function copyText(text,btn,label){
     const done=()=>{ btn.textContent='คัดลอกแล้ว ✓'; btn.classList.add('done'); setTimeout(()=>{ btn.textContent=label; btn.classList.remove('done'); },1600); };
     const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); };
@@ -1081,11 +1126,15 @@ JS = r"""
 """
 
 
-def write(slides, out="Slides.html", title="Slides"):
+def write(slides, out="Slides.html", title="Slides", part="", overview_html=""):
     """เขียนไฟล์สไลด์ที่ <บท>/<out> · title = ชื่อบนแท็บของเบราว์เซอร์"""
     out_path = os.path.join(ROOT, out)
     body = "\n".join(slide_html(s) for s in slides)
-    full = "\n".join('<pre class="full" id="prompt%d">%s</pre>' % (k, esc(t)) for k, t in enumerate(PROMPTS))
+    full = "\n".join(
+        ['<pre class="full" id="prompt%d">%s</pre>' % (k, esc(t)) for k, t in enumerate(PROMPTS)]
+        + ['<pre class="full" id="copy%d">%s</pre>' % (k, esc(t)) for k, t in enumerate(COPY_FULL)]
+    )
+    body_attr = ' data-part="%s"' % html.escape(part) if part else ""
     page = """<!doctype html>
 <html lang="th">
 <head>
@@ -1097,20 +1146,20 @@ def write(slides, out="Slides.html", title="Slides"):
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>%s</style>
 </head>
-<body>
-<!-- สร้างจาก README.md ด้วย tools/build_slides.py · ห้ามแก้ไฟล์นี้ด้วยมือ ให้แก้ README.md แล้วสร้างใหม่ -->
+<body%s>
+<!-- สร้างจาก Jupyter Notebooks และ slides/*.json ด้วย tools/build_slides.py · ห้ามแก้ไฟล์นี้ด้วยมือ -->
 <div id="stage"><div id="deck">
 %s
 </div></div>
 %s
 <div id="bar"></div>
 <div id="hud"><button id="bo" title="สารบัญ (O)">☰</button><button id="bp" title="ก่อนหน้า (←)">‹</button><span id="count"></span><button id="bn" title="ถัดไป (→)">›</button><button id="bf" title="เต็มจอ (F)">⛶</button></div>
-<div id="ov"></div>
+<div id="ov">%s</div>
 <div id="lb"><img alt=""></div>
 <script>%s</script>
 </body>
 </html>
-""" % (html.escape(title), (katex_css(body) if 'class="katex' in body else "") + CSS, body, full, JS)
+""" % (html.escape(title), (katex_css(body) if 'class="katex' in body else "") + CSS, body_attr, body, full, overview_html, JS)
     open(out_path, "w", encoding="utf-8", newline="\n").write(page)
     print("wrote %s · %d slides · %d prompts · %.0f KB" % (os.path.relpath(out_path, ROOT), len(slides), len(PROMPTS), len(page.encode("utf-8")) / 1024))
     return slides

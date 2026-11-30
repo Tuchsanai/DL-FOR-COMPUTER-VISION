@@ -1,0 +1,133 @@
+{
+  "total_slides": 243,
+  "decks": [
+    {
+      "id": "1",
+      "out": "week02_Part1_Foundations_Slides.html",
+      "short": "ชุดที่ 1 · บท 1–8",
+      "title": "Week 02 (ชุดที่ 1) · พื้นฐานภาพ พิกเซล สี เรขาคณิต และ Mask",
+      "count": 85,
+      "units": {
+        "ch01": {
+          "start": 5,
+          "slides": 10
+        },
+        "ch02": {
+          "start": 15,
+          "slides": 10
+        },
+        "ch03": {
+          "start": 25,
+          "slides": 11
+        },
+        "ch04": {
+          "start": 37,
+          "slides": 10
+        },
+        "ch05": {
+          "start": 47,
+          "slides": 10
+        },
+        "ch06": {
+          "start": 57,
+          "slides": 10
+        },
+        "ch07": {
+          "start": 67,
+          "slides": 9
+        },
+        "ch08": {
+          "start": 76,
+          "slides": 9
+        }
+      }
+    },
+    {
+      "id": "2",
+      "out": "week02_Part2_Filters_Advanced_Slides.html",
+      "short": "ชุดที่ 2 · บท 9–17",
+      "title": "Week 02 (ชุดที่ 2) · ฟิลเตอร์ โครงสร้างภาพ และเทคนิคขั้นสูง",
+      "count": 90,
+      "units": {
+        "ch09": {
+          "start": 4,
+          "slides": 9
+        },
+        "ch10": {
+          "start": 13,
+          "slides": 10
+        },
+        "ch11": {
+          "start": 23,
+          "slides": 10
+        },
+        "ch12": {
+          "start": 33,
+          "slides": 9
+        },
+        "ch13": {
+          "start": 42,
+          "slides": 11
+        },
+        "ch14": {
+          "start": 54,
+          "slides": 8
+        },
+        "ch15": {
+          "start": 62,
+          "slides": 10
+        },
+        "ch16": {
+          "start": 72,
+          "slides": 10
+        },
+        "ch17": {
+          "start": 82,
+          "slides": 8
+        }
+      }
+    },
+    {
+      "id": "3",
+      "out": "week02_Part3_Applications_Slides.html",
+      "short": "ชุดที่ 3 · แอป 1–8",
+      "title": "Week 02 (ชุดที่ 3) · แอปพลิเคชันจริง การบ้าน และข้อจำกัด Classical CV",
+      "count": 68,
+      "units": {
+        "app1": {
+          "start": 4,
+          "slides": 6
+        },
+        "app2": {
+          "start": 10,
+          "slides": 7
+        },
+        "app3": {
+          "start": 17,
+          "slides": 7
+        },
+        "app4": {
+          "start": 24,
+          "slides": 7
+        },
+        "app5": {
+          "start": 31,
+          "slides": 7
+        },
+        "app6": {
+          "start": 38,
+          "slides": 6
+        },
+        "app7": {
+          "start": 44,
+          "slides": 8
+        },
+        "app8": {
+          "start": 52,
+          "slides": 7
+        }
+      },
+      "hw_start": 59
+    }
+  ]
+}

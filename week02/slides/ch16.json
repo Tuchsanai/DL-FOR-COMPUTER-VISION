@@ -1,52 +1,123 @@
 [
- {"type": "question",
-  "title": "บทที่ 16 หาจุดอ้างอิงที่จับคู่ข้ามภาพได้แม้ภาพหมุน ย่อ หรือบิด",
-  "text": "เมื่อภาพถูกหมุน ย่อขยาย หรือเปลี่ยนมุมมอง เราจะหาจุดอ้างอิงที่ตรวจพบซ้ำและจับคู่ข้ามภาพได้อย่างไร และต่างจากการค้นหาด้วย Template Matching อย่างไร"},
-
- {"type": "equation",
-  "title": "จุดเป็นมุมเมื่อค่าลักษณะเฉพาะทั้งสองของ M มีค่ามาก",
-  "lead": "Harris ใช้ $R$ ด้านล่าง ส่วน Shi-Tomasi ใช้ $R = \\min(\\lambda_1, \\lambda_2)$",
-  "tex": ["M=\\sum_{x,y}\\textcolor{teal}{w(x,y)}\\begin{bmatrix} I_x^2 & I_x I_y \\\\ I_x I_y & I_y^2 \\end{bmatrix}",
-          "R=\\det(M)-\\textcolor{orange}{k}(\\operatorname{trace}(M))^2=\\textcolor{purple}{\\lambda_1\\lambda_2}-\\textcolor{orange}{k}\\textcolor{red}{(\\lambda_1+\\lambda_2)^2}"],
-  "parts": [["teal", "w(x,y)", "หน้าต่างถ่วงน้ำหนัก", "รวมอนุพันธ์ $I_x, I_y$ รอบจุด"],
-            ["orange", "k", "ค่าคงที่ของ Harris", "อยู่ในช่วง 0.04 ถึง 0.06"],
-            ["purple", "\\lambda_1\\lambda_2", "ผลคูณค่าลักษณะเฉพาะ", "เท่ากับ $\\det(M)$"],
-            ["red", "(\\lambda_1+\\lambda_2)^2", "trace ยกกำลังสอง", "ไม่ต้องแยกค่าลักษณะเฉพาะโดยตรง"]],
-  "post": "ที่ $k = 0.04$: มุม (500, 400) ได้ $R = 167{,}600$ · ขอบ (500, 5) ได้ $R = -7{,}701$ · พื้นเรียบ (2, 1) ได้ $R = 1.64$"},
-
- {"type": "explain", "title": "มุมมีความเข้มเปลี่ยนทุกทิศ จึงเป็นจุดอ้างอิงที่หาซ้ำได้", "img": "ch16_corners_harris_vs_shitomasi", "steps": ["**พื้นเรียบและขอบ** เลื่อนหน้าต่างแล้วบางทิศไม่เปลี่ยน แต่มุมเปลี่ยนทุกทิศ", "**Shi-Tomasi** ใช้ `qualityLevel` คัดมุมอ่อน และ `minDistance` เว้นระยะระหว่างมุม", "**รอยหยักของเส้นวาดมือ** ทำให้ Shi-Tomasi ที่ `qualityLevel=0.01` ได้ {{ch16.house_shitomasi_01:d}} จุด", "**qualityLevel=0.10** เหลือ {{ch16.house_shitomasi_10:d}} จุด ใกล้มุมจริง 9 มุมของบ้าน"]},
-
- {"type": "explain", "title": "ORB ให้ตำแหน่ง ทิศทาง และ descriptor จึงหาจุดเดิมได้แม้ภาพหมุน", "img": "ch16_orb_keypoints", "steps": ["**oFAST** ตรวจวงกลม 16 พิกเซลรอบจุดบนพีระมิดภาพหลายขนาด แล้วหาทิศทางหลัก", "**rBRIEF** เทียบความสว่าง 256 คู่จุดที่หมุนตามทิศทาง ได้ descriptor {{ch16.taj_orb_desc_bytes:d}} ไบต์", "**ภาพเดิมและภาพบิด** `cv2.ORB_create` ตั้งจำนวนจุดและระดับพีระมิด แล้ว `detectAndCompute` คืนจุดกับ descriptor"]},
-
- {"type": "equation", "title": "Ratio test คัดเฉพาะคู่ที่เด่นกว่าอันดับสอง", "tex": ["\\textcolor{teal}{d_1}<\\textcolor{orange}{r}\\cdot d_2"], "parts": [["teal", "d_1", "ระยะของเพื่อนบ้านอันดับหนึ่ง", "เทียบกับอันดับสอง $d_2$"], ["orange", "r", "อัตราส่วนเกณฑ์ของ ratio test", "ค่ามาตรฐาน 0.75"]], "lead": "`cv2.BFMatcher` ใช้ `NORM_HAMMING` นับบิตที่ต่างกัน แล้ว `knnMatch(k=2)` หา 2 อันดับแรก", "post": "เกณฑ์ 0.75 เก็บคู่ที่ $20/50=0.40$ และทิ้งคู่ที่ $40/44=0.91$"},
-
- {"type": "equation", "title": "RANSAC หา Homography จากคู่จุดที่สอดคล้องกัน", "tex": ["\\textcolor{purple}{e_i}=\\|p^{\\prime}_i-\\textcolor{red}{\\hat{p}^{\\prime}_i}\\|_2"], "parts": [["purple", "e_i", "ความคลาดเคลื่อนการฉายซ้ำ", "ต่ำกว่า `ransacReprojThreshold` คือ inlier"], ["red", "\\hat{p}^{\\prime}_i", "จุดที่ฉายด้วยเมทริกซ์ Homography $H$", "เทียบกับจุดจริงในภาพที่สอง"]], "lead": "Random Sample Consensus (RANSAC) สุ่ม 4 คู่เพื่อประมาณ $H$ ที่ฉายจุดระหว่างสองมุมมอง", "post": "`cv2.findHomography` วนสุ่มแล้วคำนวณ $H$ ใหม่จากกลุ่ม inlier ที่ใหญ่ที่สุด"},
-
- {"type": "code", "title": "ORB สร้าง descriptor ของภาพเดิมและภาพบิด", "code": "import cv2\nimport numpy as np\ntaj = cv2.imread(\"../images/Taj_Mahal.jpg\")\nh_taj, w_taj = taj.shape[:2]\nM_rot = cv2.getRotationMatrix2D((w_taj / 2.0, h_taj / 2.0), 25.0, 0.75)\nM_rot[0, 2] += 40.0\nM_rot[1, 2] += 20.0\nH_true = np.vstack([M_rot, [0.00015, -0.00010, 1.0]])\ntaj_warped = cv2.warpPerspective(taj, H_true, (w_taj, h_taj), borderValue=(240, 240, 240))\norb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY), None)\nkp2, des2 = orb.detectAndCompute(cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY), None)", "post": "ได้จุดสำคัญและ descriptor ของภาพทัชมาฮาลก่อนและหลังบิด"},
-
- {"type": "code", "title": "คู่ที่ผ่าน ratio test ใช้ประมาณ Homography ได้", "code": "bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)\nknn_matches = bf.knnMatch(des1, des2, k=2)\ngood = [m for m, n in knn_matches if m.distance < 0.75 * n.distance]\nsrc_pts = np.float32([kp1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)\ndst_pts = np.float32([kp2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)\nH_est, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)", "post": "`H_est` คือเมทริกซ์ที่ประมาณได้ และ `mask` ระบุคู่จุดที่เป็น inlier"},
-
- {"type": "explain",
-  "title": "Ratio test เก็บเฉพาะคู่ที่ชนะอันดับสองชัดเจน จึงตัดคู่ผิดออกได้",
-  "img": "ch16_orb_matching_ratio_test",
-  "steps": [
-   "**ก่อนคัด** มี {{ch16.taj_raw_matches:d}} คู่ เส้นจำนวนมากโยงไปผิดตำแหน่ง",
-   "**หลัง ratio test** ที่ $r = 0.75$ เหลือ {{ch16.taj_good_matches:d}} คู่ เส้นขนานไปยังจุดเดียวกันบนอาคาร",
-   "**ระยะ Hamming เฉลี่ย** ลดจาก {{ch16.taj_raw_mean_dist:.2f}} เป็น {{ch16.taj_good_mean_dist:.2f}}"
-  ]},
-
- {"type": "explain",
-  "title": "RANSAC ประมาณ homography จาก inlier จึงดึงภาพกลับได้แม่นยำ",
-  "img": "ch16_homography_ransac",
-  "steps": [
-   "**Inlier** {{ch16.taj_ransac_inliers:d}} จาก {{ch16.taj_good_matches:d}} คู่ คิดเป็น {{ch16.taj_inlier_ratio_pct:.1f}}%",
-   "**มุมภาพ** คลาดเคลื่อนเฉลี่ย {{ch16.taj_mean_corner_err_px:.2f}} พิกเซล เทียบกับ least squares (`method=0`) {{ch16.taj_ls_corner_err_px:.2f}} พิกเซล",
-   "**ดึงภาพกลับ** ด้วย $H^{-1}$ ได้ PSNR {{ch16.taj_recovered_psnr_db:.2f}} dB ในพื้นที่ทับซ้อน"
-  ]},
-
- {"type": "equation", "title": "การเลื่อนต้นแบบให้แผนที่คะแนนทั่วภาพ", "tex": ["(\\textcolor{teal}{W}-\\textcolor{orange}{w}+1)\\times(\\textcolor{teal}{H}-\\textcolor{orange}{h}+1)"], "parts": [["teal", "W, H", "กว้างและสูงของภาพเป้าหมาย", "`cv2.matchTemplate` ให้คะแนนทุกตำแหน่งที่วางต้นแบบได้"], ["orange", "w, h", "กว้างและสูงของต้นแบบ", "`TM_CCOEFF_NORMED` ให้คะแนน −1 ถึง 1 ค่ายิ่งสูงยิ่งคล้าย"]], "post": "Non-Maximum Suppression (NMS) เลือกยอดที่ผ่านเกณฑ์ แล้วกดคะแนนรอบยอดเป็น −1 เพื่อกันการนับซ้ำ"},
-
- {"type": "explain", "title": "Template matching ไวต่อขนาดและมุมของวัตถุ", "img": "ch16_template_matching_game0", "steps": ["**แผนที่คะแนนของ `game0.jpg`** มีหลายพิกเซลได้คะแนนสูงรอบยอดเดียว", "**เกณฑ์ 0.70** ได้ {{ch16.game0_raw_px_070:d}} จุด ก่อนทำ NMS และ {{ch16.game0_det_070:d}} ลูกหลังทำ", "**ย่อหรือขยายต้นแบบลูกบอล** คะแนนสูงสุดเหลือ {{ch16.game0_max_065x:.3f}} และ {{ch16.game0_max_135x:.3f}}", "**ภาพ `Taj_Mahal.jpg`** เมื่อหมุนและบิด คะแนนยอดของโดมเหลือ {{ch16.taj_tmpl_warped_max:.3f}}"]},
-
- {"type": "exercise", "title": "มุมหมุนและเกณฑ์คัดกรองเปลี่ยนผลการจับคู่", "items": ["ปรับ `qualityLevel` และ `minDistance` ของ Shi-Tomasi บน `house.jpg` ให้เหลือเฉพาะมุมจริง", "หมุน Taj_Mahal 45°, 90°, 135° และย่อขยาย 0.4, 0.5, 1.5 เท่า แล้ววัด inlier และความคลาดเคลื่อนของมุม", "ตัดต้นแบบลูกบอลสีแดงจาก `game0.jpg` แล้วใช้ `cv2.matchTemplate` กับเกณฑ์ NMS 0.6, 0.7 และ 0.8"]}
+  {
+    "type": "equation",
+    "title": "Harris ใช้คะแนนเดียวหามุมที่ความสว่างเปลี่ยนทั้งสองทิศ",
+    "src": "NB16 C02",
+    "lead": "เมื่อเลื่อนหน้าต่างข้ามมุม ลวดลายภายในหน้าต่างเปลี่ยนทั้งในแนวนอนและแนวตั้ง",
+    "tex": [
+      "R=\\det(\\textcolor{teal}{M})-\\textcolor{orange}{k}(\\operatorname{trace}\\textcolor{teal}{M})^2=\\textcolor{purple}{\\lambda_1\\lambda_2}-\\textcolor{orange}{k}(\\textcolor{purple}{\\lambda_1+\\lambda_2})^2"
+    ],
+    "parts": [
+      [
+        "teal",
+        "M",
+        "การเปลี่ยนความสว่าง",
+        "เมทริกซ์ผลคูณของ gradient ภายในหน้าต่าง"
+      ],
+      [
+        "purple",
+        "\\lambda_1,\\lambda_2",
+        "ค่าลักษณะเฉพาะ",
+        "ใหญ่ทั้งคู่พบมุม ใหญ่ค่าเดียวพบขอบ เล็กทั้งคู่พบพื้นเรียบ"
+      ],
+      [
+        "orange",
+        "k",
+        "น้ำหนักของพจน์หักคะแนน",
+        "Harris มักใช้ค่าระหว่าง 0.04 ถึง 0.06"
+      ]
+    ],
+    "post": "Shi-Tomasi ใช้ $\\min(\\lambda_1,\\lambda_2)$ ค่าที่น้อยกว่าจึงต้องสูงพอจึงจะนับเป็นมุม"
+  },
+  {
+    "type": "code",
+    "title": "`cornerHarris` คืนแผนที่คะแนน ส่วน `goodFeaturesToTrack` คืนพิกัดมุม",
+    "src": "NB16 C01,C03,C07",
+    "code": "house = cv2.imread(os.path.join(IMG, \"house.jpg\"))\nassert house is not None, \"Cannot read house.jpg\"\ngray_house = cv2.cvtColor(house, cv2.COLOR_BGR2GRAY)\ngray_house_f32 = np.float32(gray_house)\nharris_resp = cv2.cornerHarris(gray_house_f32, blockSize=2, ksize=3, k=0.04)\nharris_mask_01 = harris_resp > 0.01 * harris_resp.max()\n\nn_harris_px_01 = int(np.sum(harris_mask_01))\nn_labels_01, _ = cv2.connectedComponents(harris_mask_01.astype(np.uint8))\nn_harris_clusters_01 = int(n_labels_01 - 1)\n\nshi_01 = cv2.goodFeaturesToTrack(\n    gray_house, maxCorners=50, qualityLevel=0.01, minDistance=20\n)\nn_shi_01 = 0 if shi_01 is None else len(shi_01)",
+    "copy_code": "import cv2\nimport os\nimport numpy as np\n\nIMG = \"../../images\"\n\nhouse = cv2.imread(os.path.join(IMG, \"house.jpg\"))\nassert house is not None, \"Cannot read house.jpg\"\ngray_house = cv2.cvtColor(house, cv2.COLOR_BGR2GRAY)\ngray_house_f32 = np.float32(gray_house)\nharris_resp = cv2.cornerHarris(gray_house_f32, blockSize=2, ksize=3, k=0.04)\nharris_mask_01 = harris_resp > 0.01 * harris_resp.max()\n\nn_harris_px_01 = int(np.sum(harris_mask_01))\nn_labels_01, _ = cv2.connectedComponents(harris_mask_01.astype(np.uint8))\nn_harris_clusters_01 = int(n_labels_01 - 1)\n\nshi_01 = cv2.goodFeaturesToTrack(\n    gray_house, maxCorners=50, qualityLevel=0.01, minDistance=20\n)\nn_shi_01 = 0 if shi_01 is None else len(shi_01)\n\nprint(f\"Harris: {n_harris_px_01} pixels in {n_harris_clusters_01} clusters | Shi-Tomasi: {n_shi_01} points\")",
+    "post": "Harris เลือก {{ch16.house_harris_pixels_01}} พิกเซลใน {{ch16.house_harris_clusters_01}} กระจุก ส่วน Shi-Tomasi คืน {{ch16.house_shitomasi_01}} จุด"
+  },
+  {
+    "type": "explain",
+    "title": "Harris ให้พิกเซลเป็นกระจุกรอบมุม ส่วน Shi-Tomasi ให้จุดที่เว้นระยะกัน",
+    "src": "NB16 C03,C04,C07",
+    "img": "ch16_corners_harris_vs_shitomasi",
+    "steps": [
+      "**อ่านแผนที่ Harris** พิกเซลสว่างมีคะแนนสูง จุดแดงคือส่วนที่ผ่านเกณฑ์ 1% ของคะแนนสูงสุด",
+      "**นับพิกเซลที่ติดกัน** {{ch16.house_harris_pixels_01}} พิกเซลรวมกันเป็น {{ch16.house_harris_clusters_01}} กระจุก มุมเดียวจึงติดได้หลายพิกเซล",
+      "**เว้นช่องระหว่างจุด** Shi-Tomasi ที่คุณภาพ 0.01 ได้ {{ch16.house_shitomasi_01}} จุด"
+    ],
+    "post": "เมื่อเพิ่ม `minDistance` จาก 5 เป็น 40 พิกเซล จำนวนจุดลดจาก {{ch16.house_shitomasi_md5}} เป็น {{ch16.house_shitomasi_md40}}"
+  },
+  {
+    "type": "code",
+    "title": "ORB หาจุดเด่นและสร้าง descriptor ด้วยคำสั่งเดียว",
+    "src": "NB16 C01,C08,C09,C11",
+    "code": "gray_taj = cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY)\ngray_warped = cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY)\n\norb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(gray_taj, None)\nkp2, des2 = orb.detectAndCompute(gray_warped, None)\n\nvis_kp1 = cv2.drawKeypoints(\n    taj, kp1[:250], None, color=(0, 220, 0),\n    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS,\n)\nvis_kp2 = cv2.drawKeypoints(\n    taj_warped, kp2[:250], None, color=(0, 220, 0),\n    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS,\n)",
+    "copy_code": "import cv2\nimport os\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nassert taj is not None, \"Cannot read Taj_Mahal.jpg\"\nh_taj, w_taj = taj.shape[:2]\n\n# Create a rotated, scaled, translated, and slightly perspective-warped copy\nM_rot = cv2.getRotationMatrix2D((w_taj / 2.0, h_taj / 2.0), 25.0, 0.75)\nM_rot[0, 2] += 40.0\nM_rot[1, 2] += 20.0\nH_true = np.vstack([M_rot, [0.00015, -0.00010, 1.0]])\ntaj_warped = cv2.warpPerspective(taj, H_true, (w_taj, h_taj), borderValue=(240, 240, 240))\n\ngray_taj = cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY)\ngray_warped = cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY)\n\norb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(gray_taj, None)\nkp2, des2 = orb.detectAndCompute(gray_warped, None)\n\nvis_kp1 = cv2.drawKeypoints(\n    taj, kp1[:250], None, color=(0, 220, 0),\n    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS,\n)\nvis_kp2 = cv2.drawKeypoints(\n    taj_warped, kp2[:250], None, color=(0, 220, 0),\n    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS,\n)\n\nprint(f\"Keypoints: {len(kp1)} original, {len(kp2)} warped | Descriptor: {des1.shape[1]} bytes\")",
+    "post": "ภาพต้นฉบับพบ {{ch16.taj_orb_kp_orig:,d}} จุด ภาพที่หมุนและบิดพบ {{ch16.taj_orb_kp_warped:,d}} จุด แต่ละจุดมี descriptor {{ch16.taj_orb_desc_bytes}} ไบต์"
+  },
+  {
+    "type": "explain",
+    "title": "ORB เทียบความสว่าง 256 คู่ เก็บเป็น descriptor {{ch16.taj_orb_desc_bytes}} ไบต์ต่อจุด",
+    "src": "NB16 C08,C09,C11",
+    "img": "ch16_orb_keypoints",
+    "steps": [
+      "**ดูภาพต้นฉบับ** ORB พบ {{ch16.taj_orb_kp_orig:,d}} จุดรอบขอบโดมและซุ้มประตู ใช้ {{ch16.taj_orb_ms}} มิลลิวินาที",
+      "**อ่านวงและรัศมี** วงแสดงขนาดของบริเวณรอบจุด เส้นจากศูนย์กลางบอกทิศหลัก",
+      "**เทียบภาพที่หมุน** เมื่อปรับขนาดและแนวคู่พิกเซลตามจุด ยังเทียบลวดลายเดิมได้"
+    ],
+    "post": "พิกเซลแต่ละคู่ให้หนึ่งบิต โดย $b_i=1$ เมื่อ $I(p_i)<I(q_i)$"
+  },
+  {
+    "type": "explain",
+    "title": "Ratio test คัดคู่กำกวม เหลือ {{ch16.taj_good_matches}} จาก {{ch16.taj_raw_matches:,d}} คู่",
+    "src": "NB16 C13,C14,C16,C19",
+    "img": "ch16_orb_matching_ratio_test",
+    "steps": [
+      "**จับคู่ที่ใกล้สุด** ได้ {{ch16.taj_raw_matches:,d}} คู่ ถ้าบังคับให้เลือกกันทั้งสองทางด้วย `crossCheck=True` เหลือ {{ch16.taj_crosscheck_matches}} คู่",
+      "**เทียบสองอันดับแรก** ที่อัตราส่วน 0.75 เหลือ {{ch16.taj_good_matches}} คู่ ระยะ Hamming เฉลี่ยลดจาก {{ch16.taj_raw_mean_dist}} เป็น {{ch16.taj_good_mean_dist}}",
+      "**ปรับความเข้มเกณฑ์** ที่ 0.60 เก็บ {{ch16.taj_good_r060}} คู่ เมื่อผ่อนเป็น 0.90 เก็บ {{ch16.taj_good_r090}} คู่"
+    ]
+  },
+  {
+    "type": "code",
+    "title": "`BFMatcher` คัดคู่ด้วย ratio test แล้ว RANSAC หา homography",
+    "src": "NB16 C01,C09,C14,C18,C19",
+    "code": "bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)\nknn_matches = bf.knnMatch(des1, des2, k=2)\ngood_matches = [m for m, n in knn_matches if m.distance < 0.75 * n.distance]\n\nsrc_pts = np.float32([kp1[m.queryIdx].pt for m in good_matches]).reshape(-1, 1, 2)\ndst_pts = np.float32([kp2[m.trainIdx].pt for m in good_matches]).reshape(-1, 1, 2)\n\nassert len(good_matches) >= 4, \"ต้องมีอย่างน้อย 4 คู่จุดก่อนหา Homography\"\nH_est, mask_ransac = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)\nassert H_est is not None and mask_ransac is not None and abs(np.linalg.det(\n    H_est)) > 1e-12, \"Homography ไม่เสถียรหรือกลับเมทริกซ์ไม่ได้\"\ninlier_mask = mask_ransac.ravel().astype(bool)\nn_inliers = int(inlier_mask.sum())\ninlier_ratio_pct = 100.0 * n_inliers / len(good_matches)\n\ncorners_src = np.float32(\n    [[0, 0], [w_taj, 0], [w_taj, h_taj], [0, h_taj]]).reshape(-1, 1, 2)\ncorners_true = cv2.perspectiveTransform(corners_src, H_true)\ncorners_est = cv2.perspectiveTransform(corners_src, H_est)\nmean_corner_err_px = float(np.mean(np.linalg.norm(corners_true - corners_est, axis=2)))",
+    "copy_code": "import cv2\nimport os\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nassert taj is not None, \"Cannot read Taj_Mahal.jpg\"\nh_taj, w_taj = taj.shape[:2]\n\n# Create a rotated, scaled, translated, and slightly perspective-warped copy\nM_rot = cv2.getRotationMatrix2D((w_taj / 2.0, h_taj / 2.0), 25.0, 0.75)\nM_rot[0, 2] += 40.0\nM_rot[1, 2] += 20.0\nH_true = np.vstack([M_rot, [0.00015, -0.00010, 1.0]])\ntaj_warped = cv2.warpPerspective(taj, H_true, (w_taj, h_taj), borderValue=(240, 240, 240))\n\ngray_taj = cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY)\ngray_warped = cv2.cvtColor(taj_warped, cv2.COLOR_BGR2GRAY)\n\norb = cv2.ORB_create(nfeatures=1000, scaleFactor=1.2, nlevels=8)\nkp1, des1 = orb.detectAndCompute(gray_taj, None)\nkp2, des2 = orb.detectAndCompute(gray_warped, None)\n\nbf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)\nknn_matches = bf.knnMatch(des1, des2, k=2)\ngood_matches = [m for m, n in knn_matches if m.distance < 0.75 * n.distance]\n\nsrc_pts = np.float32([kp1[m.queryIdx].pt for m in good_matches]).reshape(-1, 1, 2)\ndst_pts = np.float32([kp2[m.trainIdx].pt for m in good_matches]).reshape(-1, 1, 2)\n\nassert len(good_matches) >= 4, \"ต้องมีอย่างน้อย 4 คู่จุดก่อนหา Homography\"\nH_est, mask_ransac = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)\nassert H_est is not None and mask_ransac is not None and abs(np.linalg.det(\n    H_est)) > 1e-12, \"Homography ไม่เสถียรหรือกลับเมทริกซ์ไม่ได้\"\ninlier_mask = mask_ransac.ravel().astype(bool)\nn_inliers = int(inlier_mask.sum())\ninlier_ratio_pct = 100.0 * n_inliers / len(good_matches)\n\ncorners_src = np.float32(\n    [[0, 0], [w_taj, 0], [w_taj, h_taj], [0, h_taj]]).reshape(-1, 1, 2)\ncorners_true = cv2.perspectiveTransform(corners_src, H_true)\ncorners_est = cv2.perspectiveTransform(corners_src, H_est)\nmean_corner_err_px = float(np.mean(np.linalg.norm(corners_true - corners_est, axis=2)))\n\nprint(f\"Good matches        : {len(good_matches)}\")\nprint(f\"RANSAC inliers      : {n_inliers} ({inlier_ratio_pct:.1f}%)\")\nprint(f\"Mean corner error   : {mean_corner_err_px:.2f} px\")",
+    "post": "จาก {{ch16.taj_good_matches}} คู่ มี {{ch16.taj_ransac_inliers}} คู่สอดคล้องกับการแปลง มุมภาพคลาดเฉลี่ย {{ch16.taj_mean_corner_err_px}} พิกเซล"
+  },
+  {
+    "type": "explain",
+    "title": "RANSAC คัดคู่ที่สอดคล้องกัน จึงฉายมุมภาพคลาดไม่ถึงหนึ่งพิกเซล",
+    "src": "NB16 C18,C19,C20",
+    "img": "ch16_homography_ransac",
+    "steps": [
+      "**ดูเส้นจับคู่** RANSAC พบ {{ch16.taj_ransac_inliers}} จาก {{ch16.taj_good_matches}} คู่ที่เข้ากับการแปลงเดียวกัน ({{ch16.taj_inlier_ratio_pct}}%)",
+      "**เทียบกรอบที่ฉาย** มุมที่คำนวณได้คลาดจากตำแหน่งจริงเฉลี่ย {{ch16.taj_mean_corner_err_px}} พิกเซล หาเมทริกซ์ใน {{ch16.taj_ransac_ms}} มิลลิวินาที",
+      "**ดูภาพที่ดึงกลับ** เมทริกซ์ผกผันพาภาพที่บิดกลับมาอยู่ในแนวของภาพต้นฉบับ"
+    ],
+    "post": "เมื่อผ่อน ratio test เป็น 0.90 แล้วใช้กำลังสองน้อยที่สุดกับทุกคู่ มุมคลาดเฉลี่ย {{ch16.taj_ls_corner_err_r090_px}} พิกเซล"
+  },
+  {
+    "type": "code",
+    "title": "`matchTemplate` ให้แผนที่คะแนน แล้วคัดยอดที่อยู่ห่างกัน",
+    "src": "NB16 C01,C22,C23",
+    "code": "res_game = cv2.matchTemplate(game, tmpl, cv2.TM_CCOEFF_NORMED)\nmin_val, max_val, min_loc, max_loc = cv2.minMaxLoc(res_game)\n\ndef nms_match(res_map, w_box, h_box, threshold):\n    '''Greedy non-maximum suppression on matchTemplate score map.'''\n    work = res_map.copy()\n    detections = []\n    while True:\n        _, mv, _, ml = cv2.minMaxLoc(work)\n        if mv < threshold:\n            break\n        detections.append((ml[0], ml[1], float(mv)))\n        x0 = max(0, ml[0] - w_box // 2)\n        y0 = max(0, ml[1] - h_box // 2)\n        x1 = min(work.shape[1], ml[0] + w_box // 2 + 1)\n        y1 = min(work.shape[0], ml[1] + h_box // 2 + 1)\n        work[y0:y1, x0:x1] = -1.0\n    return detections\n\ndet_70 = nms_match(res_game, tw, th, 0.70)",
+    "copy_code": "import cv2\nimport os\nimport numpy as np\n\nIMG = \"../../images\"\n\ngame = cv2.imread(os.path.join(IMG, \"game0.jpg\"))\nassert game is not None, \"Cannot read game0.jpg\"\nhsv_game = cv2.cvtColor(game, cv2.COLOR_BGR2HSV)\nyellow_ref_mask = cv2.inRange(hsv_game, (20, 140, 160), (35, 255, 255))\n_, _, stats_g, _ = cv2.connectedComponentsWithStats(yellow_ref_mask)\nall_yellow_stats = [s for s in stats_g[1:] if s[4] > 1500]\ngrid_yellow_stats = [s for s in all_yellow_stats if s[1] < 850]\nn_yellow_total_gt = len(all_yellow_stats)\nn_yellow_grid_gt = len(grid_yellow_stats)\nn_yellow_shooter_gt = n_yellow_total_gt - n_yellow_grid_gt\n\ntx, ty, tw, th, _ = grid_yellow_stats[0]\ntmpl = game[ty : ty + th, tx : tx + tw]\n\nres_game = cv2.matchTemplate(game, tmpl, cv2.TM_CCOEFF_NORMED)\nmin_val, max_val, min_loc, max_loc = cv2.minMaxLoc(res_game)\n\ndef nms_match(res_map, w_box, h_box, threshold):\n    '''Greedy non-maximum suppression on matchTemplate score map.'''\n    work = res_map.copy()\n    detections = []\n    while True:\n        _, mv, _, ml = cv2.minMaxLoc(work)\n        if mv < threshold:\n            break\n        detections.append((ml[0], ml[1], float(mv)))\n        x0 = max(0, ml[0] - w_box // 2)\n        y0 = max(0, ml[1] - h_box // 2)\n        x1 = min(work.shape[1], ml[0] + w_box // 2 + 1)\n        y1 = min(work.shape[0], ml[1] + h_box // 2 + 1)\n        work[y0:y1, x0:x1] = -1.0\n    return detections\n\ndet_70 = nms_match(res_game, tw, th, 0.70)\n\nprint(f\"Template: {tw}x{th} | Score threshold 0.70: {len(det_70)} yellow balls\")",
+    "post": "Non-Maximum Suppression เก็บยอดแล้วตัดเพื่อนบ้านออก ที่เกณฑ์ 0.70 เหลือ {{ch16.game0_det_070}} ตำแหน่ง"
+  },
+  {
+    "type": "explain",
+    "title": "ภาพต้นแบบหาลูกบอลเหลืองได้ครบ แต่พลาดเมื่อย่อหรือขยาย 35%",
+    "src": "NB16 C22,C23,C24,C27",
+    "img": "ch16_template_matching_game0",
+    "steps": [
+      "**อ่านแผนที่คะแนน** ต้นแบบ {{ch16.game0_tmpl_w}}×{{ch16.game0_tmpl_h}} พิกเซลให้ยอดที่เกณฑ์ 0.70 จำนวน {{ch16.game0_det_070}} จากลูกจริง {{ch16.game0_yellow_total_gt}} ลูก",
+      "**เปลี่ยนเกณฑ์รับยอด** ที่ 0.65 ได้ {{ch16.game0_det_065}} ตำแหน่ง แต่เมื่อเพิ่มเป็น 0.85 เหลือ {{ch16.game0_det_085}} ตำแหน่ง",
+      "**เปลี่ยนขนาดต้นแบบ** ที่ 0.65 และ 1.35 เท่า ยอดเหลือ {{ch16.game0_max_065x}} และ {{ch16.game0_max_135x}} ต่ำกว่าเกณฑ์ 0.70"
+    ],
+    "post": "ORB พบ {{ch16.game0_ball_orb_kps}} จุดบนต้นแบบลูกบอลขนาดเล็ก เมื่อเติมขอบพบ {{ch16.game0_ball_orb_kps_padded}} จุด"
+  }
 ]

@@ -1,187 +1,130 @@
 [
- {"type": "question",
-  "title": "บทที่ 5 แสดงว่า histogram บอกลักษณะของภาพและใช้ปรับ contrast ได้",
-  "text": "ภาพที่มืด สว่างจ้า หรือซีดจางมีลักษณะทางตัวเลขอย่างไร และเราจะปรับ contrast ของภาพให้อัตโนมัติโดยไม่ทำให้บริเวณที่มีเงาหรือบริเวณที่เรียบเสียหายได้อย่างไร"},
-
- {
-  "type": "equation",
-  "title": "CDF สะสมจำนวนพิกเซลจาก histogram",
-  "tex": [
-   "h(k)=\\#\\{(x,y):\\textcolor{teal}{I(x,y)=k}\\},\\qquad \\sum_{k=0}^{255}h(k)=\\textcolor{orange}{N}",
-   "\\textcolor{purple}{\\text{cdf}(k)}=\\sum_{j=0}^{k}h(j)"
-  ],
-  "parts": [
-   [
-    "teal",
-    "I(x,y)=k",
-    "พิกเซลที่มีค่าเท่ากับระดับ $k$",
-    "นับเฉพาะค่า ไม่เก็บตำแหน่ง"
-   ],
-   [
-    "orange",
-    "N",
-    "จำนวนพิกเซลทั้งภาพ",
-    "หารด้วย $N$ ได้ $p(k)$"
-   ],
-   [
-    "purple",
-    "\\text{cdf}(k)",
-    "จำนวนพิกเซลที่มีค่าไม่เกิน $k$",
-    "เพิ่มขึ้นจนถึง $N$"
-   ]
-  ],
-  "post": "ตัวอย่างภาพ 4×4: ค่า 50 มี 6 จุด และค่า 60 มี 4 จุด จึงได้ cdf(50) = 6 และ cdf(60) = 10 จาก $N = 16$",
-  "lead": "CDF ย่อจาก Cumulative Distribution Function"
- },
-
  {
   "type": "explain",
-  "title": "รูปร่างของ histogram บอกได้ทันทีว่าภาพมืด สว่างจ้า หรือซีด",
+  "title": "กราฟ Histogram บอกได้ว่าภาพมืด สว่างจ้า หรือมีความเปรียบต่างต่ำ",
   "img": "ch05_reading_histograms",
   "steps": [
-   "**ภาพมืด** มี histogram กองทางซ้าย ส่วนภาพสว่างกองทางขวา",
-   "**ภาพสว่างจ้า** มีพิกเซลที่ 255 ถึง {{ch05.read_bright_sat255_percent}}% ข้อมูลส่วนนั้นหายถาวร",
-   "**ภาพ contrast ต่ำ** ค่าเฉลี่ย {{ch05.read_low_mean}} ใกล้ต้นฉบับ แต่ค่าเบี่ยงเบนมาตรฐานเพียง {{ch05.read_low_std}}"
-  ]
+   "**ดูกราฟภาพมืด** พิกเซลกระจุกทางซ้าย ความสว่างเฉลี่ยเหลือ {{ch05.read_dark_mean}}",
+   "**ดูยอดขอบขวา** ภาพสว่างจ้ามีพิกเซล {{ch05.read_bright_sat255_percent}}% ชนเพดาน 255",
+   "**ดูความกว้าง** ภาพสุดท้ายมีส่วนเบี่ยงเบนมาตรฐาน {{ch05.read_low_std}} เทียบกับต้นฉบับ {{ch05.read_original_std}}"
+  ],
+  "post": "$h(k)$ นับพิกเซลที่มีค่า $k$ ส่วนฟังก์ชันการแจกแจงสะสม (CDF) นับพิกเซลที่มีค่าไม่เกิน $k$ ด้วย $\\mathrm{cdf}(k)=\\sum_{j=0}^{k}h(j)$",
+  "src": "NB05 C05,C11,C12"
  },
-
  {
   "type": "explain",
-  "title": "Histogram ใน mask แยกท้องฟ้าออกจากเงาได้",
+  "title": "ใช้ mask เพื่ออ่าน Histogram ของแต่ละบริเวณในภาพ",
   "img": "ch05_color_hist_mask",
   "steps": [
-   "**กรอบซ้าย** ใช้ `mask` แบบ `uint8` หนึ่งช่องเลือกท้องฟ้าหรือเงาบนโต๊ะ",
-   "**กราฟกลาง** นับ B, G, R ทั้งภาพด้วย `mask=None` ช่อง B มียอดด้านขวาจากท้องฟ้าและทะเล",
-   "**กราฟขวา** แสดง histogram ความสว่างในแต่ละ mask ท้องฟ้ากับเงาจึงแยกเป็นสองกลุ่ม"
+   "**เลือกพื้นที่** กรอบเหลืองล้อมท้องฟ้า กรอบม่วงล้อมเงาบนโต๊ะ",
+   "**ดูภาพรวม** กราฟกลางนับพิกเซลทั้งภาพ แยกหนึ่งเส้นต่อช่องสี B, G และ R",
+   "**เทียบกราฟขวา** ท้องฟ้ามีความสว่างเฉลี่ย {{ch05.sky_mean_gray}} ส่วนเงาบนโต๊ะเฉลี่ย {{ch05.shadow_mean_gray}}"
   ],
-  "post": "`cv2.calcHist([gray], [0], mask, [256], [0, 256]).ravel()` ให้ histogram ช่อง 0 เป็น array หนึ่งมิติ ขอบบน 256 อยู่นอกช่วง"
+  "src": "NB05 C14,C15"
  },
-
+ {
+  "type": "code",
+  "title": "`cv2.calcHist` นับเฉพาะ mask ได้ และเร็วกว่า NumPy ในการทดลองนี้",
+  "code": "t_cv = timeit(lambda: cv2.calcHist([coffee_g], [0], None, [256], [0, 256]))\nt_bc = timeit(lambda: np.bincount(coffee_g.ravel(), minlength=256))\nt_nh = timeit(lambda: np.histogram(coffee_g, bins=256, range=(0, 256)))\n\nH_, W_ = coffee_g.shape\nsky_box = (slice(20, 200), slice(100, 860))      # ท้องฟ้าที่ไม่มีเมฆ\nshadow_box = (slice(1200, 1270), slice(0, 450))  # เงาบนโต๊ะด้านล่างซ้าย\nmask_sky = np.zeros((H_, W_), np.uint8); mask_sky[sky_box] = 255\nmask_shadow = np.zeros((H_, W_), np.uint8); mask_shadow[shadow_box] = 255\nh_sky = cv2.calcHist([coffee_g], [0], mask_sky, [256], [0, 256]).ravel()\nh_sh = cv2.calcHist([coffee_g], [0], mask_shadow, [256], [0, 256]).ravel()\n\nlow = versions[\"low contrast (0.3*I+100)\"]\nlow_out = low.copy()\nlow_out[0, 0], low_out[0, 1] = 0, 255           # พิกเซลผิดปกติเพียง 2 จุด\np1, p99 = np.percentile(low_out, [1, 99])\npct = np.clip((low_out.astype(np.float32) - p1) / (p99 - p1) * 255,\n              0, 255).astype(np.uint8)",
+  "copy_code": "import cv2\nimport numpy as np\nimport json, os, time\nIMG = \"../../images\"            # ภาพหลักของรายวิชา\n\ndef load(name):\n    img = cv2.imread(os.path.join(IMG, name))\n    if img is None:\n        raise FileNotFoundError(f\"cannot read {name} - check the IMG path\")\n    return img\n\ncoffee = load(\"coffee_view.jpeg\")\ncoffee_g = cv2.cvtColor(coffee, cv2.COLOR_BGR2GRAY)\n\ntiny = np.array([[50, 50, 50, 50],\n                 [50, 50, 60, 60],\n                 [60, 60, 70, 70],\n                 [80, 80, 90, 100]], dtype=np.uint8)\nh_cv = cv2.calcHist([tiny], [0], None, [256], [0, 256])\nh_cv = h_cv.ravel()                      # ให้เป็น 1 มิติเสมอ\n\ndef timeit(f, n=50):\n    f()                                   # รอบอุ่นเครื่อง\n    t0 = time.perf_counter()\n    for _ in range(n):\n        f()\n    return (time.perf_counter() - t0) / n * 1000\n\nt_cv = timeit(lambda: cv2.calcHist([coffee_g], [0], None, [256], [0, 256]))\nt_bc = timeit(lambda: np.bincount(coffee_g.ravel(), minlength=256))\nt_nh = timeit(lambda: np.histogram(coffee_g, bins=256, range=(0, 256)))\nprint(f\"{'method':16s} | ms per call (mean of 50)\")\nfor n_, t in [(\"cv2.calcHist\", t_cv), (\"np.bincount\", t_bc), (\"np.histogram\", t_nh)]:\n    print(f\"{n_:16s} | {t:8.3f}\")\n\nH_, W_ = coffee_g.shape\nsky_box = (slice(20, 200), slice(100, 860))      # ท้องฟ้าที่ไม่มีเมฆ\nshadow_box = (slice(1200, 1270), slice(0, 450))  # เงาบนโต๊ะด้านล่างซ้าย\nmask_sky = np.zeros((H_, W_), np.uint8); mask_sky[sky_box] = 255\nmask_shadow = np.zeros((H_, W_), np.uint8); mask_shadow[shadow_box] = 255\nh_sky = cv2.calcHist([coffee_g], [0], mask_sky, [256], [0, 256]).ravel()\nh_sh = cv2.calcHist([coffee_g], [0], mask_shadow, [256], [0, 256]).ravel()\n\ndef stretch(img, a, b):\n    return np.clip(img.astype(np.float32) * a + b, 0, 255).astype(np.uint8)\n\nversions = {\n    \"original\": coffee_g,\n    \"dark (0.35*I)\": stretch(coffee_g, 0.35, 0),\n    \"bright (1.6*I+40)\": stretch(coffee_g, 1.6, 40),\n    \"low contrast (0.3*I+100)\": stretch(coffee_g, 0.3, 100),\n}\n\nlow = versions[\"low contrast (0.3*I+100)\"]\nlow_out = low.copy()\nlow_out[0, 0], low_out[0, 1] = 0, 255           # พิกเซลผิดปกติเพียง 2 จุด\np1, p99 = np.percentile(low_out, [1, 99])\npct = np.clip((low_out.astype(np.float32) - p1) / (p99 - p1) * 255,\n              0, 255).astype(np.uint8)\nprint(f\"Percentile stretch: std = {pct.std():.1f}\")\n\n# เวลาในสไลด์มาจากรอบที่บันทึกไว้ เวลาของการรันครั้งนี้แสดงในตารางด้านบน\nwith open(\"../results/ch05.json\", encoding=\"utf-8\") as f:\n    recorded = json.load(f)\nprint(\"Notebook (ms):\", recorded[\"ms_calchist\"], recorded[\"ms_bincount\"],\n      recorded[\"ms_nphistogram\"])",
+  "post": "เวลาที่ Notebook บันทึกต่อครั้ง · `cv2.calcHist` {{ch05.ms_calchist}} ms · `np.bincount` {{ch05.ms_bincount}} ms · `np.histogram` {{ch05.ms_nphistogram}} ms",
+  "src": "NB05 C02,C03,C06,C09,C12,C15,C18"
+ },
  {
   "type": "equation",
-  "title": "Equalization ใช้ CDF เป็นฟังก์ชันแปลง จึงกระจายระดับที่แออัดออก",
+  "title": "Equalization ใช้จำนวนพิกเซลสะสมกำหนดระยะห่างของระดับเทา",
+  "lead": "การยืดช่วงใช้ค่าเข้มสุดและอ่อนสุด ส่วน equalization ใช้การกระจายของพิกเซลทั้งภาพ",
   "tex": [
-   "s_k=\\operatorname{round}\\!\\left(255\\times\\frac{\\textcolor{teal}{\\text{cdf}(k)}-\\textcolor{orange}{\\text{cdf}_{min}}}{\\textcolor{purple}{N}-\\textcolor{orange}{\\text{cdf}_{min}}}\\right)"
+   "I'=255\\,\\frac{I-\\textcolor{teal}{I_{\\min}}}{\\textcolor{teal}{I_{\\max}-I_{\\min}}}",
+   "s_k=\\operatorname{round}\\!\\left(255\\,\\frac{\\textcolor{orange}{\\mathrm{cdf}(k)}-\\mathrm{cdf}_{\\min}}{\\textcolor{purple}{N}-\\mathrm{cdf}_{\\min}}\\right)"
   ],
   "parts": [
    [
     "teal",
-    "\\text{cdf}(k)",
-    "CDF ที่ระดับ $k$",
-    "ระดับที่มีพิกเซลมากจะกระโดดไกล"
+    "I_{\\min},I_{\\max}",
+    "กำหนดปลายช่วง",
+    "ค่าเล็กสุดเลื่อนไปที่ 0 และค่าใหญ่สุดไปที่ 255"
    ],
    [
     "orange",
-    "\\text{cdf}_{min}",
-    "CDF ของระดับแรกที่มีพิกเซล",
-    "ระดับที่มืดที่สุดกลายเป็น 0"
+    "\\mathrm{cdf}(k)",
+    "นับพิกเซลสะสม",
+    "หักจำนวนสะสมของระดับแรกที่พบ เพื่อให้ระดับนั้นแปลงเป็น 0"
    ],
    [
     "purple",
     "N",
-    "จำนวนพิกเซลทั้งภาพ",
-    "ระดับที่สว่างที่สุดกลายเป็น 255"
+    "ปรับสเกลด้วยขนาดภาพ",
+    "จำนวนพิกเซลทั้งหมดเท่ากับยอดสะสมที่ปลายกราฟ"
    ]
   ],
-  "post": "ตัวอย่าง 4×4 ($N = 16$, $\\text{cdf}_{min} = 6$): ระดับ 60 ได้ $255 \\times 4/10 = 102$ และระดับ 90 ได้ 229.5 ปัดเป็น 230",
-  "lead": "`cv2.equalizeHist(src)` ใช้ฟังก์ชันแปลงเดียวกับภาพ `uint8` ช่องเดียว"
+  "post": "เมื่อมีพิกเซลผิดปกติ การยืดด้วยเปอร์เซ็นไทล์ 1–99 ได้ส่วนเบี่ยงเบนมาตรฐาน {{ch05.stretch_percentile_std}} ส่วน Min-Max ได้ {{ch05.stretch_minmax_outlier_std}}",
+  "src": "NB05 C17,C18,C20"
  },
-
- {"type": "explain",
-  "title": "Equalization ทำให้ CDF เกือบเป็นเส้นตรง แต่ไม่สร้างระดับใหม่",
-  "img": "ch05_equalize_cdf",
-  "steps": ["**`cv2.equalizeHist`** ให้ระดับ 60 เป็น {{ch05.eq_tiny_value_60:d}} และระดับ 90 เป็น {{ch05.eq_tiny_value_90:d}} ตรงกับการคำนวณมือ",
-            "**ภาพ contrast ต่ำ** std เพิ่มจาก {{ch05.eq_low_std_before}} เป็น {{ch05.eq_low_std_after}} และ CDF เกือบเป็นเส้นตรง",
-            "**ไม่สร้างระดับใหม่** ใช้ {{ch05.eq_low_levels_before:d}} ระดับก่อนปรับ และ {{ch05.eq_low_levels_after:d}} ระดับหลังปรับ histogram จึงเป็นซี่"]},
-
  {
   "type": "explain",
-  "title": "CLAHE ใช้ข้อมูลเฉพาะบริเวณเพื่อลดผลของเงา",
+  "title": "หลัง equalization กราฟสะสมตรงขึ้น แต่จำนวนระดับเทาไม่ได้เพิ่ม",
+  "img": "ch05_equalize_cdf",
+  "steps": [
+   "**อ่านกราฟบน** ระดับเทากระจุกในช่วงแคบ เส้นจำนวนพิกเซลสะสมจึงชันเฉพาะช่วงนั้น",
+   "**เทียบกราฟล่าง** ระดับเดิมเว้นห่างขึ้น ส่วนเบี่ยงเบนมาตรฐานเพิ่มจาก {{ch05.eq_low_std_before}} เป็น {{ch05.eq_low_std_after}}",
+   "**นับระดับที่ใช้** ก่อนปรับมี {{ch05.eq_low_levels_before}} ระดับ หลังปรับเหลือ {{ch05.eq_low_levels_after}} ระดับ เพราะบางค่าปัดได้ผลเดียวกัน"
+  ],
+  "post": "`cv2.equalizeHist` รับภาพ `uint8` ช่องเดียว",
+  "src": "NB05 C20,C21,C23"
+ },
+ {
+  "type": "explain",
+  "title": "Equalization ทั้งภาพขับเงาบนกระดาษ ส่วน CLAHE ลดความต่างของแสง",
   "img": "ch05_equalize_vs_clahe_scan",
   "steps": [
-   "**Equalization ทั้งภาพ** ใช้ฟังก์ชันแปลงเดียว ผลต่างของกระดาษบน–ล่างเพิ่มเป็น {{ch05.scan_paper_gap_eq}}",
-   "**CLAHE** ย่อจาก Contrast Limited Adaptive Histogram Equalization แบ่งภาพเป็น tile และนับ histogram แยกกัน",
-   "**ที่รอยต่อ** เฉลี่ยผลแบบ bilinear จาก 4 tile ใกล้ที่สุด ผลต่างกระดาษลดเหลือ {{ch05.scan_paper_gap_clahe}}"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "clipLimit จำกัดความสูงของ bin จึงจำกัดความชันของฟังก์ชันแปลง",
-  "lead": "CLAHE ตัด histogram ของแต่ละ tile ที่ค่า clip แล้วกระจายส่วนที่เกินคืนให้ทุก bin",
-  "tex": [
-   "\\text{clip}=\\textcolor{teal}{\\text{clipLimit}}\\times\\frac{\\textcolor{orange}{N_{tile}}}{256}",
-   "\\text{slope}(k)=\\frac{255\\,\\textcolor{purple}{h'(k)}}{\\textcolor{orange}{N_{tile}}},\\qquad \\textcolor{purple}{h'(k)}\\le\\text{clip}+\\frac{\\textcolor{orange}{N_{tile}}}{256}"
+   "**เทียบแสงบนกับล่าง** กระดาษเดิมต่างกัน {{ch05.scan_paper_gap_orig}} ระดับ หลังปรับทั้งภาพต่างกัน {{ch05.scan_paper_gap_eq}} ระดับ",
+   "**แบ่งภาพเป็นช่อง** CLAHE นับ Histogram แยกตามแสงในแต่ละช่อง",
+   "**จำกัดยอดกราฟ** ตัดยอดที่ `clipLimit` แล้วกระจายส่วนเกินคืนเพื่อลดการขยายสัญญาณรบกวน",
+   "**ผสมรอยต่อ** เงาเหลือ {{ch05.scan_paper_gap_clahe}} ระดับ ความเปรียบต่างเฉพาะที่เพิ่มจาก {{ch05.scan_local_contrast_orig}} เป็น {{ch05.scan_local_contrast_clahe}}"
   ],
-  "parts": [
-   [
-    "teal",
-    "\\text{clipLimit}",
-    "พารามิเตอร์ของ CLAHE",
-    "ความชันไม่เกินราว clipLimit + 1 เท่า"
-   ],
-   [
-    "orange",
-    "N_{tile}",
-    "จำนวนพิกเซลใน tile",
-    "เช่น 64 × 64 = 4096"
-   ],
-   [
-    "purple",
-    "h'(k)",
-    "histogram หลังตัดและกระจาย",
-    "กำหนดความชันที่ระดับ $k$"
-   ]
-  ],
-  "post": "ตัวอย่าง tile 4096 พิกเซลที่ clipLimit = 1 ได้ความชัน 1.93 เทียบกับ 15.9 เมื่อ equalize เต็มรูปแบบ"
+  "src": "NB05 C25,C28,C29"
  },
-
  {
   "type": "explain",
-  "title": "การปรับเฉพาะช่อง L ช่วยรักษาสีของภาพ",
+  "title": "เริ่ม `clipLimit` ที่ 2–4 เพราะการขับรายละเอียดขยายสัญญาณรบกวนด้วย",
+  "img": "ch05_clahe_params",
+  "steps": [
+   "**อ่านแถวบน** ที่ `clipLimit` 2, 4 และ 40 ความเปรียบต่างเฉพาะที่เป็น {{ch05.clip2_local_contrast}}, {{ch05.clip4_local_contrast}} และ {{ch05.clip40_local_contrast}}",
+   "**เทียบท้องฟ้าเรียบ** ที่ค่าเดียวกัน สัญญาณรบกวนเพิ่มจาก {{ch05.clip2_sky_noise}} เป็น {{ch05.clip4_sky_noise}} และ {{ch05.clip40_sky_noise}}",
+   "**อ่านแถวล่าง** ช่องเดียวทำให้ความสว่างกระดาษต่างกัน {{ch05.tile1_gap}} ระดับ เมื่อแบ่ง 8×8 ช่องเหลือ {{ch05.tile8_gap}} ระดับ"
+  ],
+  "src": "NB05 C31,C32"
+ },
+ {
+  "type": "explain",
+  "title": "ปรับเฉพาะช่อง L ของ Lab เพื่อเพิ่มความเปรียบต่างโดยสีแทบไม่เลื่อน",
   "img": "ch05_color_equalization",
   "steps": [
-   "**Lab** แยกความสว่าง L จากสีในแกน a และ b การ equalize B, G, R แยกกันเปลี่ยนสัดส่วนสี",
-   "**แยกช่อง** ใช้ `COLOR_BGR2Lab` แล้วใช้ `cv2.split` แยก L, a และ b",
-   "**ปรับ L** ใช้ `cv2.createCLAHE(clipLimit, tileGridSize)` แล้วเรียก `.apply(L)` โดย `tileGridSize` ระบุจำนวน tile",
-   "**รวมช่อง** ใช้ `cv2.merge` กับ L ที่ปรับแล้วและ a, b เดิม แล้วแปลงกลับด้วย `COLOR_Lab2BGR`"
+   "**ดูภาพต้นฉบับ** ใช้สีของท้องฟ้าและถ้วยกาแฟเป็นจุดอ้างอิง",
+   "**ดูภาพกลาง** เมื่อปรับ B, G และ R แยกกัน สีเลื่อนเฉลี่ย {{ch05.color_shift_per_channel}} หน่วยบนระนาบ a–b",
+   "**ดูภาพขวา** ใช้ CLAHE กับ L แล้วนำช่อง a และ b เดิมมาประกอบ สีเลื่อนเฉลี่ยเพียง {{ch05.color_shift_lab_l}}"
   ],
-  "post": "ระยะสี a–b เฉลี่ย {{ch05.color_shift_lab_l}} เมื่อปรับ L และ {{ch05.color_shift_per_channel}} เมื่อปรับ B, G, R แยกช่อง"
+  "src": "NB05 C36,C37"
  },
-
  {
   "type": "code",
-  "title": "CLAHE เพิ่ม contrast ผ่านช่องความสว่าง L",
-  "code": "import cv2, os\n\ncoffee = cv2.imread(os.path.join(\"../../images\", \"coffee_view.jpeg\"))\nif coffee is None:\n    raise FileNotFoundError(\"ไม่พบ coffee_view.jpeg\")\n\nclahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))\nlab = cv2.cvtColor(coffee, cv2.COLOR_BGR2Lab)\nL, A, B = cv2.split(lab)\nout = cv2.cvtColor(cv2.merge([clahe.apply(L), A, B]), cv2.COLOR_Lab2BGR)",
-  "post": "ได้ภาพ BGR ใน `out` จากช่อง L ที่ปรับแล้วและช่อง a, b เดิม"
+  "title": "ใช้ CLAHE กับช่อง L แล้วเทียบ Histogram สองมิติด้วย `cv2.compareHist`",
+  "code": "clahe2 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))\nlab = cv2.cvtColor(coffee, cv2.COLOR_BGR2Lab)\nL, A, Bb = cv2.split(lab)\nlab_clahe = cv2.cvtColor(cv2.merge([clahe2.apply(L), A, Bb]), cv2.COLOR_Lab2BGR)\n\ndef hs_hist(img):\n    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n    h = cv2.calcHist([hsv], [0, 1], None, [30, 32], [0, 180, 0, 256])\n    return cv2.normalize(h, None, 1.0, 0.0, cv2.NORM_L1)\n\nmethods = [(\"CORREL\", cv2.HISTCMP_CORREL), (\"CHISQR\", cv2.HISTCMP_CHISQR),\n           (\"INTERSECT\", cv2.HISTCMP_INTERSECT), (\"BHATTA\", cv2.HISTCMP_BHATTACHARYYA)]\nref_hs, ref_g = hs_hist(coffee), gray_hist(coffee)\nscores = {}\nfor name, im in candidates.items():\n    hs = hs_hist(im); gh = gray_hist(im)\n    vals = [cv2.compareHist(ref_hs, hs, m) for _, m in methods]\n    gc = cv2.compareHist(ref_g, gh, cv2.HISTCMP_CORREL)\n    scores[name] = (vals, gc)",
+  "copy_code": "import cv2\nimport numpy as np\nimport json, os, time\nIMG = \"../../images\"            # ภาพหลักของรายวิชา\n\ndef load(name):\n    img = cv2.imread(os.path.join(IMG, name))\n    if img is None:\n        raise FileNotFoundError(f\"cannot read {name} - check the IMG path\")\n    return img\n\ncoffee = load(\"coffee_view.jpeg\")\nscan = load(\"scan.jpeg\")\n\nclahe2 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))\nlab = cv2.cvtColor(coffee, cv2.COLOR_BGR2Lab)\nL, A, Bb = cv2.split(lab)\nlab_clahe = cv2.cvtColor(cv2.merge([clahe2.apply(L), A, Bb]), cv2.COLOR_Lab2BGR)\ndef ab_shift(a, b):\n    la = cv2.cvtColor(a, cv2.COLOR_BGR2Lab).astype(np.float32)\n    lb = cv2.cvtColor(b, cv2.COLOR_BGR2Lab).astype(np.float32)\n    return float(np.sqrt(((la[..., 1:] - lb[..., 1:]) ** 2).sum(axis=2)).mean())\nd_lab = ab_shift(coffee, lab_clahe)\n\ndef hs_hist(img):\n    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n    h = cv2.calcHist([hsv], [0, 1], None, [30, 32], [0, 180, 0, 256])\n    return cv2.normalize(h, None, 1.0, 0.0, cv2.NORM_L1)\n\ndef gray_hist(img):\n    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n    return cv2.normalize(cv2.calcHist([g], [0], None, [64], [0, 256]), None, 1.0, 0.0, cv2.NORM_L1)\n\nrng = np.random.default_rng(0)\nflat = coffee.reshape(-1, 3).copy(); rng.shuffle(flat)\ncandidates = {\n    \"flipped\": coffee[:, ::-1].copy(),\n    \"darker x0.6\": np.clip(coffee * 0.6, 0, 255).astype(np.uint8),\n    \"pixels shuffled\": flat.reshape(coffee.shape),\n    \"scan (other image)\": scan,\n}\nmethods = [(\"CORREL\", cv2.HISTCMP_CORREL), (\"CHISQR\", cv2.HISTCMP_CHISQR),\n           (\"INTERSECT\", cv2.HISTCMP_INTERSECT), (\"BHATTA\", cv2.HISTCMP_BHATTACHARYYA)]\nref_hs, ref_g = hs_hist(coffee), gray_hist(coffee)\nscores = {}\nfor name, im in candidates.items():\n    hs = hs_hist(im); gh = gray_hist(im)\n    vals = [cv2.compareHist(ref_hs, hs, m) for _, m in methods]\n    gc = cv2.compareHist(ref_g, gh, cv2.HISTCMP_CORREL)\n    scores[name] = (vals, gc)\n    print(f\"{name:31s} | \" + \" | \".join(f\"{v:9.3f}\" for v in vals) + f\" | {gc:11.3f}\")\n\nprint(f\"CLAHE on L: mean a-b shift = {d_lab:.2f}\")\nprint(f\"Darker image: H-S correlation = {scores['darker x0.6'][0][0]:.3f}\")",
+  "post": "ปรับ L แล้วสีเลื่อนเฉลี่ย {{ch05.color_shift_lab_l}} หน่วย ภาพที่มืดลงยังมีสหสัมพันธ์ H–S กับต้นฉบับ {{ch05.cmp_darker_correl}}",
+  "src": "NB05 C02,C03,C26,C37,C40"
  },
-
- {"type": "explain",
-  "title": "ใช้ค่าเริ่มต้น clipLimit 40 แล้วพื้นเรียบจะด่างและเห็นขอบ tile",
-  "img": "ch05_clahe_params",
-  "steps": ["**clipLimit 1 ถึง 40** contrast เฉพาะที่เพิ่มจาก {{ch05.clip1_local_contrast}} เป็น {{ch05.clip40_local_contrast}}",
-            "**สัญญาณรบกวนบนท้องฟ้า** เพิ่มจาก {{ch05.clip1_sky_noise}} เป็น {{ch05.clip40_sky_noise}} และเห็นขอบ tile ที่ค่า 8 และ 40",
-            "**tileGridSize 1×1** ทำงานเหมือน equalization ทั้งภาพ ผลต่างกระดาษกว้างถึง {{ch05.tile1_gap}}",
-            "**วิธีแก้** เริ่มที่ clipLimit 2–4 แล้วปรับทีละน้อย"]},
-
  {
   "type": "explain",
-  "title": "Histogram H–S เปรียบเทียบการกระจายสีของภาพได้",
+  "title": "Histogram สีจำการกระจายของสีได้ แม้พิกเซลจะสลับตำแหน่ง",
   "img": "ch05_compare_hist",
   "steps": [
-   "**Histogram สองมิติ** ใช้ `calcHist` กับภาพ HSV ช่อง `[0, 1]` เพื่อนับคู่ H และ S",
-   "**`cv2.compareHist(H1, H2, method)`** เปรียบเทียบ histogram ที่ปรับผลรวมเป็น 1 ด้วยวิธีเดียวกัน",
-   "**`HISTCMP_CORREL`** ยิ่งใกล้ 1 ยิ่งคล้าย ภาพกลับซ้ายขวาได้ {{ch05.cmp_flipped_correl}} เพราะ histogram ไม่เก็บตำแหน่ง"
-  ]
- },
-
- {
-  "type": "exercise",
-  "title": "Histogram ใช้เปรียบเทียบสีและปรับ contrast ได้",
-  "items": [
-   "ปรับ `clipLimit` 1 ถึง 6 ทีละ 0.5 บน `coffee_view` แล้วเลือกค่าที่สมดุลระหว่างเงากับสัญญาณรบกวน",
-   "คำนวณ histogram ของช่อง H ภายใน mask ถ้วยกาแฟ เทียบกับ histogram ของทั้งภาพ",
-   "ใช้ `compareHist` แบบ `HISTCMP_CORREL` กับภาพที่มืดลง 0.8, 0.6, 0.4 และ 0.2 เท่า แล้วอธิบายการเปลี่ยนของ histogram H–S"
-  ]
+   "**ลดความสว่าง** สหสัมพันธ์ของ H–S ยังได้ {{ch05.cmp_darker_correl}} ส่วน Histogram ภาพเทาได้ {{ch05.cmp_darker_gray_correl}}",
+   "**สลับตำแหน่งพิกเซล** รูปร่างถ้วยหายไป แต่สัดส่วนสีเดิมให้สหสัมพันธ์ {{ch05.cmp_pixels_correl}}",
+   "**เปลี่ยนเป็นภาพเอกสาร** การกระจายสีต่างจากภาพกาแฟ สหสัมพันธ์เหลือ {{ch05.cmp_scan_correl}}"
+  ],
+  "post": "`ranges=[0, 255]` ไม่นับขอบบน ทำให้ภาพสว่างจ้าตกหล่น {{ch05.pitfall_range_lost_pixels:,d}} พิกเซลที่มีค่า 255",
+  "src": "NB05 C39,C40,C41,C43,C44"
  }
 ]

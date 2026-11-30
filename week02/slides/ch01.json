@@ -1,89 +1,111 @@
 [
- {"type": "question", "title": "บทที่ 1 แสดงว่าภาพดิจิทัลคือตารางตัวเลขที่กล้องวัดและปัดค่าไว้", "text": "เมื่อกล้องถ่ายภาพหนึ่งภาพ คอมพิวเตอร์เก็บภาพนั้นไว้เป็นอะไร และขนาด ความละเอียด และจำนวนบิตต่อพิกเซลส่งผลต่อคุณภาพและหน่วยความจำอย่างไร"},
-
- {"type": "explain", "title": "ภาพดิจิทัลเกิดจากการสุ่มตำแหน่งแล้วปัดความสว่างเป็นระดับ", "img": "ch01_sampling_quantization", "steps": ["**Sampling** วัดความสว่างเฉพาะตำแหน่งของเซลล์รับแสง ระยะห่างของจุดกำหนดความละเอียด", "**Quantization** ปัดค่าที่วัดได้เป็นจำนวนเต็ม ถ้าใช้ $b$ บิตจะแทนได้ $2^b$ ระดับ", "**ที่ 3 บิต** ได้ {{ch01.quant_demo_levels:d}} ระดับ ขั้นกว้าง {{ch01.quant_demo_step}} และผิดพลาดสูงสุด {{ch01.quant_demo_max_error}} ไม่เกินครึ่งขั้น"]},
-
- {"type": "equation", "title": "การปัดค่าเป็นระดับผิดพลาดได้ไม่เกินครึ่งหนึ่งของความกว้างขั้น", "lead": "บรรทัดแรกคือ quantization ทั่วไป บรรทัดที่สองคือการลด bit depth ที่โค้ดของบทนี้ใช้", "tex": ["Q(v)=\\textcolor{teal}{\\Delta_q}\\cdot\\operatorname{round}\\!\\left(\\frac{v}{\\textcolor{teal}{\\Delta_q}}\\right),\\qquad \\textcolor{teal}{\\Delta_q}=\\frac{255}{\\textcolor{orange}{L}-1}", "\\textcolor{purple}{q}=\\left\\lfloor\\frac{I}{256/\\textcolor{orange}{L}}\\right\\rfloor,\\qquad I_b=\\textcolor{purple}{q}\\cdot\\frac{255}{\\textcolor{orange}{L}-1}"], "parts": [["teal", "\\Delta_q", "ความกว้างของขั้น", "ความผิดพลาดไม่เกิน $\\Delta_q/2$"], ["orange", "L", "จำนวนระดับ", "ใช้ $b$ บิตได้ $L = 2^b$"], ["purple", "q", "ลำดับของช่วงที่พิกเซลตกอยู่", "มีค่า 0 ถึง $L-1$"]], "post": "ตัวอย่าง 3 บิต: $\\Delta_q = 36.43$ ค่า 100 ปัดเป็นระดับ 3 เก็บเป็น 109.29 ผิด 9.29 ไม่เกิน 18.21"},
-
  {
   "type": "explain",
-  "title": "Demosaicing เติมอีกสองสีให้แต่ละพิกเซล",
+  "title": "กล้องวัดแสงทีละตำแหน่ง แล้วปัดความสว่างเป็นระดับ",
+  "img": "ch01_sampling_quantization",
+  "steps": [
+   "**เลือกตำแหน่งวัด** Sampling เก็บแสงเป็นจุด ระยะห่างระหว่างจุดกำหนดความละเอียด",
+   "**เลือกระดับความสว่าง** Quantization ปัดค่าไปยังระดับใกล้สุด ใช้ $b$ บิตเลือกได้ $L=2^b$ ระดับ",
+   "**อ่านกราฟขวา** เมื่อมี {{ch01.quant_demo_levels}} ระดับ ขั้นกว้าง {{ch01.quant_demo_step}} คลาดสูงสุด {{ch01.quant_demo_max_error}}"
+  ],
+  "post": "ขั้นกว้าง $\\Delta_q=255/(L-1)$ การปัดไปยังระดับใกล้สุดจึงคลาดได้ไม่เกิน $\\Delta_q/2$",
+  "src": "NB01 C03,C04"
+ },
+ {
+  "type": "explain",
+  "title": "เซนเซอร์วัดสีเดียวต่อพิกเซล แล้วประมาณอีกสองสีจากเพื่อนบ้าน",
   "img": "ch01_bayer",
   "steps": [
-   "**Bayer RGGB** วางตัวกรองแดง 1 เขียว 2 น้ำเงิน 1 ในบล็อก 2×2",
-   "**ข้อมูลดิบ (RAW)** เก็บค่าสีที่เซนเซอร์วัดได้หนึ่งค่าต่อพิกเซล",
-   "**Demosaicing** ประมาณอีกสองสีจากเพื่อนบ้าน จึงได้ภาพสีสามช่อง"
-  ]
+   "**อ่านลาย Bayer** บล็อก RGGB มีแดง 1 เขียว 2 น้ำเงิน 1 แต่ละจุดเก็บค่าแสงเพียงช่องเดียว",
+   "**เติมสีที่ขาด** `cv2.cvtColor(raw, cv2.COLOR_BayerRGGB2BGR)` ประมาณสีจากจุดข้างเคียง",
+   "**เทียบขอบโดม** ขอบคมมีสีเพี้ยน ภาพที่สร้างกลับได้ Peak Signal-to-Noise Ratio (PSNR) {{ch01.bayer_demosaic_psnr}} dB"
+  ],
+  "post": "$\\mathrm{PSNR}=10\\log_{10}(255^2/\\mathrm{MSE})$ โดย MSE คือความคลาดเคลื่อนกำลังสองเฉลี่ย",
+  "src": "NB01 C06,C07,C08"
  },
-
- {"type": "explain", "title": "ภาพที่ดูเป็นขาวดำล้วนยังมีค่ากลางอยู่ตามขอบของวัตถุ", "img": "ch01_pixel_grid", "steps": ["**ภาพเทา** คือ NumPy array 2 มิติ `(H, W)` ชนิด `uint8` ค่า 0 (ดำ) ถึง 255 (ขาว)", "**หน้าต่าง** {{ch01.star_patch_size:d}}×{{ch01.star_patch_size:d}} ที่ปลายแฉกมีพิกเซลค่ากลาง {{ch01.star_patch_n_intermediate:d}} จุด", "**สาเหตุ** คือ anti-aliasing และการบีบอัด JPEG ขอบของวัตถุจริงจึงไม่เคยเป็นดำหรือขาวล้วน"]},
-
  {
   "type": "explain",
-  "title": "ภาพสีที่อ่านจากไฟล์เก็บสามค่าต่อพิกเซล",
-  "img": "ch01_zoom_taj",
+  "title": "ภาพสีในหน่วยความจำเก็บค่าเรียงตามแถว คอลัมน์ และช่องสี",
+  "img": "n01_image_array_anatomy",
   "steps": [
-   "**`cv2.imread(path)`** อ่านไฟล์ภาพเป็น array หรือคืน `None` เมื่ออ่านไม่ได้",
-   "**ภาพสี `uint8`** เก็บแต่ละพิกเซลเป็นค่า B, G, R ตั้งแต่ 0 ถึง 255",
-   "**เมื่อขยายภาพ** จะเห็นตารางพิกเซลที่ประกอบกันเป็นภาพ"
-  ]
+   "**อ่านขนาดภาพ** `shape = (H, W, C)` เรียงความสูง ความกว้าง แล้วจึงจำนวนช่องสี",
+   "**เปิดหนึ่งพิกเซล** OpenCV เก็บสามค่าเรียงตามสีน้ำเงิน เขียว แดง (B, G, R)",
+   "**เลือกชนิดข้อมูล** `uint8` เก็บ 0–255 ใน 1 ไบต์ ส่วน `float32` ใช้พื้นที่ {{ch01.float32_to_uint8_memory_ratio}} เท่า",
+   "**คำนวณขนาดดิบ** ใช้ $H\\times W\\times C\\times b/8$ ไบต์ ภาพสี Full HD แบบ 8 บิตใช้ {{ch01.mem_fullhd_color_mb}} MB"
+  ],
+  "src": "NB01 C09,C12,C24,C25,C33,C34"
  },
-
- {"type": "equation", "title": "PSNR สูงแปลว่าใกล้ต้นฉบับ เพราะ MSE อยู่ในตัวส่วนของสูตร", "tex": ["\\text{MSE}=\\frac{1}{\\textcolor{teal}{N}}\\sum_i \\textcolor{orange}{(I_i-\\hat I_i)^2}", "\\text{PSNR}=10\\log_{10}\\frac{\\textcolor{purple}{255^2}}{\\text{MSE}}\\ \\text{dB}"], "parts": [["teal", "N", "จำนวนค่าทั้งหมด", "สูง × กว้าง × ช่องสี"], ["orange", "(I_i-\\hat I_i)^2", "ความคลาดเคลื่อนกำลังสอง", "ต้นฉบับเทียบกับภาพที่ประมาณได้"], ["purple", "255^2", "ค่าสูงสุดยกกำลังสอง", "ภาพที่เหมือนกันทุกค่าได้ PSNR อนันต์"]], "post": "ตัวอย่าง: 100, 100, 100, 100 เทียบ 102, 98, 100, 104 ได้ MSE = 6 และ PSNR = 40.35 dB"},
-
  {
   "type": "code",
-  "title": "การลดเหลือ 4 บิตทำให้แต่ละช่องสีมี 16 ระดับ",
-  "code": "import cv2\nimport numpy as np\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\ndef psnr(a, b):\n    mse = np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2)\n    return float(\"inf\") if mse == 0 else 10 * np.log10(255.0 ** 2 / mse)\n\ndef reduce_bits(im, bits):\n    L = 2 ** bits\n    q = (im.astype(np.int32) * L) // 256          # ระดับที่ 0..L-1\n    return np.round(q * (255 / (L - 1))).astype(np.uint8)\nimg4 = reduce_bits(img, 4)\nprint(len(np.unique(img4)), psnr(img, img4))",
-  "post": "พิมพ์จำนวนระดับที่พบในภาพรวม 16 ระดับ และ PSNR {{ch01.psnr_bits_4:.2f}} dB"
+  "title": "ตรวจว่าอ่านภาพสำเร็จก่อนดูขนาด ชนิดข้อมูล และจำนวนไบต์",
+  "code": "img = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\n\nh, w, c = img.shape\nprint(\"shape :\", img.shape, \"-> สูง\", h, \"px, กว้าง\", w, \"px, ช่องสี\", c)\nprint(\"dtype :\", img.dtype, \"| itemsize =\", img.itemsize, \"byte\")\nprint(\"size  :\", img.size, \"=\", h, \"x\", w, \"x\", c)\nprint(\"ndim  :\", img.ndim)\nprint(\"nbytes:\", img.nbytes, \"bytes =\", round(img.nbytes / 1024, 1), \"KB\")\nfile_bytes = os.path.getsize(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nratio = img.nbytes / file_bytes\nprint(f\"ขนาดไฟล์ JPEG = {file_bytes} bytes -> ในหน่วยความจำใหญ่กว่า {ratio:.1f} เท่า\")",
+  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\n\nh, w, c = img.shape\nprint(\"shape :\", img.shape, \"-> สูง\", h, \"px, กว้าง\", w, \"px, ช่องสี\", c)\nprint(\"dtype :\", img.dtype, \"| itemsize =\", img.itemsize, \"byte\")\nprint(\"size  :\", img.size, \"=\", h, \"x\", w, \"x\", c)\nprint(\"ndim  :\", img.ndim)\nprint(\"nbytes:\", img.nbytes, \"bytes =\", round(img.nbytes / 1024, 1), \"KB\")\nfile_bytes = os.path.getsize(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nratio = img.nbytes / file_bytes\nprint(f\"ขนาดไฟล์ JPEG = {file_bytes} bytes -> ในหน่วยความจำใหญ่กว่า {ratio:.1f} เท่า\")",
+  "post": "ภาพ {{ch01.taj_width}}×{{ch01.taj_height}} ใช้ {{ch01.taj_nbytes:,d}} ไบต์ในหน่วยความจำ คิดเป็น {{ch01.taj_memory_to_file_ratio}} เท่าของไฟล์ JPEG",
+  "src": "NB01 C02,C07,C13"
  },
-
- {"type": "explain", "title": "ลด bit depth แล้ว PSNR ลดลงเร็ว และท้องฟ้าเกิดแถบสีเป็นขั้นก่อน", "img": "ch01_bit_depth", "steps": ["**ที่ 2 บิต** แบ่งเป็น 4 ช่วง ช่วงละ 64 ค่า พิกเซล 150 อยู่ช่วงที่ 2 จึงเก็บเป็น 170", "**4 บิต** ได้ {{ch01.psnr_bits_4:.2f}} dB แต่ท้องฟ้าเริ่มเกิด banding เพราะความสว่างเปลี่ยนช้า", "**2 และ 1 บิต** เหลือ {{ch01.psnr_bits_2:.2f}} และ {{ch01.psnr_bits_1:.2f}} dB ต่ำกว่า 20 dB จึงเห็นความเสียหายชัดเจน"]},
-
  {
   "type": "explain",
-  "title": "รายละเอียดที่หายไปจาก sampling กู้คืนด้วยการขยายกลับไม่ได้",
+  "title": "เมื่อขยายภาพ แต่ละพิกเซลมีค่าสีน้ำเงิน เขียว และแดง",
+  "img": "ch01_zoom_taj",
+  "steps": [
+   "**ตามกรอบขยาย** จากภาพเต็มไปที่ยอดโดม แล้วขยายอีกครั้งจนเห็นตาราง 8×8",
+   "**อ่านช่องสี** แต่ละช่องในตารางมีค่าสามตัวเรียง B, G, R",
+   "**ดูขอบภาพดาว** บริเวณ {{ch01.star_patch_size}}×{{ch01.star_patch_size}} มีค่าเทาระหว่างขาวกับดำ {{ch01.star_patch_n_intermediate}} ค่าที่ต่างกัน"
+  ],
+  "src": "NB01 C16,C17,C19"
+ },
+ {
+  "type": "explain",
+  "title": "พิกัดวาดใช้ (x, y) แต่ NumPy อ่านพิกเซลด้วย `img[y, x]`",
+  "img": "ch01_coordinates",
+  "steps": [
+   "**เริ่มมุมซ้ายบน** ที่ (0, 0) ค่า x เพิ่มไปทางขวา ค่า y เพิ่มลงล่าง",
+   "**อ่านจุดบนฟ้า** ที่ ({{ch01.taj_pixel_x}}, {{ch01.taj_pixel_y}}) ใช้ `img[{{ch01.taj_pixel_y}}, {{ch01.taj_pixel_x}}]` ได้ B, G, R = {{ch01.taj_pixel_b}}, {{ch01.taj_pixel_g}}, {{ch01.taj_pixel_r}}",
+   "**อ่านขนาดภาพ** `img.shape[:2]` ให้ความสูงก่อนความกว้าง ตามลำดับแถวและคอลัมน์"
+  ],
+  "src": "NB01 C12,C21,C22"
+ },
+ {
+  "type": "code",
+  "title": "ลดจำนวนระดับสีด้วยการหารจำนวนเต็ม ลดความละเอียดด้วย slice",
+  "code": "def reduce_bits(im, bits):\n   L = 2 ** bits\n   q = (im.astype(np.int32) * L) // 256              # ระดับที่ 0..L-1\n   return np.round(q * (255 / (L - 1))).astype(np.uint8) if L > 1 else np.zeros_like(im)\n\nbit_list = [8, 4, 2, 1]\nfor b in bit_list:\n    r = reduce_bits(img, b)\n    p = psnr(img, r)\n\nlevels = [1, 2, 4, 8, 16]\nfor k in levels:\n    small = img[::k, ::k]\n    big = np.repeat(np.repeat(small, k, axis=0), k, axis=1)[:h, :w]\n    p = psnr(img, big)",
+  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\nh, w, c = img.shape\n\ndef psnr(a, b):\n    \"\"\"PSNR (dB) ระหว่างภาพ uint8 สองภาพ: 10*log10(255^2 / MSE)\"\"\"\n    mse = np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2)\n    return float(\"inf\") if mse == 0 else 10 * np.log10(255.0 ** 2 / mse)\n\ndef reduce_bits(im, bits):\n    L = 2 ** bits\n    q = (im.astype(np.int32) * L) // 256              # ระดับที่ 0..L-1\n    return np.round(q * (255 / (L - 1))).astype(np.uint8) if L > 1 else np.zeros_like(im)\n\nbit_list = [8, 4, 2, 1]\nfor b in bit_list:\n    r = reduce_bits(img, b)\n    p = psnr(img, r)\n\n    print(f\"{b} bit: PSNR {p:.2f} dB\")\n\nlevels = [1, 2, 4, 8, 16]\nfor k in levels:\n    small = img[::k, ::k]                                         # sampling ห่างขึ้น k เท่า\n    big = np.repeat(np.repeat(small, k, axis=0), k, axis=1)[:h, :w]   # ขยายกลับให้เท่าต้นฉบับ\n    p = psnr(img, big)\n    print(f\"1/{k}: {small.shape[1]} x {small.shape[0]}, PSNR {p:.2f} dB\")",
+  "post": "ที่ 4 บิตได้ PSNR {{ch01.psnr_bits_4}} dB ส่วนการเก็บทุกพิกเซลที่สองแล้วขยายกลับได้ {{ch01.psnr_res_div2}} dB",
+  "src": "NB01 C02,C07,C13,C28,C31"
+ },
+ {
+  "type": "explain",
+  "title": "ที่ 4 บิตยังเห็นรายละเอียด แต่ที่ 2 บิตท้องฟ้าเริ่มเป็นแถบชัด",
+  "img": "ch01_bit_depth",
+  "steps": [
+   "**ดูท้องฟ้า** ที่ 4 บิต การไล่สียังใกล้ต้นฉบับ ได้ PSNR {{ch01.psnr_bits_4}} dB",
+   "**ลดระดับสี** ที่ 2 บิตเห็นแถบชัด ได้ {{ch01.psnr_bits_2}} dB และที่ 1 บิตเหลือ {{ch01.psnr_bits_1}} dB",
+   "**เทียบพื้นที่จัดเก็บ** ถ้าแพ็ก 8, 4 และ 1 บิตต่อค่า ใช้ {{ch01.memory_kb_bits_8}}, {{ch01.memory_kb_bits_4}} และ {{ch01.memory_kb_bits_1}} KB"
+  ],
+  "post": "คำนวณดัชนีระดับสีด้วย $q=\\lfloor I/(256/L)\\rfloor$ ส่วน array ที่ใช้แสดงผลยังเป็น `uint8`",
+  "src": "NB01 C27,C28,C29"
+ },
+ {
+  "type": "explain",
+  "title": "ลดความกว้างและความสูงลงครึ่งหนึ่ง เหลือพิกเซลหนึ่งในสี่",
   "img": "ch01_resolution",
   "steps": [
-   "**การเว้นพิกเซล** เก็บทุกพิกเซลที่ $k$ ด้วย `img[::k, ::k]`",
-   "**เมื่อสุ่มห่างขึ้น** ลายผนังและรายละเอียดของโดมค่อย ๆ หายไป",
-   "**เมื่อขยายกลับ** PSNR ลดจาก {{ch01.psnr_res_div2:.2f}} dB ที่ 1/2 เหลือ {{ch01.psnr_res_div16:.2f}} dB ที่ 1/16"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "ขนาดข้อมูลดิบขึ้นกับจำนวนช่องและบิตต่อค่า",
-  "tex": [
-   "\\text{bytes}=H\\times W\\times\\textcolor{teal}{C}\\times\\frac{\\textcolor{orange}{b}}{8}"
+   "**เก็บทุกจุดที่สอง** เหลือ {{ch01.res_width_div2}}×{{ch01.res_height_div2}} ขยายกลับได้ PSNR {{ch01.psnr_res_div2}} dB",
+   "**เว้นสี่จุดต่อก้าว** ลวดลายเริ่มหาย PSNR ลดเหลือ {{ch01.psnr_res_div4}} dB",
+   "**เว้นสิบหกจุดต่อก้าว** เหลือ {{ch01.res_width_div16}}×{{ch01.res_height_div16}} ขยายกลับเห็นบล็อก ได้ {{ch01.psnr_res_div16}} dB"
   ],
-  "parts": [
-   [
-    "teal",
-    "C",
-    "จำนวนค่าต่อพิกเซล",
-    "RAW หนึ่งค่า ภาพสีสามค่า"
-   ],
-   [
-    "orange",
-    "b",
-    "จำนวนบิตต่อค่า",
-    "`uint8` ใช้ 8 บิต"
-   ]
-  ],
-  "lead": "ใช้ความสูง $H$ และความกว้าง $W$ ของภาพที่ยังไม่บีบอัด",
-  "post": "ภาพสี Full HD 1920×1080 ที่ 8 บิตใช้ {{ch01.mem_fullhd_color_mb:.2f}} MiB"
+  "src": "NB01 C30,C31,C32"
  },
-
- {"type": "explain", "title": "ใช้ img[x, y] จะได้พิกเซลผิดตำแหน่ง เพราะ NumPy เรียงแถวก่อน", "img": "ch01_coordinates", "steps": ["**จุดกำเนิด** (0, 0) อยู่มุมบนซ้าย แกน x เพิ่มไปทางขวา และแกน y เพิ่มลงล่าง", "**`img[100, 600]`** คือแถว 100 คอลัมน์ 600 ตรงกับวงกลม `plt.Circle((600, 100), ...)`", "**อาการ** คือได้พิกเซลผิดตำแหน่งหรือเกิด `IndexError` วิธีแก้คือ index ด้วย `[y, x]` ส่วนฟังก์ชันวาดรับ `(x, y)`"]},
-
  {
-  "type": "exercise",
-  "title": "จำนวนพิกเซลและจำนวนบิตกำหนดขนาดข้อมูลภาพ",
-  "items": [
-   "ทดลอง `reduce_bits` ที่ 3, 5 และ 6 บิต บันทึก PSNR และระบุว่าเริ่มเห็น banding ที่กี่บิต",
-   "นับพื้นที่ดาวใน `4star.jpg` (ค่าน้อยกว่า 128) ที่ความละเอียดเต็ม 1/2 และ 1/4 แล้วเทียบกับทฤษฎี",
-   "คำนวณขนาดข้อมูล RAW 4000×3000 แบบ 14 บิต เทียบกับภาพสี `uint8` หลัง demosaic"
-  ]
+  "type": "explain",
+  "title": "ภาพเทาต้องกำหนดทั้งชุดสีและช่วงค่าให้ตรงกับข้อมูล",
+  "img": "ch01_display_pitfall",
+  "steps": [
+   "**ใช้ชุดสีเริ่มต้น** `plt.imshow` แทนค่าความสว่างด้วยสีม่วงถึงเหลือง",
+   "**เลือกชุดสีเทา** `cmap=\"gray\"` ยังยืดช่วง {{ch01.lowcontrast_min}}–{{ch01.lowcontrast_max}} ให้เต็มดำถึงขาว",
+   "**ตรึงช่วงแสดงผล** เพิ่ม `vmin=0, vmax=255` จึงเห็นว่าภาพเดิมมีความต่างความสว่างต่ำ"
+  ],
+  "post": "อ่านพิกเซลด้วย `img[y, x]` · ภาพเทามีเพียงสองมิติ · `img.size` นับจำนวนค่า ส่วนขนาดไฟล์วัดเป็นไบต์",
+  "src": "NB01 C12,C13,C36,C38,C40,C41"
  }
 ]

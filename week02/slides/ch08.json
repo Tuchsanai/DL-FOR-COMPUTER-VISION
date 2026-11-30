@@ -1,157 +1,104 @@
 [
  {
-  "type": "question",
-  "title": "บทที่ 8 ตอบคำถามว่าจะทำงานกับเฉพาะบางส่วนของภาพได้อย่างไร",
-  "text": "เราต้องการตัดตัวอาคารออกจากท้องฟ้า เปลี่ยนพื้นหลัง หรือวางโลโก้ลงบนภาพโดยไม่ให้พื้นขาวของโลโก้ติดมาด้วย"
+  "type": "explain",
+  "title": "เมื่อ mask มีค่า 0 และ 255 การเทียบทีละบิตให้ผลเหมือนการเทียบเซต",
+  "img": "ch08_truth_table",
+  "steps": [
+   "**ลองกับเลขทั่วไป** 200 AND 100 ได้ {{ch08.and_200_100}} เพราะต้องมีบิตเป็น 1 ทั้งคู่ ส่วน OR ได้ {{ch08.or_200_100}}",
+   "**หาบิตที่ต่างกัน** 200 XOR 100 ได้ {{ch08.xor_200_100}} ส่วน NOT กลับทุกบิตของ 200 แล้วได้ {{ch08.not_200}}",
+   "**อ่านช่องขาวดำ** เมื่อพิกเซลเป็น 0 หรือ 255 ทุกบิตในพิกเซลมีค่าเดียวกัน ผลจึงเป็น 0 หรือ 255 เสมอ"
+  ],
+  "src": "NB08 C03,C04,C06"
  },
-
  {
   "type": "explain",
-  "title": "Bitwise ของ mask ที่มีเพียง 0 และ 255 คือการดำเนินการของเซต",
+  "title": "AND เก็บส่วนซ้อน OR เก็บส่วนรวม ส่วน XOR เก็บเฉพาะที่อยู่ในรูปเดียว",
   "img": "ch08_rect_ops",
   "steps": [
-   "**คิดทีละบิต** 200 กับ 100 ได้ AND = {{ch08.and_200_100:d}}, OR = {{ch08.or_200_100:d}}, XOR = {{ch08.xor_200_100:d}} ซึ่ง AND ไม่ใช่ค่าที่น้อยกว่า",
-   "**NOT** กลับทุกบิต จึงได้ 255 − a เช่น NOT 200 = {{ch08.not_200:d}}",
-   "**mask** มีเพียง 0 (ทุกบิตเป็น 0) และ 255 (ทุกบิตเป็น 1) ผลจึงเป็น 0 หรือ 255 เสมอ",
-   "**สี่เหลี่ยมสองรูป** AND คือ intersection, OR คือ union, XOR คือส่วนที่ไม่ซ้อน และ NOT คือ complement"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "จำนวนพิกเซลของ mask เป็นไปตามหลักการเพิ่มเข้าตัดออก",
-  "lead": "IoU ที่ได้จากสองจำนวนนี้คือตัววัดมาตรฐานของงาน detection และ segmentation",
-  "tex": [
-   "|A\\cup B| = |A| + |B| - \\textcolor{teal}{|A\\cap B|},\\qquad \\textcolor{orange}{|A\\oplus B|} = |A\\cup B| - |A\\cap B|",
-   "\\textcolor{purple}{\\text{IoU}} = \\frac{|A\\cap B|}{|A\\cup B|}"
+   "**ดูพื้นที่ซ้อน** AND เก็บพิกเซลที่เป็นสีขาวทั้งสองภาพ ได้ {{ch08.rect_and_px:,d}} พิกเซล",
+   "**ดูพื้นที่รวม** OR เก็บทุกจุดที่ขาวอย่างน้อยหนึ่งภาพ ได้ {{ch08.rect_or_px:,d}} พิกเซล",
+   "**ตัดส่วนซ้อน** XOR เหลือสีขาว {{ch08.rect_xor_px:,d}} พิกเซล"
   ],
-  "parts": [
-   ["teal", "|A\\cap B|", "จำนวนพิกเซลที่ซ้อนกัน (AND)", "ถูกนับซ้ำใน $|A| + |B|$ จึงต้องลบออก"],
-   ["orange", "|A\\oplus B|", "พิกเซลที่สอง mask ไม่ตรงกัน (XOR)", "union ลบส่วนที่ซ้อนกัน"],
-   ["purple", "\\text{IoU}", "Intersection over Union", "ส่วนซ้อนหารด้วยส่วนรวม"]
-  ],
-  "post": "ตัวอย่าง: OR = 40,401 + 22,500 − 10,201 = 52,700 และ XOR = 52,700 − 10,201 = 42,499 ตรงกับที่นับได้ IoU = {{ch08.rect_iou:.4f}}"
+  "post": "Intersection over Union (IoU) = พื้นที่ซ้อนหารพื้นที่รวม = {{ch08.rect_iou}} โดย $|A\\cup B|=|A|+|B|-|A\\cap B|$",
+  "src": "NB08 C08,C09,C10,C11"
  },
-
  {
   "type": "explain",
-  "title": "bitwise_and คงค่าภาพตรงตำแหน่งที่ mask เลือก",
+  "title": "พารามิเตอร์ `mask` เลือกว่าพิกเซลใดจะถูกคัดลอกไปยังภาพผลลัพธ์",
   "img": "ch08_circle_mask",
   "steps": [
-   "**`cv2.circle`** วาดวงกลมทึบค่า 255 บน mask ช่องเดียวด้วยความหนา −1",
-   "**`cv2.bitwise_and(img, img, mask=...)`** คงค่าพิกเซลที่ mask เลือก เพราะค่า AND กับตัวเองให้ค่าเดิม",
-   "**กลับด้านด้วย NOT** แล้วทำ AND กับภาพเดิมเพื่อเก็บส่วนนอกวงกลม"
-  ]
- },
-
- {
-  "type": "code",
-  "title": "mask วงกลมกับ NOT ของมันแบ่งภาพเป็นสองส่วนที่รวมกันได้ทั้งภาพ",
-  "code": "import cv2\nimport numpy as np\n\nimg = cv2.imread(\"../../images/Taj_Mahal.jpg\")\nassert img is not None, \"ไม่พบไฟล์ Taj_Mahal.jpg\"\nh, w = img.shape[:2]\n\ncircle_mask = np.zeros((h, w), dtype=np.uint8)\ncv2.circle(circle_mask, (w // 2, h // 2), 150, 255, -1)\ninside = cv2.bitwise_and(img, img, mask=circle_mask)\noutside = cv2.bitwise_and(img, img, mask=cv2.bitwise_not(circle_mask))",
-  "post": "ได้ภาพส่วนในวงกลมใน `inside` และภาพส่วนนอกวงกลมใน `outside`"
- },
-
- {
-  "type": "equation",
-  "title": "ค่า S และ V ช่วยแยกท้องฟ้าออกจากเมฆ",
-  "tex": [
-   "\\text{sky}:\\quad 90\\le H\\le130,\\quad \\textcolor{teal}{40\\le S\\le255},\\quad 120\\le V\\le255",
-   "\\text{cloud}:\\quad 90\\le H\\le130,\\quad \\textcolor{orange}{0\\le S\\le40},\\quad 170\\le V\\le255"
+   "**สร้างวงกลมขาว** ใช้ mask ชนิด `uint8` ช่องเดียว กว้างและสูงเท่าภาพสี",
+   "**เก็บด้านใน** `cv2.bitwise_and(img, img, mask=circle_mask)` คัดลอก {{ch08.circle_mask_px:,d}} จาก {{ch08.image_px:,d}} พิกเซล",
+   "**สลับไปด้านนอก** กลับค่าวงกลมด้วย `cv2.bitwise_not` จึงเห็นภาพเฉพาะด้านนอกวง"
   ],
-  "parts": [
-   [
-    "teal",
-    "40\\le S\\le255",
-    "ท้องฟ้าสีฟ้า",
-    "เลือกพิกเซลที่มีความอิ่มสีสูงกว่า"
-   ],
-   [
-    "orange",
-    "0\\le S\\le40",
-    "เมฆ",
-    "เลือกพิกเซลที่มีความอิ่มสีต่ำและ V สูง"
-   ]
-  ],
-  "lead": "`cv2.inRange` ใช้ช่วง H 90–130 ร่วมกันและรวมค่าที่ขอบทั้งสอง"
+  "src": "NB08 C12,C13,C14"
  },
-
- {
-  "type": "code",
-  "title": "การกลับ mask พื้นหลังช่วยเลือกตัวอาคาร",
-  "code": "hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nsky = cv2.inRange(hsv, (90, 40, 120), (130, 255, 255))\ncloud = cv2.inRange(hsv, (90, 0, 170), (130, 40, 255))\nbackground = cv2.bitwise_or(sky, cloud)\nregion = np.zeros((h, w), dtype=np.uint8)\ncv2.rectangle(region, (0, 0), (w - 1, 596), 255, -1)\nbuilding = cv2.bitwise_and(cv2.bitwise_not(background), region)",
-  "post": "ได้ mask พื้นหลังใน `background` และ mask อาคารใน `building`"
- },
-
  {
   "type": "explain",
-  "title": "รวม mask ท้องฟ้ากับเมฆด้วย OR แล้วกลับด้านจึงได้ตัวอาคาร",
+  "title": "รวมท้องฟ้ากับเมฆ แล้วกลับค่าและจำกัดพื้นที่เพื่อแยกอาคาร",
   "img": "ch08_mask_algebra",
   "steps": [
-   "**ท้องฟ้าและเมฆ** ใช้ H = 90–130 เมื่อรวมด้วย OR ได้พื้นหลัง {{ch08.sky_or_cloud_pct:.2f}}% ของภาพ",
-   "**NOT แล้ว AND กับสี่เหลี่ยม** ตัดสวนด้านล่างออก เหลือ mask อาคาร {{ch08.building_pct:.2f}}% ของภาพ",
-   "**เมฆขาวทางซ้าย** มี S ใกล้ 0 และ H เป็น 0 จึงอยู่นอกช่วง H ของทั้งสอง mask"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "วางโลโก้โดยเจาะรูในพื้นหลังแล้ว OR กับโลโก้บนพื้นดำ",
-  "lead": "ROI คือส่วนของภาพปลายทางที่รับโลโก้ ส่วน `bg_mask` เลือกพื้นโลโก้ที่ทุกช่องมีค่าตั้งแต่ $T$ ขึ้นไป",
-  "tex": [
-   "\\text{result} = (\\text{roi} \\wedge \\textcolor{teal}{\\text{bg\\_mask}}) \\textcolor{purple}{\\vee} (\\text{logo} \\wedge \\textcolor{orange}{\\neg\\,\\text{bg\\_mask}})"
+   "**แยกสีบนท้องฟ้า** เลือกช่วง HSV สำหรับฟ้าและเมฆแยกกัน ท้องฟ้าสีน้ำเงินกินพื้นที่ {{ch08.sky_pct}}% ของภาพ",
+   "**รวมแล้วกลับค่า** OR รวมฟ้ากับเมฆได้ {{ch08.sky_or_cloud_pct}}% จากนั้น NOT เลือกสิ่งที่เหลือ",
+   "**ตัดสวนด้านล่าง** AND กับบริเวณตั้งแต่ขอบบนถึงแถว 596 เหลือ mask ของอาคาร {{ch08.building_pct}}%"
   ],
-  "parts": [
-   [
-    "teal",
-    "\\text{bg\\_mask}",
-    "mask ของพื้นขาวของโลโก้",
-    "AND กับ roi คือเจาะรูรูปโลโก้"
-   ],
-   [
-    "orange",
-    "\\neg\\,\\text{bg\\_mask}",
-    "mask ของตัวโลโก้",
-    "AND กับ logo ได้โลโก้บนพื้นดำ"
-   ],
-   [
-    "purple",
-    "\\vee",
-    "รวมสองส่วนด้วย OR",
-    "สองส่วนไม่ซ้อนกัน"
-   ]
-  ]
+  "src": "NB08 C16,C17,C18"
  },
-
+ {
+  "type": "code",
+  "title": "สร้าง mask จากวงกลมหรือช่วงสี แล้วใช้ bitwise เลือกส่วนที่จะเก็บ",
+  "code": "circle_mask = np.zeros((h, w), dtype=np.uint8)\ncv2.circle(circle_mask, (w // 2, h // 2), 150, 255, -1)\ninside = cv2.bitwise_and(img, img, mask=circle_mask)\n\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nsky = cv2.inRange(hsv, (90, 40, 120), (130, 255, 255))\ncloud = cv2.inRange(hsv, (90, 0, 170), (130, 40, 255))\nbackground = cv2.bitwise_or(sky, cloud)\noverlap = cv2.bitwise_and(sky, cloud)\nnot_background = cv2.bitwise_not(background)\nregion = np.zeros((h, w), dtype=np.uint8)\ncv2.rectangle(region, (0, 0), (w - 1, 596), 255, -1)\nbuilding = cv2.bitwise_and(not_background, region)\n\nkeep = cv2.bitwise_or(building, cv2.bitwise_not(region))\nfg = cv2.bitwise_and(img, img, mask=keep)\nbg = cv2.bitwise_and(new_bg, new_bg, mask=cv2.bitwise_not(keep))\ncomp1 = cv2.bitwise_or(fg, bg)\ncomp2 = cv2.bitwise_and(img, img, dst=new_bg.copy(), mask=keep)",
+  "copy_code": "import cv2\nimport numpy as np\nimport os\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nif img is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ Taj_Mahal.jpg\")\nh, w = img.shape[:2]\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n\ncircle_mask = np.zeros((h, w), dtype=np.uint8)\ncv2.circle(circle_mask, (w // 2, h // 2), 150, 255, -1)\ninside_gray = cv2.bitwise_and(gray, gray, mask=circle_mask)          # แบบปีที่แล้ว (grayscale)\ninside = cv2.bitwise_and(img, img, mask=circle_mask)\noutside = cv2.bitwise_and(img, img, mask=cv2.bitwise_not(circle_mask))\n\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nsky = cv2.inRange(hsv, (90, 40, 120), (130, 255, 255))\ncloud = cv2.inRange(hsv, (90, 0, 170), (130, 40, 255))\nbackground = cv2.bitwise_or(sky, cloud)\noverlap = cv2.bitwise_and(sky, cloud)\nnot_background = cv2.bitwise_not(background)\nregion = np.zeros((h, w), dtype=np.uint8)\ncv2.rectangle(region, (0, 0), (w - 1, 596), 255, -1)\nbuilding = cv2.bitwise_and(not_background, region)\n\nt = np.linspace(0, 1, h)[:, None]\nnew_bg = np.zeros((h, w, 3), dtype=np.uint8)\nnew_bg[..., 0] = (120 * (1 - t) + 40 * t).astype(np.uint8)     # B\nnew_bg[..., 1] = (40 * (1 - t) + 140 * t).astype(np.uint8)     # G\nnew_bg[..., 2] = (90 * (1 - t) + 255 * t).astype(np.uint8)     # R  -> ม่วงด้านบน ส้มด้านล่าง\n\nkeep = cv2.bitwise_or(building, cv2.bitwise_not(region))\nfg = cv2.bitwise_and(img, img, mask=keep)\nbg = cv2.bitwise_and(new_bg, new_bg, mask=cv2.bitwise_not(keep))\ncomp1 = cv2.bitwise_or(fg, bg)\ncomp2 = cv2.bitwise_and(img, img, dst=new_bg.copy(), mask=keep)\ncomp3 = cv2.add(fg, bg)\nprint(\"method 1 == method 2:\", np.array_equal(comp1, comp2), \"| OR == add:\", np.array_equal(comp1, comp3))\n\nprint(\"Circle pixels:\", int(np.count_nonzero(circle_mask)))\nprint(\"Same composite:\", int(np.array_equal(comp1, comp2)))",
+  "post": "วงกลมเก็บ {{ch08.circle_mask_px:,d}} พิกเซล · เมื่อนำ mask สีไปเปลี่ยนท้องฟ้า ผลตรวจว่าสองวิธีให้ภาพตรงกันเท่ากับ {{ch08.replace_sky_methods_equal}}",
+  "src": "NB08 C02,C14,C17,C18,C20"
+ },
  {
   "type": "explain",
-  "title": "วางโลโก้ด้วย mask ไม่มีขาวรั่ว ต่างจาก cv2.add ที่ได้กล่องขาว",
+  "title": "เปลี่ยนท้องฟ้าด้วย OR หรือเขียนลง `dst` ได้ภาพตรงกันทุกพิกเซล",
+  "img": "ch08_sky_replace",
+  "steps": [
+   "**เก็บเบื้องหน้า** ใช้ mask เก็บอาคารกับสวนไว้ แล้วใช้ mask กลับค่าเลือกพื้นหลังใหม่",
+   "**ประกอบภาพ** รวมด้วย OR หรือเขียนลงสำเนาพื้นหลังด้วย `dst` ผลตรวจว่าทั้งสองภาพตรงกันได้ {{ch08.replace_sky_methods_equal}}",
+   "**สังเกตเมฆขาว** เมฆบางส่วนหลุดจากช่วงสีฟ้า เพราะเมื่อ S เป็นศูนย์ OpenCV กำหนด H เป็น 0"
+  ],
+  "src": "NB08 C19,C20"
+ },
+ {
+  "type": "code",
+  "title": "`overlay_logo` เก็บภาพเดิมใต้พื้นขาว แล้ววางเฉพาะตัวมังกร",
+  "code": "def overlay_logo(base, logo, x0, y0, T=240):\n    out = base.copy()\n    roi = out[y0:y0 + logo.shape[0], x0:x0 + logo.shape[1]]\n    bg_mask = cv2.inRange(logo, (T, T, T), (255, 255, 255))\n    fg_mask = cv2.bitwise_not(bg_mask)\n    roi_bg = cv2.bitwise_and(roi, roi, mask=bg_mask)\n    logo_fg = cv2.bitwise_and(logo, logo, mask=fg_mask)\n    out[y0:y0 + logo.shape[0], x0:x0 + logo.shape[1]] = cv2.bitwise_or(roi_bg, logo_fg)\n    return out, bg_mask, fg_mask, roi_bg, logo_fg\n\ngood, bg_mask, fg_mask, roi_bg, logo_fg = overlay_logo(img, logo, x0, y0, T=240)",
+  "copy_code": "import cv2\nimport numpy as np\nimport os\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nif img is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ Taj_Mahal.jpg\")\nh, w = img.shape[:2]\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n\nlogo_rgba = cv2.imread(os.path.join(IMG, \"dragon.png\"), cv2.IMREAD_UNCHANGED)\nif logo_rgba is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ dragon.png\")\nprint(\"dragon.png shape:\", logo_rgba.shape, \"| alpha values:\", np.unique(logo_rgba[:, :, 3]))\nlogo_full = logo_rgba[:, :, :3]                                   # ใช้เฉพาะ BGR\n\nLW = 300\nLH = int(round(LW * logo_full.shape[0] / logo_full.shape[1]))\nlogo = cv2.resize(logo_full, (LW, LH), interpolation=cv2.INTER_AREA)\nx0, y0 = w - LW - 20, 16                                          # มุมขวาบน ห่างขอบ 20 และ 16 พิกเซล\nprint(\"logo size:\", logo.shape, \"ROI at x\", x0, \"to\", x0 + LW, \", y\", y0, \"to\", y0 + LH)\n\ndef overlay_logo(base, logo, x0, y0, T=240):\n    out = base.copy()\n    roi = out[y0:y0 + logo.shape[0], x0:x0 + logo.shape[1]]\n    bg_mask = cv2.inRange(logo, (T, T, T), (255, 255, 255))\n    fg_mask = cv2.bitwise_not(bg_mask)\n    roi_bg = cv2.bitwise_and(roi, roi, mask=bg_mask)\n    logo_fg = cv2.bitwise_and(logo, logo, mask=fg_mask)\n    out[y0:y0 + logo.shape[0], x0:x0 + logo.shape[1]] = cv2.bitwise_or(roi_bg, logo_fg)\n    return out, bg_mask, fg_mask, roi_bg, logo_fg\n\n\ngood, bg_mask, fg_mask, roi_bg, logo_fg = overlay_logo(img, logo, x0, y0, T=240)\n\nroi_orig = img[y0:y0 + LH, x0:x0 + LW]\ndef white_leak(result):\n    roi_new = result[y0:y0 + LH, x0:x0 + LW]\n    was_white = roi_orig.min(axis=2) > 240\n    now_white = roi_new.min(axis=2) > 240\n    return int(np.count_nonzero(now_white & ~was_white))\n\nprint(\"Foreground pixels:\", int(np.count_nonzero(fg_mask)))\nprint(\"New white pixels in the image region:\", white_leak(good))",
+  "post": "Region of Interest (ROI) คือบริเวณที่จะวางโลโก้ ที่ threshold 240 มีเนื้อโลโก้ {{ch08.fg_px_t240:,d}} พิกเซล และมีพิกเซลขาวรั่ว {{ch08.leak_mask}} พิกเซล",
+  "src": "NB08 C02,C14,C22,C23,C25,C28"
+ },
+ {
+  "type": "explain",
+  "title": "การแปะโลโก้ตรง ๆ หรือบวกภาพทิ้งพื้นขาวไว้ การใช้ mask ตัดพื้นขาวออก",
   "img": "ch08_logo_overlay",
   "steps": [
-   "**คัดลอกตรงและ `cv2.add`** มีพิกเซลขาวรั่ว {{ch08.leak_copy:d}} และ {{ch08.leak_cv2_add:d}} จาก ROI {{ch08.roi_px:d}} พิกเซล",
-   "**`addWeighted`** รั่วเพียง {{ch08.leak_addweighted:d}} พิกเซล แต่ทั้งกล่องจางและโลโก้โปร่งแสง",
-   "**วิธี mask (T = 240)** มีขาวรั่ว {{ch08.leak_mask:d}} พิกเซล และโลโก้มีสีเต็มเหมือนต้นฉบับ"
-  ]
+   "**ดูการแปะตรง** การคัดลอกทั้งภาพทับพื้นหลังทำให้มีพิกเซลขาวเพิ่ม {{ch08.leak_copy:,d}} พิกเซล",
+   "**เทียบการบวกกับการผสม** `cv2.add` เพิ่ม {{ch08.leak_cv2_add:,d}} พิกเซลขาว ส่วน `cv2.addWeighted` เพิ่ม {{ch08.leak_addweighted}} พิกเซล",
+   "**ดูผลจาก mask** การแยกตัวมังกรออกจากพื้นขาวก่อนประกอบทำให้มีพิกเซลขาวเพิ่ม {{ch08.leak_mask}} พิกเซล"
+  ],
+  "post": "ที่ threshold 150 ขอบเกือบขาวค้าง {{ch08.fringe_px_t150}} พิกเซล เมื่อเพิ่มเป็น 254 จะติดขอบเกือบขาวมาด้วย {{ch08.fringe_px_t254:,d}} พิกเซล",
+  "src": "NB08 C22,C25,C27,C28"
  },
-
  {
-  "type": "explain",
-  "title": "เกณฑ์ T สูงทำให้ขอบเกือบขาวติดมากับโลโก้",
-  "img": "ch08_logo_threshold",
-  "steps": [
-   "**ขอบโลโก้** มีพิกเซลเกือบขาวจาก anti-aliasing และการย่อด้วย `INTER_AREA`",
-   "**T = 254** นับพิกเซลเหล่านั้นเป็นโลโก้ จึงเกิด fringe {{ch08.fringe_px_t254:d}} พิกเซล",
-   "**T = 150** ได้ fringe {{ch08.fringe_px_t150:d}} พิกเซล แต่ขอบสีฟ้าอ่อนบางส่วนของโลโก้ถูกตัดทิ้ง",
-   "**วิธีแก้** คือลด T หรือกัดขอบ mask ด้วย erosion ในบทที่ 12"
-  ]
- },
-
- {
-  "type": "exercise",
-  "title": "ขอบเขตของวัตถุเปลี่ยนตามเกณฑ์ที่ใช้สร้าง mask",
-  "items": [
-   "สร้าง mask วงกลมกับสามเหลี่ยมที่ซ้อนกัน แล้วตรวจ $|A \\cup B| = |A| + |B| - |A \\cap B|$ และ IoU",
-   "เปลี่ยน S ต่ำสุดของ `sky` จาก 40 เป็น 20 และ 60 ปรับ S สูงสุดของ `cloud` ให้ตรงกัน แล้วนับพิกเซล",
-   "วางโลโก้บนสวนสีเข้มด้วย T = 240 และ 200 แล้วเทียบ fringe กับการวางบนท้องฟ้า"
-  ]
+  "type": "versus",
+  "title": "ใช้ mask ค่า 0 และ 255 เพื่อให้ NOT สลับพื้นที่เลือกได้ถูกต้อง",
+  "bad": [
+   "mask ค่า 0 และ 1",
+   "กลับบิตของ 0 และ 1",
+   "255 และ 254",
+   "หลัง `cv2.bitwise_not` ทุกค่ายังต่างจากศูนย์ mask จึงเลือกทั้ง {{ch08.pitfall_not01_nonzero_px:,d}} พิกเซล"
+  ],
+  "good": [
+   "mask ค่า 0 และ 255",
+   "คูณ mask เดิมด้วย 255 ก่อนกลับบิต",
+   "255 และ 0",
+   "เมื่อกลับค่าด้วย `cv2.bitwise_not` พื้นที่เดิมที่เคยเลือกจะเป็นศูนย์ พื้นที่ตรงข้ามจึงถูกเลือก"
+  ],
+  "post": "การเลือกพิกเซลด้วย `cv2.bitwise_and` ใช้ {{ch08.ms_cv_apply_mask}} ms ส่วน `np.where` ใช้ {{ch08.ms_np_apply_mask}} ms",
+  "src": "NB08 C30,C31,C33,C34"
  }
 ]

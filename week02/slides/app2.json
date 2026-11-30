@@ -1,84 +1,79 @@
 [
-  {
-    "type": "explain",
-    "title": "กรอบกระดาษสี่มุมใช้ดึงภาพให้หน้าตรงได้",
-    "img": "app2_edges_contours",
-    "steps": [
-      "**เตรียมและเชื่อมขอบ** (บทที่ 2, 4, 10, 11 และ 12) โดยอ่านภาพ แปลงเป็น Grayscale เบลอ หาขอบด้วย Canny และขยายขอบ",
-      "**คัดกรอบสี่มุม** (บทที่ 7 และ 13) แล้วจัดลำดับมุมด้วยทฤษฎีเสริม",
-      "**ปรับเป็นภาพหน้าตรง** (บทที่ 6) โดยจับคู่มุมกับกรอบปลายทาง",
-      "**ทำภาพขาวดำ** (บทที่ 9) ด้วย Adaptive Threshold"
-    ]
-  },
-  {
-    "type": "equation",
-    "title": "ผลรวมและผลต่างพิกัดช่วยจัดลำดับมุม",
-    "lead": "เรียงมุมต้นทางตามลำดับมุมปลายทางก่อนแปลงมุมมอง",
-    "tex": [
-      "\\textcolor{teal}{s_i} = x_i + y_i,\\qquad \\textcolor{orange}{d_i} = y_i - x_i"
-    ],
-    "parts": [
-      [
-        "teal",
-        "s_i",
-        "ผลรวมพิกัด",
-        "ต่ำสุดคือบนซ้าย สูงสุดคือล่างขวา"
-      ],
-      [
-        "orange",
-        "d_i",
-        "ผลต่างพิกัด",
-        "ต่ำสุดคือบนขวา สูงสุดคือล่างซ้าย"
-      ]
-    ]
-  },
-  {
-    "type": "equation",
-    "title": "ด้านที่ยาวกว่ากำหนดขนาดภาพหน้าตรง",
-    "tex": [
-      "\\textcolor{purple}{\\text{out\\_w}} = \\lfloor\\max(w_{\\text{bottom}}, w_{\\text{top}})\\rfloor,\\qquad \\textcolor{green}{\\text{out\\_h}} = \\lfloor\\max(h_{\\text{right}}, h_{\\text{left}})\\rfloor"
-    ],
-    "parts": [
-      [
-        "purple",
-        "\\text{out\\_w}",
-        "ความกว้างโดยประมาณ",
-        "$w_{\\text{top}}$ และ $w_{\\text{bottom}}$ คือระยะยุคลิดระหว่างมุมคู่บนและมุมคู่ล่างตามลำดับ"
-      ],
-      [
-        "green",
-        "\\text{out\\_h}",
-        "ความสูงโดยประมาณ",
-        "$h_{\\text{left}}$ และ $h_{\\text{right}}$ คือระยะยุคลิดระหว่างมุมคู่ซ้ายและมุมคู่ขวาตามลำดับ"
-      ]
-    ],
-    "post": "เลือกด้านที่ยาวกว่าจากแต่ละคู่แล้วปัดลงเป็นจำนวนพิกเซล"
-  },
-  {
-    "type": "explain",
-    "title": "เกณฑ์พื้นที่ช่วยแยกกรอบใบงานจากเส้นตาราง",
-    "img": "app2_quad_corners",
-    "steps": [
-      "**ภาพซ้าย** แสดง contour ที่มีพื้นที่มากที่สุดสามอันดับ",
-      "**กรอบเอกสาร** ต้องมี 4 มุมและพื้นที่เกิน 10% ของภาพ",
-      "**ภาพขวา** แสดงกรอบที่เลือกได้ {{app2.doc_quad_area_pct:.2f}}% พร้อมป้ายมุมทั้งสี่"
-    ]
-  },
-  {
-    "type": "fig",
-    "title": "Adaptive Threshold รักษาเส้นดินสอหลังปรับมุม",
-    "img": "app2_threshold_compare",
-    "cap": "ภาพหน้าตรงขนาด {{app2.warped_width}} × {{app2.warped_height}} พิกเซลมีเงารอยพับลดลงและเส้นดินสอชัดขึ้นในแผงขวา (พิกเซลดำรวมขอบ {{app2.adaptive_black_pct:.2f}}%)"
-  },
-  {
-    "type": "explain",
-    "title": "ขอบหนังสือที่หลุดเฟรมทำให้หากรอบสี่มุมไม่ได้",
-    "img": "app2_failure_scan_jpeg",
-    "steps": [
-      "**ขอบหน้ากระดาษ** หลุดเฟรม ส่วนสันโค้งทำให้ขอบเอกสารไม่เป็นกรอบปิด",
-      "**contour ใหญ่ที่สุด** เป็นกรอบตาราง มี {{app2.scan_book_max_contour_vertices}} มุมและพื้นที่เพียง {{app2.scan_book_max_contour_pct:.2f}}%",
-      "**Adaptive Threshold โดยตรง** ยังเหลือเส้นดำบริเวณสันหนังสือ"
-    ],
-    "post": "ลองหาจุดตัดขอบเอกสารด้วย `HoughLinesP` และปรับ `blockSize` กับ `C`"
-  }
+ {
+  "type": "explain",
+  "title": "เบลอภาพแล้วขยายขอบ Canny ให้รอยขาดตามขอบกระดาษเชื่อมกัน",
+  "img": "app2_edges_contours",
+  "steps": [
+   "**ลดลายผิวโต๊ะ** เบลอภาพเทาด้วยหน้าต่าง 5×5",
+   "**หาขอบกระดาษ** Canny ที่ 50 และ 150 ได้ {{app2.canny_edge_px:,d}} พิกเซล",
+   "**เชื่อมรอยขาด** ขยายขอบด้วยสี่เหลี่ยม 5×5 ได้ {{app2.dilated_edge_px:,d}} พิกเซล"
+  ],
+  "src": "App2 C03,C04",
+  "post": "`cv2.GaussianBlur(gray, (5, 5), 0)` ลดลายผิวโต๊ะก่อน `cv2.Canny` แล้วใช้ `cv2.dilate` เชื่อมขอบ"
+ },
+ {
+  "type": "explain",
+  "title": "ขอบกระดาษต้องมี 4 มุมและกินพื้นที่เกิน 10% ของภาพ",
+  "img": "app2_quad_corners",
+  "steps": [
+   "**เรียงตามพื้นที่** จาก {{app2.total_contours_scan1}} เส้น ตรวจ 10 อันดับแรก",
+   "**คัดรูปสี่เหลี่ยม** พบกรอบกระดาษกินพื้นที่ {{app2.doc_quad_area_pct}}% ของภาพ",
+   "**ผลรวม $x+y$** ต่ำสุดคือบนซ้าย สูงสุดคือล่างขวา",
+   "**ผลต่าง $y-x$** ต่ำสุดคือบนขวา สูงสุดคือล่างซ้าย"
+  ],
+  "src": "App2 C06,C07",
+  "post": "`cv2.approxPolyDP(c, 0.02 * peri, True)` ยอมให้เส้นประมาณคลาดจากเส้นขอบเดิมได้ 2% ของเส้นรอบรูป"
+ },
+ {
+  "type": "code",
+  "title": "หาเส้นขอบสี่มุมแล้วเรียงจุดด้วยผลรวมและผลต่างของพิกัด",
+  "code": "contours, _ = cv2.findContours(edges_dilated, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\ndef order_points(pts):\n    rect = np.zeros((4, 2), dtype=\"float32\")\n    s = pts.sum(axis=1)\n    rect[0] = pts[np.argmin(s)]     # Top-Left: min(x + y)\n    rect[2] = pts[np.argmax(s)]     # Bottom-Right: max(x + y)\n    diff = np.diff(pts, axis=1)\n    rect[1] = pts[np.argmin(diff)]  # Top-Right: min(y - x)\n    rect[3] = pts[np.argmax(diff)]  # Bottom-Left: max(y - x)\n    return rect\ndef run_scanner_pipeline(bgr_img):\n    hb, wb = bgr_img.shape[:2]\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    b = cv2.GaussianBlur(g, (5, 5), 0)\n    e = cv2.dilate(cv2.Canny(b, 50, 150), dilate_kernel, iterations=1)\n    cs, _ = cv2.findContours(e, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\n    cs = sorted(cs, key=cv2.contourArea, reverse=True)\n    for c in cs[:10]:\n        area = cv2.contourArea(c)\n        ap = cv2.approxPolyDP(c, 0.02 * cv2.arcLength(c, True), True)",
+  "copy_code": "import cv2\nimport numpy as np\n\nimg = cv2.imread(\"../../images/scan1.jpg\")\n\nh_img, w_img = img.shape[:2]\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\nblurred = cv2.GaussianBlur(gray, (5, 5), 0)\nedges = cv2.Canny(blurred, 50, 150)\ndilate_kernel = np.ones((5, 5), np.uint8)\nedges_dilated = cv2.dilate(edges, dilate_kernel, iterations=1)\n\nedge_px = int(cv2.countNonZero(edges))\nedge_dilated_px = int(cv2.countNonZero(edges_dilated))\n\ndef order_points(pts):\n    rect = np.zeros((4, 2), dtype=\"float32\")\n    s = pts.sum(axis=1)\n    rect[0] = pts[np.argmin(s)]     # Top-Left: min(x + y)\n    rect[2] = pts[np.argmax(s)]     # Bottom-Right: max(x + y)\n    diff = np.diff(pts, axis=1)\n    rect[1] = pts[np.argmin(diff)]  # Top-Right: min(y - x)\n    rect[3] = pts[np.argmax(diff)]  # Bottom-Left: max(y - x)\n    return rect\n\ncontours, _ = cv2.findContours(edges_dilated, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\ncontours_sorted = sorted(contours, key=cv2.contourArea, reverse=True)\n\ndoc_quad = None\nfor c in contours_sorted[:10]:\n    area = cv2.contourArea(c)\n    peri = cv2.arcLength(c, True)\n    approx = cv2.approxPolyDP(c, 0.02 * peri, True)\n    if len(approx) == 4 and area > 0.1 * h_img * w_img:\n        doc_quad = approx\n        break\n\nassert doc_quad is not None, \"Document 4-corner contour not found\"\ndoc_area = float(cv2.contourArea(doc_quad))\ndoc_area_pct = doc_area / (h_img * w_img) * 100.0\nrect = order_points(doc_quad.reshape(4, 2).astype(\"float32\"))\n\ndef run_scanner_pipeline(bgr_img):\n    hb, wb = bgr_img.shape[:2]\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    b = cv2.GaussianBlur(g, (5, 5), 0)\n    e = cv2.dilate(cv2.Canny(b, 50, 150), dilate_kernel, iterations=1)\n    cs, _ = cv2.findContours(e, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\n    cs = sorted(cs, key=cv2.contourArea, reverse=True)\n    for c in cs[:10]:\n        area = cv2.contourArea(c)\n        ap = cv2.approxPolyDP(c, 0.02 * cv2.arcLength(c, True), True)\n        if len(ap) == 4 and area > 0.1 * hb * wb:\n            r = order_points(ap.reshape(4, 2).astype(\"float32\"))\n            w_out = int(max(np.linalg.norm(r[2] - r[3]), np.linalg.norm(r[1] - r[0])))\n            h_out = int(max(np.linalg.norm(r[1] - r[2]), np.linalg.norm(r[0] - r[3])))\n            d = np.array([[0, 0], [w_out - 1, 0], [w_out - 1, h_out - 1], [0, h_out - 1]], dtype=\"float32\")\n            wp = cv2.warpPerspective(bgr_img, cv2.getPerspectiveTransform(r, d), (w_out, h_out))\n            wg = cv2.cvtColor(wp, cv2.COLOR_BGR2GRAY)\n            return cv2.adaptiveThreshold(wg, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 25, 12)\n    return None\n\nprint(f\"Contours: {len(contours)} | Page: {doc_area_pct:.2f}%\")\n\nprint(\"Ordered corners:\", rect.astype(int).tolist())",
+  "post": "คำสั่งแรกพบ {{app2.total_contours_scan1}} เส้นขอบ ฟังก์ชันตรวจจากเส้นใหญ่ไปเล็ก กรอบกระดาษกินพื้นที่ {{app2.doc_quad_area_pct}}% ของภาพ",
+  "src": "App2 C02,C04,C07,C12"
+ },
+ {
+  "type": "explain",
+  "title": "คู่ด้านตรงข้ามที่ยาวกว่ากำหนดความกว้างและความสูงของภาพหน้าตรง",
+  "img": "app2_perspective_warp",
+  "steps": [
+   "**วัดด้านตรงข้าม** ใช้ `np.linalg.norm` คำนวณระยะระหว่างมุม",
+   "**กำหนดขนาด** เลือกด้านที่ยาวกว่าของแต่ละคู่ ได้ {{app2.warped_width}}×{{app2.warped_height}} พิกเซล",
+   "**ดึงภาพหน้าตรง** จับคู่มุมกระดาษกับมุมทั้งสี่ของภาพปลายทาง"
+  ],
+  "src": "App2 C08,C09",
+  "post": "`cv2.getPerspectiveTransform(rect, dst)` สร้างเมทริกซ์ที่ใช้ใน `cv2.warpPerspective`"
+ },
+ {
+  "type": "explain",
+  "title": "เกณฑ์เฉพาะที่เก็บรอยดินสอจางตรงรอยพับได้ดีกว่า Otsu",
+  "img": "app2_threshold_compare",
+  "steps": [
+   "**ภาพเทาต้นฉบับ** กระดาษตรงรอยพับสว่างไม่สม่ำเสมอ",
+   "**Otsu ทั้งหน้า** เกณฑ์ {{app2.otsu_threshold}} ได้หมึกดำ {{app2.otsu_black_pct}}% รอยจางขาดหาย",
+   "**เกณฑ์เฉพาะที่** หน้าต่าง 25×25 และ $C=12$ ได้หมึกดำ {{app2.adaptive_black_pct}}%"
+  ],
+  "src": "App2 C11,C12",
+  "post": "`cv2.adaptiveThreshold` แบบ Gaussian เก็บรอยดินสอจางได้ สัดส่วนสีดำนับรวมขอบกระดาษด้วย"
+ },
+ {
+  "type": "code",
+  "title": "run_scanner_pipeline ดึงกระดาษให้ตรงแล้วแปลงเป็นภาพสแกน",
+  "code": "def run_scanner_pipeline(bgr_img):\n    hb, wb = bgr_img.shape[:2]\n    # ขั้นหาขอบให้เส้นขอบ cs จากภาพเทา ตามโค้ดหน้าก่อน\n    cs = sorted(cs, key=cv2.contourArea, reverse=True)\n    for c in cs[:10]:\n        area = cv2.contourArea(c)\n        ap = cv2.approxPolyDP(c, 0.02 * cv2.arcLength(c, True), True)\n        if len(ap) == 4 and area > 0.1 * hb * wb:\n            r = order_points(ap.reshape(4, 2).astype(\"float32\"))\n            w_out = int(max(np.linalg.norm(r[2] - r[3]), np.linalg.norm(r[1] - r[0])))\n            h_out = int(max(np.linalg.norm(r[1] - r[2]), np.linalg.norm(r[0] - r[3])))\n            d = np.array([[0, 0], [w_out - 1, 0], [w_out - 1, h_out - 1],\n                          [0, h_out - 1]], dtype=\"float32\")\n            wp = cv2.warpPerspective(bgr_img, cv2.getPerspectiveTransform(r, d),\n                                     (w_out, h_out))\n            wg = cv2.cvtColor(wp, cv2.COLOR_BGR2GRAY)\n            return cv2.adaptiveThreshold(wg, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\n                                         cv2.THRESH_BINARY, 25, 12)\n    return None",
+  "copy_code": "import cv2\nimport numpy as np\nimport json\nimport time\n\nimg = cv2.imread(\"../../images/scan1.jpg\")\n\ndilate_kernel = np.ones((5, 5), np.uint8)\n\ndef order_points(pts):\n    rect = np.zeros((4, 2), dtype=\"float32\")\n    s = pts.sum(axis=1)\n    rect[0] = pts[np.argmin(s)]     # Top-Left: min(x + y)\n    rect[2] = pts[np.argmax(s)]     # Bottom-Right: max(x + y)\n    diff = np.diff(pts, axis=1)\n    rect[1] = pts[np.argmin(diff)]  # Top-Right: min(y - x)\n    rect[3] = pts[np.argmax(diff)]  # Bottom-Left: max(y - x)\n    return rect\n\ndef run_scanner_pipeline(bgr_img):\n    hb, wb = bgr_img.shape[:2]\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    b = cv2.GaussianBlur(g, (5, 5), 0)\n    e = cv2.dilate(cv2.Canny(b, 50, 150), dilate_kernel, iterations=1)\n    cs, _ = cv2.findContours(e, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\n    # ขั้นหาขอบให้เส้นขอบ cs จากภาพเทา ตามโค้ดหน้าก่อน\n    cs = sorted(cs, key=cv2.contourArea, reverse=True)\n    for c in cs[:10]:\n        area = cv2.contourArea(c)\n        ap = cv2.approxPolyDP(c, 0.02 * cv2.arcLength(c, True), True)\n        if len(ap) == 4 and area > 0.1 * hb * wb:\n            r = order_points(ap.reshape(4, 2).astype(\"float32\"))\n            w_out = int(max(np.linalg.norm(r[2] - r[3]), np.linalg.norm(r[1] - r[0])))\n            h_out = int(max(np.linalg.norm(r[1] - r[2]), np.linalg.norm(r[0] - r[3])))\n            d = np.array([[0, 0], [w_out - 1, 0], [w_out - 1, h_out - 1],\n                          [0, h_out - 1]], dtype=\"float32\")\n            wp = cv2.warpPerspective(bgr_img, cv2.getPerspectiveTransform(r, d),\n                                     (w_out, h_out))\n            wg = cv2.cvtColor(wp, cv2.COLOR_BGR2GRAY)\n            return cv2.adaptiveThreshold(wg, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\n                                         cv2.THRESH_BINARY, 25, 12)\n    return None\n\nt0 = time.perf_counter()\nfor _ in range(30):\n    _ = run_scanner_pipeline(img)\npipeline_ms = (time.perf_counter() - t0) / 30.0 * 1000.0\n\nscan = run_scanner_pipeline(img)\n\nprint(f\"Scan: {scan.shape[1]} x {scan.shape[0]} | Black: {np.mean(scan == 0) * 100:.2f}%\")\n\nwith open(\"../results/app2.json\", encoding=\"utf-8\") as f:\n    notebook_ms = json.load(f)[\"pipeline_time_ms\"]\nprint(f\"Notebook mean: {notebook_ms:.2f} ms/image | This run: {pipeline_ms:.2f} ms/image\")",
+  "post": "ได้ภาพ {{app2.warped_width}}×{{app2.warped_height}} พิกเซล มีพิกเซลดำ {{app2.adaptive_black_pct}}% ใน Notebook ใช้เวลาเฉลี่ย {{app2.pipeline_time_ms}} มิลลิวินาทีต่อภาพ",
+  "src": "App2 C02,C04,C07,C09,C12"
+ },
+ {
+  "type": "explain",
+  "title": "เมื่อขอบกระดาษหลุดเฟรม การสแกนหยุดที่ขั้นหามุม",
+  "img": "app2_failure_scan_jpeg",
+  "steps": [
+   "**หน้าหนังสือหลุดเฟรม** `scan.jpeg` ขนาด {{app2.scan_book_width}}×{{app2.scan_book_height}} พิกเซล",
+   "**กรอบใหญ่สุด** เป็นตาราง มี {{app2.scan_book_max_contour_vertices}} มุม กินพื้นที่ {{app2.scan_book_max_contour_pct}}% ของภาพ",
+   "**หยุดที่ขั้นหามุม** ไม่มีกรอบสี่มุมที่ใหญ่เกิน 10% ของภาพ"
+  ],
+  "src": "App2 C13,C14",
+  "post": "แม้เห็นครบสี่มุม เมื่อกระดาษเอียงใกล้ 45 องศา ผลรวมหรือผลต่างอาจใกล้กันจน `order_points` เรียงมุมสลับ"
+ }
 ]

@@ -1,0 +1,22 @@
+{
+  "lin_m": 0.5140997171401978,
+  "lin_b": -1.0004503726959229,
+  "lin_loss": 0.00781379546970129,
+  "sigmoid_max_grad": 0.25,
+  "tanh_max_grad": 1.0,
+  "acc_linear": 0.5406249761581421,
+  "acc_mlp": 1.0,
+  "mlp_784_params": 235146,
+  "otsu_thresh": 142.0,
+  "learned_thresh": 142.53772348165512,
+  "thresh_acc": 1.0,
+  "grad_sigmoid_l1": 9.69306449341567e-13,
+  "grad_sigmoid_l15": 0.3169090449810028,
+  "grad_relu_kaiming_l1": 0.9872530698776245,
+  "grad_skip_l1": 7.406147003173828,
+  "explode_nan_step": 3,
+  "clip_final_loss": 7987.58984375,
+  "plain6_loss": 0.46898365020751953,
+  "plain20_loss": 1.0428310632705688,
+  "res20_loss": 0.10894288122653961
+}

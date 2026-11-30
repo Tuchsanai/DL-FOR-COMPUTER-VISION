@@ -1,156 +1,96 @@
 [
- {"type": "question", "title": "บทที่ 7 ตอบคำถามว่าจะแสดงผลลัพธ์ของโปรแกรมลงบนภาพอย่างไร", "text": "เมื่อโปรแกรมหาวัตถุได้แล้ว เราต้องวาดกรอบพร้อมป้ายชื่อแบบที่โมเดล object detection แสดงผล และต้องเขียนข้อความภาษาไทยซึ่ง `cv2.putText` แบบเดิมทำไม่ได้"},
-
  {
   "type": "explain",
-  "title": "OpenCV วาดรูปทับพิกเซลของภาพที่รับเข้า",
-  "img": "ch07_house",
-  "steps": [
-   "**พิกัด (x, y)** คือ (คอลัมน์, แถว) จุดกำเนิดอยู่มุมซ้ายบน",
-   "**สีเรียงเป็น BGR** เช่น ผนังบ้านสีน้ำตาลใช้ `(19, 69, 139)`",
-   "**การวาดทับ** ทำให้ประตูและหน้าต่างอยู่หน้าผนัง ใช้ `img.copy()` เมื่อต้องเก็บต้นฉบับ"
-  ]
- },
-
- {
-  "type": "explain",
-  "title": "ครึ่งแกนทั้งสองกำหนดพื้นที่ของวงรี",
+  "title": "ทั้งหกรูปทรงใช้พิกัด (x, y) สี BGR และวาดทับภาพต้นทาง",
   "img": "ch07_basic_shapes",
   "steps": [
-   "**`cv2.ellipse`** รับจุดศูนย์กลางและ `axes=(a, b)` ซึ่งเป็นครึ่งความยาวแกน",
-   "**วงรีเต็มรูป** ใช้ช่วงมุม 0 ถึง 360 องศา และระบายทึบด้วย `thickness=-1`",
-   "**พื้นที่ทางทฤษฎี** คือ $\\pi ab$ จำนวนพิกเซลอาจต่างกันเพราะขอบโค้งอยู่บนตาราง"
-  ]
+   "**เก็บต้นฉบับ** วาดบน `img.copy()` เพื่อให้พิกเซลเดิมยังอยู่",
+   "**ระบุตำแหน่งและสี** ส่งจำนวนเต็ม (x, y) ในลำดับคอลัมน์แล้วแถว ส่วนการอ่านพิกเซลใช้ `img[y, x]`",
+   "**เลือกระบายทึบ** ใช้ `thickness=-1` กับรูปปิด สำหรับวงรีให้ระบุ `axes` เป็นความยาวครึ่งแกน",
+   "**เตรียมจุดยอด** `cv2.polylines` และ `cv2.fillPoly` รับรายการเส้นขอบที่เก็บพิกัดเป็น `int32`"
+  ],
+  "src": "NB07 C03,C09,C10"
  },
-
  {
-  "type": "equation",
-  "title": "LINE_8 ใช้พิกเซลน้อยกว่า LINE_4 และ LINE_AA ผสมสีที่ขอบเส้น",
-  "lead": "บรรทัดแรกคือจำนวนพิกเซลของเส้นแบบ Bresenham บรรทัดที่สองคือการผสมสีของ `LINE_AA`",
-  "tex": [
-   "\\text{LINE\\_8}:\\ \\max(\\textcolor{teal}{\\Delta x},\\textcolor{orange}{\\Delta y})+1,\\qquad \\text{LINE\\_4}:\\ \\textcolor{teal}{\\Delta x}+\\textcolor{orange}{\\Delta y}+1",
-   "I_{pixel}=\\textcolor{purple}{\\alpha}\\cdot I_{line}+(1-\\textcolor{purple}{\\alpha})\\cdot I_{background}"
-  ],
-  "parts": [
-   [
-    "teal",
-    "\\Delta x",
-    "ระยะในแนว x",
-    "แกนที่ยาวกว่าเดินทีละ 1 พิกเซล"
-   ],
-   [
-    "orange",
-    "\\Delta y",
-    "ระยะในแนว y",
-    "`LINE_4` ห้ามขยับทแยง"
-   ],
-   [
-    "purple",
-    "\\alpha",
-    "สัดส่วนที่เส้นทับพิกเซล",
-    "$0 \\le \\alpha \\le 1$"
-   ]
-  ],
-  "post": "เส้น (1, 1) ถึง (10, 5) ใช้ {{ch07.line8_pixels_1_1_to_10_5:d}} พิกเซลแบบ LINE_8 และ {{ch07.line4_pixels_1_1_to_10_5:d}} พิกเซลแบบ LINE_4"
+  "type": "code",
+  "title": "วาดเส้น สี่เหลี่ยม วงกลม วงรี เส้นหลายท่อน และรูปหลายเหลี่ยมทึบ",
+  "code": "c = np.zeros((500, 500, 3), dtype=np.uint8)\nim = c.copy(); cv2.line(im, (0, 0), (499, 499), (255, 0, 0), thickness=3)\ncv2.line(im, (0, 499), (499, 0), (0, 255, 255), thickness=10)\nim = c.copy(); cv2.rectangle(im, (100, 100), (400, 300), (0, 255, 0), thickness=5)\nim = c.copy(); cv2.circle(im, (250, 250), 100, (0, 0, 255), thickness=-1)\ncv2.circle(im, (250, 250), 180, (255, 255, 255), thickness=2)\nim = c.copy()\ncv2.ellipse(im, (250, 250), (150, 100), 0, 0, 360, (255, 0, 0), thickness=5)\npts = np.array([[100, 100], [200, 50], [300, 100],\n                [350, 200], [250, 300]], np.int32).reshape((-1, 1, 2))\nim = c.copy()\ncv2.polylines(im, [pts], isClosed=True, color=(0, 255, 255), thickness=3)\nim = c.copy()\ncv2.fillPoly(im, [pts], color=(0, 165, 255))\ntri = np.array([[60, 480], [160, 330], [260, 480]], np.int32).reshape((-1, 1, 2))\ncv2.fillPoly(im, [tri], color=(255, 255, 0), offset=(200, 0))",
+  "copy_code": "import cv2\nimport numpy as np\n\nc = np.zeros((500, 500, 3), dtype=np.uint8)\npanels, titles = [], []\n\nim = c.copy(); cv2.line(im, (0, 0), (499, 499), (255, 0, 0), thickness=3)\ncv2.line(im, (0, 499), (499, 0), (0, 255, 255), thickness=10)\npanels.append(im); titles.append(\"line: thickness 3 and 10\")\n\nim = c.copy(); cv2.rectangle(im, (100, 100), (400, 300), (0, 255, 0), thickness=5)\ncv2.rectangle(im, (150, 350, 200, 100), (0, 128, 255), thickness=-1)                # รูปแบบ (x, y, w, h)\npanels.append(im); titles.append(\"rectangle: outline / filled (x,y,w,h)\")\n\nim = c.copy(); cv2.circle(im, (250, 250), 100, (0, 0, 255), thickness=-1)\ncv2.circle(im, (250, 250), 180, (255, 255, 255), thickness=2)\npanels.append(im); titles.append(\"circle: filled r=100, outline r=180\")\n\nim = c.copy()\ncv2.ellipse(im, (250, 250), (150, 100), 0, 0, 360, (255, 0, 0), thickness=5)\ncv2.ellipse(im, (250, 250), (150, 60), 45, 0, 360, (0, 255, 0), thickness=2)        # หมุน 45 องศา\ncv2.ellipse(im, (250, 420), (60, 60), 0, 0, 180, (0, 255, 255), thickness=-1)       # ครึ่งล่างทึบ\npanels.append(im); titles.append(\"ellipse: full, angle=45, arc 0-180 filled\")\n\npts = np.array([[100, 100], [200, 50], [300, 100],\n                [350, 200], [250, 300]], np.int32).reshape((-1, 1, 2))\nim = c.copy()\ncv2.polylines(im, [pts], isClosed=True, color=(0, 255, 255), thickness=3)\ncv2.polylines(im, [pts + np.array([0, 180], np.int32)], isClosed=False, color=(255, 0, 255), thickness=3)\npanels.append(im); titles.append(\"polylines: closed (yellow) / open (magenta)\")\n\nim = c.copy()\ncv2.fillPoly(im, [pts], color=(0, 165, 255))\ntri = np.array([[60, 480], [160, 330], [260, 480]], np.int32).reshape((-1, 1, 2))\ncv2.fillPoly(im, [tri], color=(255, 255, 0), offset=(200, 0))\npanels.append(im); titles.append(\"fillPoly: pentagon, triangle with offset\")\n\nprint(\"Shape panels:\", len(panels))\nprint(*titles, sep=\"\\n\")",
+  "post": "`isClosed=True` เชื่อมจุดสุดท้ายกลับไปจุดแรก ส่วน `cv2.fillPoly` ระบายพื้นที่ภายในเส้นขอบ",
+  "src": "NB07 C02,C10"
  },
-
  {
   "type": "explain",
-  "title": "LINE_AA ให้ขอบไล่ระดับสำหรับคนดู ส่วน LINE_8 เหมาะกับ mask",
+  "title": "`LINE_AA` ผสมสีที่ขอบเส้น จึงควรใช้เส้นแบบเต็มพิกเซลกับ mask",
   "img": "ch07_linetype_zoom",
   "steps": [
-   "**เส้นสั้น (1, 1)–(10, 5)** ในตัวอย่างสูตรก่อนหน้าใช้ {{ch07.line8_pixels_1_1_to_10_5:d}} และ {{ch07.line4_pixels_1_1_to_10_5:d}} พิกเซลตามลำดับ",
-   "**เส้นกับวงกลมในภาพนี้** ใช้นับระดับสี LINE_4 และ LINE_8 มี {{ch07.levels_line_8:d}} ระดับ",
-   "**LINE_AA** มี {{ch07.levels_line_aa:d}} ระดับ ขอบจึงเรียบ ส่วน mask สองระดับใช้ LINE_8"
-  ]
- },
-
- {
-  "type": "equation",
-  "title": "org คือซ้ายล่างของเส้นฐาน กรอบข้อความจึงยื่นขึ้นและลงจากจุดนั้น",
-  "lead": "`cv2.putText` วางข้อความที่ `org = (x, y)` ส่วน `cv2.getTextSize` คืน `((width, height), baseline)`",
-  "tex": [
-   "(x,\\; y-\\textcolor{orange}{\\text{height}})\\;\\text{to}\\;(x+\\textcolor{navy}{\\text{width}},\\; y+\\textcolor{purple}{\\text{baseline}})"
+   "**นับระดับสี** `LINE_4` และ `LINE_8` มี {{ch07.levels_line_4}} และ {{ch07.levels_line_8}} ระดับ ส่วน `LINE_AA` มี {{ch07.levels_line_aa}} ระดับ",
+   "**ตามเส้นเฉียง** จาก (1, 1) ถึง (10, 5) `LINE_8` ใช้ {{ch07.line8_pixels_1_1_to_10_5}} พิกเซล ส่วน `LINE_4` ใช้ {{ch07.line4_pixels_1_1_to_10_5}} พิกเซล",
+   "**วัดความหนาจริง** `thickness=3` ให้เส้นแนวนอนกว้าง {{ch07.thickness3_rows}} แถว"
   ],
-  "parts": [
-   [
-    "orange",
-    "\\text{height}",
-    "ความสูงเหนือเส้นฐาน",
-    "คิดจากตัวอักษรที่สูงที่สุดของแบบอักษร"
-   ],
-   [
-    "navy",
-    "\\text{width}",
-    "ความกว้างของข้อความ",
-    "หน่วยพิกเซล"
-   ],
-   [
-    "purple",
-    "\\text{baseline}",
-    "ระยะใต้เส้นฐาน",
-    "ถึงปลายหางของ g j p q y"
-   ]
-  ],
-  "post": "เมื่อวางที่ y = 90 ความสูง {{ch07.text_height:d}} และระยะใต้เส้นฐาน {{ch07.text_baseline:d}} พิกเซล ให้กรอบจากแถว {{ch07.pred_top:d}} ถึง {{ch07.pred_bottom:d}}"
+  "post": "ใช้ `LINE_8` เมื่อแต่ละพิกเซลของ mask ต้องเก็บค่าประจำกลุ่มเดิม",
+  "src": "NB07 C06,C07,C14,C15"
  },
-
  {
   "type": "explain",
-  "title": "fontScale เดียวกันให้ความสูงต่างกันตามแบบอักษร",
+  "title": "การทดลองบน OpenCV 5 ให้พิกเซลเดิมเมื่อเติม `FONT_ITALIC` ให้ Simplex",
   "img": "ch07_fonts",
   "steps": [
-   "**`fontFace`** ระบุแบบอักษร เช่น `cv2.FONT_HERSHEY_SIMPLEX`",
-   "**`fontScale=1`** ให้ความสูง {{ch07.simplex_scale1_height:d}} พิกเซลใน SIMPLEX และ {{ch07.plain_scale1_height:d}} พิกเซลใน PLAIN",
-   "**การวัดป้าย** ส่งแบบอักษร ตัวคูณขนาด และความหนาเดียวกันให้ `getTextSize` และ `putText`"
-  ]
+   "**เทียบที่สเกลเดียวกัน** `FONT_HERSHEY_SIMPLEX` ที่สเกล 1 มีความสูง {{ch07.simplex_scale1_height}} พิกเซล",
+   "**ดูแบบอักษรถัดมา** `FONT_HERSHEY_PLAIN` ที่สเกล 1 สูง {{ch07.plain_scale1_height}} พิกเซล จึงใช้พื้นที่แนวตั้งต่างกัน",
+   "**ซ้อนภาพตัวอักษร** เมื่อเติม `FONT_ITALIC` ให้ Simplex ผลตรวจว่าพิกเซลตรงกับตัวตรงทุกจุดเท่ากับ {{ch07.italic_same_as_upright}}"
+  ],
+  "src": "NB07 C20,C21"
  },
-
  {
   "type": "explain",
-  "title": "กรอบจาก getTextSize ตรงกับหางตัวอักษร แต่ขอบบนเผื่อที่ว่างไว้",
+  "title": "วาง `org` ที่ปลายซ้ายของเส้นฐาน แล้วใช้ `cv2.getTextSize` เผื่อหางอักษร",
   "img": "ch07_text_size",
   "steps": [
-   "**จุดแดง** คือ `org` ที่ซ้ายล่างของเส้นฐานสีน้ำเงิน",
-   "**กรอบสีเขียว** คำนวณจากความกว้าง {{ch07.text_width:d}} พิกเซล และระยะเหนือ–ใต้เส้นฐาน",
-   "**หมึกจริง** อยู่แถว {{ch07.ink_top:d}} ถึง {{ch07.ink_bottom:d}} ขอบบนจึงเหลือที่ว่างมากกว่าขอบล่าง"
-  ]
+   "**หาจุดเริ่มเขียน** จุดแดงคือ `org` ของ `cv2.putText` เส้นน้ำเงินคือเส้นฐานที่ตัวอักษรนั่งอยู่",
+   "**วัดก่อนวาด** ข้อความกว้าง {{ch07.text_width}} สูง {{ch07.text_height}} พิกเซล และต้องเผื่อใต้เส้นฐานอีก {{ch07.text_baseline}} พิกเซล",
+   "**ตรวจกรอบเขียว** กรอบครอบแถว {{ch07.pred_top}}–{{ch07.pred_bottom}} ส่วนหมึกจริงอยู่ที่แถว {{ch07.ink_top}}–{{ch07.ink_bottom}}"
+  ],
+  "src": "NB07 C23"
  },
-
- {
-  "type": "code",
-  "title": "กรอบป้ายพอดีกับขนาดข้อความที่วัดได้",
-  "code": "import cv2\nfield = cv2.imread(\"../../images/football_teamplay.jpeg\")\nassert field is not None, \"ไม่พบไฟล์ football_teamplay.jpeg\"\ndef draw_detection(img, box, label, color, font_scale=0.6, thickness=2):\n    x, y, w, h = box\n    cv2.rectangle(img, (x, y), (x + w, y + h), color, thickness)\n    (tw, th), bl = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)\n    pad, (b, g, r) = 4, color\n    top = y - th - bl - 2 * pad\n    if top < 0: top = y\n    cv2.rectangle(img, (x, top), (x + tw + 2 * pad, top + th + bl + 2 * pad), color, -1)\n    text_color = (0, 0, 0) if 0.299 * r + 0.587 * g + 0.114 * b > 150 else (255, 255, 255)\n    cv2.putText(img, label, (x + pad, top + pad + th), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_color, 1, cv2.LINE_AA)\ndraw_detection(field, (588, 150, 172, 492), \"player 4\", (255, 128, 0))",
-  "post": "ได้กรอบผู้เล่น 4 และป้ายอักษรสีขาวบนภาพ `field`"
- },
-
- {"type": "explain", "title": "ป้ายสีเข้มใช้ตัวอักษรขาว ส่วนป้ายสีสว่างใช้ตัวอักษรดำ", "img": "ch07_detection_boxes", "steps": ["**กรอบ {{ch07.n_boxes_drawn:d}} กรอบ** กำหนดพิกัดด้วยมือ เพราะบทนี้ยังไม่มีโมเดล", "**ป้ายผู้เล่น** มีความสว่าง {{ch07.label_luma_player:.1f}} จึงใช้ตัวอักษรขาว ป้ายลูกบอลมีความสว่าง {{ch07.label_luma_ball:.1f}} จึงใช้ตัวอักษรดำ", "**กรอบที่ซ้อนกัน** ทำให้ป้าย `player 5` บังศีรษะของผู้เล่น 6 บางส่วน"]},
-
  {
   "type": "explain",
-  "title": "Pillow วัดและวาดข้อความภาษาไทยได้",
+  "title": "ข้อความไทยต้องใช้แบบอักษรไทยผ่าน Pillow หรือ `cv2.FontFace`",
   "img": "ch07_thai_text",
   "steps": [
-   "**`putText`** ให้ผลกว้าง {{ch07.thai_putText_width:d}} พิกเซล เท่ากับเครื่องหมาย `?` จำนวน {{ch07.thai_code_points:d}} ตัว",
-   "**`ImageDraw.Draw`** ใช้กับภาพ RGB แล้วให้ `draw.text` วาดด้วยแบบอักษรไทย เช่น Loma",
-   "**`draw.textbbox(xy, text, font=font)`** คืนขอบ (ซ้าย, บน, ขวา, ล่าง) ของข้อความ"
-  ]
+   "**ดูบรรทัดบน** แบบ Hershey ของ `cv2.putText` แทนข้อความไทย {{ch07.thai_code_points}} จุดรหัสด้วยเครื่องหมายคำถาม กว้าง {{ch07.question_marks_width}} พิกเซลเท่ากัน",
+   "**วางข้อความด้วย Pillow** กำหนด `xy` ที่มุมซ้ายบน แล้ววาดด้วยแบบอักษรที่มีตัวอักษรไทย",
+   "**ตรวจบรรทัดผสม** เลือกแบบอักษรที่มีทั้งไทย ละติน และตัวเลข เพื่อให้ป้ายชื่อกับจำนวนอ่านได้ครบ"
+  ],
+  "post": "ใน OpenCV 5 สามารถโหลดไฟล์แบบอักษรเดียวกันผ่าน `cv2.FontFace` แล้วส่งให้ `cv2.putText`",
+  "src": "NB07 C25,C26,C28,C29"
  },
-
  {
   "type": "code",
-  "title": "แบบอักษรไทยช่วยให้สระและวรรณยุกต์อยู่ถูกตำแหน่ง",
-  "code": "import os\nimport numpy as np\nfrom PIL import Image, ImageDraw, ImageFont\npaths = [\"/usr/share/fonts/truetype/tlwg/Loma.ttf\", \"C:/Windows/Fonts/tahoma.ttf\",\n         \"/System/Library/Fonts/Supplemental/Thonburi.ttc\"]\nfont_path = next((p for p in paths if os.path.exists(p)), None)\nassert font_path is not None, \"ไม่พบแบบอักษรไทย ให้แก้ path ใน paths\"\ndef put_thai_text(img_bgr, text, xy, size=40):\n    pil_img = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))\n    draw = ImageDraw.Draw(pil_img)\n    font = ImageFont.truetype(font_path, size)\n    draw.text(xy, text, font=font, fill=(255, 255, 255))\n    return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR), draw.textbbox(xy, text, font=font)\ncanvas, bbox = put_thai_text(np.zeros((80, 420, 3), np.uint8), \"ฝนทั่งให้เป็นเข็ม\", (10, 15))",
-  "post": "ได้ภาพข้อความใน `canvas` พร้อมพิกัดกรอบข้อความใน `bbox`"
+  "title": "เขียนข้อความไทยด้วย Pillow หรือใช้ `cv2.FontFace` เมื่อรองรับ",
+  "code": "def put_thai_text(img_bgr, text, xy, size=32,\n                  color_bgr=(255, 255, 255), font_path=None):\n    font_path = font_path or THAI_FONT\n    if font_path is None:\n        print(\n        \"ไม่พบแบบอักษรภาษาไทย ให้เพิ่ม path ของแบบอักษรในเครื่องลงใน FONT_CANDIDATES\")\n        return img_bgr.copy()\n    pil_img = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))\n    draw = ImageDraw.Draw(pil_img)\n    font = ImageFont.truetype(font_path, size)\n    b, g, r = color_bgr\n    draw.text(xy, text, font=font, fill=(r, g, b))\n    return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)\n\nhas_fontface = hasattr(cv2, \"FontFace\")\nif has_fontface and THAI_FONT is not None:\n    ff_img = np.zeros((170, 560, 3), dtype=np.uint8)\n    ff_thai = cv2.FontFace(THAI_FONT)                       # แบบอักษรไทยจากไฟล์\n    cv2.putText(ff_img, thai, (20, 70), (0, 255, 255), ff_thai, 48)",
+  "copy_code": "import cv2\nimport numpy as np\nimport os\nfrom PIL import Image, ImageDraw, ImageFont, features\n\n# เรียงลำดับเฉพาะแบบอักษรที่มีทั้งอักษรไทยและอักษรละติน/ตัวเลข\nFONT_CANDIDATES = [\n    \"/usr/share/fonts/truetype/tlwg/Loma.ttf\",                   # Linux (fonts-tlwg)\n    \"/usr/share/fonts/truetype/tlwg/Garuda.ttf\",\n    \"C:/Windows/Fonts/tahoma.ttf\",                               # Windows\n    \"C:/Windows/Fonts/LeelawUI.ttf\",\n    \"/System/Library/Fonts/Supplemental/Thonburi.ttc\",           # macOS\n    \"/System/Library/Fonts/Thonburi.ttc\",\n]\nNOTO_THAI = \"/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf\"   # มีเฉพาะอักษรไทย ใช้สาธิตปัญหา\nTHAI_FONT = next((p for p in FONT_CANDIDATES if os.path.exists(p)), None)\nprint(\"Thai font:\", THAI_FONT)\nprint(\"Pillow has raqm (complex text layout):\", features.check(\"raqm\"))\n\ndef put_thai_text(img_bgr, text, xy, size=32,\n                  color_bgr=(255, 255, 255), font_path=None):\n    # เขียนข้อความ Unicode (รวมภาษาไทย) ลงภาพ BGR ด้วย Pillow  xy = มุมซ้ายบนของข้อความ\n    font_path = font_path or THAI_FONT\n    if font_path is None:\n        print(\n        \"ไม่พบแบบอักษรภาษาไทย ให้เพิ่ม path ของแบบอักษรในเครื่องลงใน FONT_CANDIDATES\")\n        return img_bgr.copy()\n    pil_img = Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))\n    draw = ImageDraw.Draw(pil_img)\n    font = ImageFont.truetype(font_path, size)\n    b, g, r = color_bgr\n    draw.text(xy, text, font=font, fill=(r, g, b))\n    return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)\n\nthai = \"ฝนทั่งให้เป็นเข็ม\"\nbad = np.zeros((130, 560, 3), dtype=np.uint8)\ncv2.putText(bad, thai, (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 255), 2, cv2.LINE_AA)\nw_thai = cv2.getTextSize(thai, cv2.FONT_HERSHEY_SIMPLEX, 1.5, 2)[0][0]\nw_q = cv2.getTextSize(\"?\" * len(thai), cv2.FONT_HERSHEY_SIMPLEX, 1.5, 2)[0][0]\nprint(f\"code points = {len(thai)}, width of Thai string = {w_thai}, width of {len(thai)} x '?' = {w_q}\")\nmixed = \"ผู้เล่น 6 คน ลูกบอล 1 ลูก\"\ngood = put_thai_text(np.zeros((130, 560, 3), dtype=np.uint8), thai, (20, 25), size=56, color_bgr=(0, 255, 255))\n\nhas_fontface = hasattr(cv2, \"FontFace\")\nprint(\"OpenCV\", cv2.__version__, \"| has cv2.FontFace:\", has_fontface)\nif has_fontface and THAI_FONT is not None:\n    ff_img = np.zeros((170, 560, 3), dtype=np.uint8)\n    ff_thai = cv2.FontFace(THAI_FONT)                       # แบบอักษรไทยจากไฟล์\n    ff_sans = cv2.FontFace(\"sans\")                          # แบบอักษรที่ฝังมากับ OpenCV\n    cv2.putText(ff_img, thai, (20, 70), (0, 255, 255), ff_thai, 48)\n    cv2.putText(ff_img, thai, (20, 145), (255, 255, 255), ff_sans, 48)\nelse:\n    print(\"cv2.FontFace is not available here -> use the Pillow method above\")\n\nprint(f\"Thai code points = {len(thai)}, Hershey question-mark width = {w_q}\")",
+  "post": "ข้อความตัวอย่างมี {{ch07.thai_code_points}} จุดรหัส แบบ Hershey ให้ความกว้างเท่ากับเครื่องหมายคำถามที่เรียงกัน คือ {{ch07.question_marks_width}} พิกเซล",
+  "src": "NB07 C02,C26,C29"
  },
-
  {
-  "type": "exercise",
-  "title": "ขนาดข้อความและพื้นที่รูปวัดจากภาพที่วาดได้",
-  "items": [
-   "ให้ `draw_detection` เลือก `font_scale` จนความกว้างของข้อความไม่เกิน 80% ของความกว้างกรอบ",
-   "วาดวงรีทึบหลายขนาด นับพิกเซลเทียบกับ $\\pi a b$ แล้วรายงานร้อยละความคลาดเคลื่อน",
-   "เขียน `draw_detection_thai` ที่วัดขนาดป้ายภาษาไทยด้วย `draw.textbbox` ของ Pillow"
-  ]
+  "type": "code",
+  "title": "`draw_detection` วัดข้อความก่อนวาดป้าย เลื่อนป้ายและเลือกสีให้อ่านง่าย",
+  "code": "def draw_detection(img, box, label, color, font_scale=0.6, thickness=2):\n    x, y, w, h = box\n    cv2.rectangle(img, (x, y), (x + w, y + h), color, thickness)\n    (tw, th), bl = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)\n    pad = 4\n    top = y - th - bl - 2 * pad\n    if top < 0:                       # ป้ายล้นขอบบน ย้ายเข้าไปในกรอบ\n        top = y\n    cv2.rectangle(img, (x, top), (x + tw + 2 * pad, top + th + bl + 2 * pad), color, -1)\n    b, g, r = color\n    luma = 0.299 * r + 0.587 * g + 0.114 * b\n    text_color = (0, 0, 0) if luma > 150 else (255, 255, 255)\n    cv2.putText(img, label, (x + pad, top + pad + th),\n                cv2.FONT_HERSHEY_SIMPLEX, font_scale,\n                text_color, 1, cv2.LINE_AA)\n    return luma",
+  "copy_code": "import cv2\nimport os\nIMG = \"../../images\"\n\nfield = cv2.imread(os.path.join(IMG, \"football_teamplay.jpeg\"))\nif field is None:\n    raise FileNotFoundError(\"ไม่พบไฟล์ football_teamplay.jpeg\")\nprint(\"football image shape:\", field.shape)\n\n# กรอบ (x, y, w, h) ที่อ่านพิกัดจากภาพด้วยมือ\ndetections = [\n    (\"player\", (180, 212, 112, 370)),\n    (\"player\", (281, 253, 112, 258)),\n    (\"player\", (478, 280, 108, 210)),\n    (\"player\", (588, 150, 172, 492)),\n    (\"player\", (742, 222, 72, 276)),\n    (\"player\", (778, 172, 112, 366)),\n    (\"ball\", (533, 492, 59, 56)),\n]\nCLASS_COLOR = {\"player\": (255, 128, 0), \"ball\": (0, 255, 255)}   # BGR: ฟ้าเข้ม, เหลือง\n\n\ndef draw_detection(img, box, label, color, font_scale=0.6, thickness=2):\n    x, y, w, h = box\n    cv2.rectangle(img, (x, y), (x + w, y + h), color, thickness)\n    (tw, th), bl = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)\n    pad = 4\n    top = y - th - bl - 2 * pad\n    if top < 0:                       # ป้ายล้นขอบบน ย้ายเข้าไปในกรอบ\n        top = y\n    cv2.rectangle(img, (x, top), (x + tw + 2 * pad, top + th + bl + 2 * pad), color, -1)\n    b, g, r = color\n    luma = 0.299 * r + 0.587 * g + 0.114 * b\n    text_color = (0, 0, 0) if luma > 150 else (255, 255, 255)\n    cv2.putText(img, label, (x + pad, top + pad + th),\n                cv2.FONT_HERSHEY_SIMPLEX, font_scale,\n                text_color, 1, cv2.LINE_AA)\n    return luma\n\n\nannotated = field.copy()\ncounts = {}\nfor label, box in detections:\n    counts[label] = counts.get(label, 0) + 1\n    name = f\"{label} {counts[label]}\" if label == \"player\" else label\n    luma = draw_detection(annotated, box, name, CLASS_COLOR[label])\n\nprint(\"Detection boxes:\", len(detections), counts)",
+  "post": "ภาพฟุตบอลมีผู้เล่น {{ch07.n_players}} คน และลูกบอล {{ch07.n_balls}} ลูก พิกัดกรอบมาจากการระบุด้วยมือ",
+  "src": "NB07 C02,C32"
+ },
+ {
+  "type": "explain",
+  "title": "ป้ายชื่อพอดีกับข้อความและอ่านได้ทั้งบนพื้นเข้มและพื้นสว่าง",
+  "img": "ch07_detection_boxes",
+  "steps": [
+   "**ดูกรอบบนสนาม** มี {{ch07.n_boxes_drawn}} กรอบ แบ่งเป็นผู้เล่น {{ch07.n_players}} คนและลูกบอล {{ch07.n_balls}} ลูก",
+   "**ดูป้ายผู้เล่น** พื้นป้ายมีค่าความสว่าง {{ch07.label_luma_player}} จึงใช้อักษรขาว หากป้ายล้นขอบบนให้เลื่อนลงในกรอบ",
+   "**ดูป้ายลูกบอล** พื้นเหลืองมีค่าความสว่าง {{ch07.label_luma_ball}} จึงใช้อักษรดำ"
+  ],
+  "post": "ถ้าวาดบนภาพที่อ้างถึงต้นฉบับโดยไม่ใช้ `.copy()` กรอบทดสอบทำให้ต้นฉบับเปลี่ยน {{ch07.pitfall_inplace_pixels_changed:,d}} พิกเซล",
+  "src": "NB07 C31,C32,C34,C38,C39"
  }
 ]

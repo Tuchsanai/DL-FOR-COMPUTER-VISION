@@ -1,139 +1,135 @@
 [
- {"type": "question",
-  "title": "บทที่ 2 แสดงวิธีอ่าน แสดง และบันทึกภาพโดยรู้ว่าข้อมูลเสียไปเท่าใด",
-  "text": "จะอ่านไฟล์ภาพเข้ามาเป็น array แสดงผลใน notebook ให้สีถูกต้อง และบันทึกกลับเป็นไฟล์ได้อย่างไร โดยรู้ว่าแต่ละรูปแบบไฟล์ทำให้ข้อมูลเสียหายเพียงใด"},
-
- {"type": "equation",
-  "title": "คุณภาพ JPEG ต่ำทำให้ขั้น Q ใหญ่ การปัดเศษจึงทิ้งข้อมูลมากขึ้น",
-  "lead": "JPEG แบ่งภาพเป็นบล็อก 8×8 แปลงด้วย DCT แล้วปัดสัมประสิทธิ์แต่ละตัวด้วยขั้น $Q$",
-  "tex": ["\\textcolor{purple}{F_q}=\\operatorname{round}\\!\\left(\\frac{\\textcolor{red}{F}}{\\textcolor{teal}{Q}}\\right)\\ \\rightarrow\\ \\textcolor{purple}{F_q}\\cdot\\textcolor{teal}{Q}",
-          "\\textcolor{teal}{Q}=\\left\\lfloor\\frac{Q_{50}\\cdot\\textcolor{orange}{s}+50}{100}\\right\\rfloor,\\qquad \\textcolor{orange}{s}=\\begin{cases}5000/q & q<50\\\\ 200-2q & q\\ge 50\\end{cases}"],
-  "parts": [["red", "F", "สัมประสิทธิ์ DCT ของบล็อก", "ค่าที่ไกลจากมุมบนซ้ายคือความถี่สูง"],
-            ["teal", "Q", "ขั้นจากตารางมาตรฐาน", "ความถี่สูงมีขั้นใหญ่ จึงถูกปัดเป็น 0 มากที่สุด"],
-            ["purple", "F_q", "ค่าที่ปัดแล้วซึ่งเก็บในไฟล์", "ความต่างจาก $F$ หายไปถาวร"],
-            ["orange", "s", "สเกลจากคุณภาพ $q$ (0–100)", "คุณภาพต่ำทำให้ $s$ และ $Q$ ใหญ่"]],
-  "post": "ตัวอย่าง $F = 45$, $Q_{50} = 16$: คุณภาพ 10 ได้ $Q = 80$ ถอดกลับ 80 (ผิด 35) คุณภาพ 50 ได้ 48 (ผิด 3) คุณภาพ 90 ได้ $Q = 3$ ถอดกลับ 45 พอดี"},
-
- {"type": "equation",
-  "title": "PSNR วัดความเสียหายจากการบีบอัด ยิ่ง MSE น้อย PSNR ยิ่งสูง",
-  "tex": ["\\text{MSE}=\\frac{1}{\\textcolor{teal}{HWC}}\\sum_{y,x,c}\\textcolor{orange}{\\big(I(y,x,c)-K(y,x,c)\\big)^2}",
-          "\\text{PSNR}=10\\log_{10}\\frac{\\textcolor{purple}{255^2}}{\\text{MSE}}\\ \\text{dB}"],
-  "parts": [["teal", "HWC", "จำนวนค่าทั้งหมด", "สูง × กว้าง × จำนวนช่อง"],
-            ["orange", "\\big(I(y,x,c)-K(y,x,c)\\big)^2", "ผลต่างกำลังสอง", "ต้นฉบับ $I$ เทียบกับภาพที่บีบอัด $K$"],
-            ["purple", "255^2", "ค่าสูงสุดของ `uint8` ยกกำลังสอง", "ภาพเหมือนกันทุกพิกเซลได้ MSE = 0 และ PSNR อนันต์"]],
-  "post": "ตัวอย่าง: ทุกพิกเซลต่างกัน 5 ระดับ ได้ MSE = 25 และ PSNR = $10\\log_{10}(65025/25)$ = {{ch02.psnr_example_diff5:.2f}} dB"},
-
- {
-  "type": "explain",
-  "title": "การแสดงภาพด้วย Matplotlib ต้องเรียงช่องสีเป็น RGB",
-  "img": "ch02_bgr_vs_rgb",
-  "steps": [
-   "**ภาพซ้าย** `cv2.imread` ใช้ `IMREAD_COLOR` อ่านเป็น BGR เมื่อส่งให้ `plt.imshow` โดยตรง สีจึงเพี้ยน",
-   "**ภาพกลาง** `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` สลับช่องให้ท้องฟ้ามีสีถูกต้อง",
-   "**ภาพขวา** `img[:, :, ::-1]` อ่านช่องย้อนลำดับ จึงแสดงสีตรงกับภาพกลาง"
-  ],
-  "post": "`cv2.imread` คืน `None` เมื่ออ่านไฟล์ไม่สำเร็จ"
- },
-
  {
   "type": "table",
-  "title": "OpenCV ลดขนาดภาพสีได้ตั้งแต่ตอนอ่าน",
+  "title": "ตัวเลือกของ `cv2.imread` กำหนดช่องสีและขนาดภาพที่อ่านได้",
   "head": [
-   "วิธีอ่านและย่อ",
-   "ผลที่ได้"
+   "ตัวเลือก",
+   "ผลที่ได้",
+   "ใช้เมื่อ"
   ],
   "rows": [
    [
-    "`IMREAD_REDUCED_COLOR_2/4/8`",
-    "อ่านเป็น BGR ที่กว้างและสูงเหลือ 1/2, 1/4 หรือ 1/8"
+    "`IMREAD_COLOR`",
+    "ภาพ BGR สามช่อง",
+    "อ่านภาพสีทั่วไป"
    ],
    [
-    "`IMREAD_COLOR` แล้วใช้ `img[::4, ::4]`",
-    "อ่านเต็มขนาดแล้วเลือกทุกพิกเซลที่สี่ตามแถวและคอลัมน์"
+    "`IMREAD_GRAYSCALE`",
+    "ภาพเทาสองมิติ (สูง, กว้าง)",
+    "ใช้เฉพาะความสว่าง"
+   ],
+   [
+    "`IMREAD_UNCHANGED`",
+    "dragon.png มี {{ch02.dragon_unchanged_channels}} ช่อง รวม alpha",
+    "ต้องเก็บความโปร่งใส"
+   ],
+   [
+    "`IMREAD_REDUCED_COLOR_2`",
+    "ทัชมาฮาลเหลือ {{ch02.taj_reduced2_width}}×{{ch02.taj_reduced2_height}}",
+    "ต้องการภาพสีขนาดครึ่งหนึ่ง"
    ]
   ],
-  "post": "เมื่อใช้ `IMREAD_REDUCED_COLOR_2` ภาพ `Taj_Mahal.jpg` มีขนาด {{ch02.taj_reduced2_width:d}} × {{ch02.taj_reduced2_height:d}} พิกเซล"
+  "post": "Raster เก็บพิกเซล ส่วน vector เก็บคำสั่งวาด · การบีบอัดแบบ lossy ทิ้งรายละเอียด ส่วน lossless กู้ค่าเดิมได้ครบ",
+  "src": "NB02 C03,C04,C05"
  },
-
- {
-  "type": "explain",
-  "title": "OpenCV เข้ารหัสภาพ JPEG เป็นไบต์แล้วอ่านกลับได้",
-  "img": "ch02_jpeg_artifacts",
-  "steps": [
-   "**`cv2.imencode(ext, img, params)`** คืน `(ok, buf)` ส่วน `cv2.imwrite(path, img, params)` เขียนไฟล์และคืนสถานะ",
-   "**`IMWRITE_JPEG_QUALITY`** กำหนดคุณภาพ JPEG ช่วง 0–100 ใน `params`",
-   "**`cv2.imdecode(buf, flags)`** ถอดไบต์เป็นภาพโดยใช้ flags เดียวกับ `imread`",
-   "**`cv2.PSNR(a, b)`** วัดผลเมื่อภาพสองภาพมีขนาดและชนิดเดียวกัน"
-  ],
-  "post": "ภาพตัวอย่างแสดง blocking และ ringing ที่คุณภาพต่ำ โดยแถวล่างขยายผลต่างจากต้นฉบับ 8 เท่า"
- },
-
  {
   "type": "code",
-  "title": "การเข้ารหัสในหน่วยความจำใช้วัดขนาด JPEG ได้",
-  "code": "import cv2, os\nIMG = \"../../images\"\ndef load(path, flag=cv2.IMREAD_COLOR):\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\nimg = load(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nfor q in range(10, 101, 10):\n    ok, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(q, len(buf) / 1024, cv2.PSNR(img, dec))",
-  "post": "พิมพ์ระดับคุณภาพ ขนาด JPEG (KB) และ PSNR (dB) ของแต่ละรอบ"
+  "title": "เมื่ออ่านภาพไม่ได้ `cv2.imread` คืน `None` จึงต้องตรวจทันที",
+  "code": "flags = [(\"IMREAD_COLOR (1)\", cv2.IMREAD_COLOR),\n         (\"IMREAD_GRAYSCALE (0)\", cv2.IMREAD_GRAYSCALE),\n         (\"IMREAD_UNCHANGED (-1)\", cv2.IMREAD_UNCHANGED),\n         (\"IMREAD_REDUCED_COLOR_2\", cv2.IMREAD_REDUCED_COLOR_2)]\n\ndef load(path, flag=cv2.IMREAD_COLOR):\n    # อ่านภาพและหยุดทันทีพร้อมข้อความที่บอกสาเหตุจริง ถ้าอ่านไม่สำเร็จ\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im",
+  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\ndragon_path = os.path.join(IMG, \"dragon.png\")\nflags = [(\"IMREAD_COLOR (1)\", cv2.IMREAD_COLOR),\n         (\"IMREAD_GRAYSCALE (0)\", cv2.IMREAD_GRAYSCALE),\n         (\"IMREAD_UNCHANGED (-1)\", cv2.IMREAD_UNCHANGED),\n         (\"IMREAD_REDUCED_COLOR_2\", cv2.IMREAD_REDUCED_COLOR_2)]\n\ndef load(path, flag=cv2.IMREAD_COLOR):\n    # อ่านภาพและหยุดทันทีพร้อมข้อความที่บอกสาเหตุจริง ถ้าอ่านไม่สำเร็จ\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\n\nfor name, fl in flags:\n    print(name, load(taj_path, fl).shape, load(dragon_path, fl).shape)",
+  "post": "เมื่ออ่าน dragon.png แบบคงช่องเดิมจะได้ {{ch02.dragon_unchanged_channels}} ช่อง ส่วนภาพทัชมาฮาลแบบย่อครึ่งมีขนาด {{ch02.taj_reduced2_width}}×{{ch02.taj_reduced2_height}}",
+  "src": "NB02 C02,C05,C07,C08"
  },
-
  {
   "type": "explain",
-  "title": "JPEG คุณภาพ 100 ก็ยังสูญเสียข้อมูล",
+  "title": "แปลง BGR เป็น RGB ก่อนส่งภาพสีให้ Matplotlib",
+  "img": "ch02_bgr_vs_rgb",
+  "steps": [
+   "**ดูภาพซ้าย** เมื่อส่ง BGR ตรง ๆ ท้องฟ้าสีน้ำเงินกลายเป็นสีส้ม",
+   "**สลับแดงกับน้ำเงิน** `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` จัดช่องให้ตรงกับจอ",
+   "**ตรวจช่องต้นฉบับ** ช่อง 0 คือน้ำเงิน เฉลี่ย {{ch02.taj_mean_ch0_blue}} ช่อง 2 คือแดง เฉลี่ย {{ch02.taj_mean_ch2_red}}"
+  ],
+  "post": "$Y=0.299R+0.587G+0.114B$ · `IMREAD_GRAYSCALE` กับ `COLOR_BGR2GRAY` ให้ค่าเทาต่างกันสูงสุด {{ch02.gray_read_vs_cvt_maxdiff}} ระดับ",
+  "src": "NB02 C10,C11,C12,C13,C14"
+ },
+ {
+  "type": "code",
+  "title": "เขียนภาพลงไฟล์หรือบัฟเฟอร์ แล้ววัด Peak Signal-to-Noise Ratio (PSNR)",
+  "code": "tmp_jpg = os.path.join(OUT, \"ch02_tmp_q90.jpg\")\ntmp_png = os.path.join(OUT, \"ch02_tmp_lossless.png\")\nok1 = cv2.imwrite(tmp_jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90])\nok2 = cv2.imwrite(tmp_png, img)\nsize_jpg, size_png = os.path.getsize(tmp_jpg), os.path.getsize(tmp_png)\nback_jpg, back_png = cv2.imread(tmp_jpg), cv2.imread(tmp_png)\n\n_, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\ndec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\nprint(round(cv2.PSNR(img, back_jpg), 3))",
+  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimport tempfile\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\nimg = cv2.imread(taj_path)\nq = 90\nwith tempfile.TemporaryDirectory() as OUT:\n    tmp_jpg = os.path.join(OUT, \"ch02_tmp_q90.jpg\")\n    tmp_png = os.path.join(OUT, \"ch02_tmp_lossless.png\")\n    ok1 = cv2.imwrite(tmp_jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90])\n    ok2 = cv2.imwrite(tmp_png, img)\n    size_jpg, size_png = os.path.getsize(tmp_jpg), os.path.getsize(tmp_png)\n    back_jpg, back_png = cv2.imread(tmp_jpg), cv2.imread(tmp_png)\n\n    _, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(round(cv2.PSNR(img, back_jpg), 3))\n\nprint(f\"PNG {size_png:,} bytes, identical: {np.array_equal(back_png, img)}\")\nprint(f\"JPEG {size_jpg:,} bytes, max difference {int(np.abs(back_jpg.astype(int) - img).max())}\")",
+  "post": "PNG {{ch02.file_png_bytes:,d}} ไบต์ ตรงทุกพิกเซล · JPEG คุณภาพ 90 ใช้ {{ch02.file_jpg_q90_bytes:,d}} ไบต์ ต่างสูงสุด {{ch02.roundtrip_jpg_q90_maxdiff}} ระดับ",
+  "src": "NB02 C02,C05,C17,C19,C20,C26"
+ },
+ {
+  "type": "explain",
+  "title": "JPEG ลดขนาดไฟล์ด้วยการปัดรายละเอียดความถี่สูงให้เป็นศูนย์",
+  "img": "n02_jpeg_pipeline",
+  "steps": [
+   "**แยกความสว่างออกจากสี** แปลงเป็น YCbCr แล้วลดความละเอียดของช่องสี",
+   "**แปลงแต่ละบล็อก** แบ่งภาพเป็นบล็อก 8×8 แล้วใช้ Discrete Cosine Transform (DCT) แยกความถี่",
+   "**ปัดค่าสัมประสิทธิ์** ที่ขั้น Quantization ใช้ $F_q=\\operatorname{round}(F/Q)$ เศษที่ปัดทิ้งกู้คืนไม่ได้",
+   "**บีบชุดตัวเลข** เก็บช่วงค่าซ้ำด้วย run-length แล้วเข้ารหัส Huffman โดยรักษาค่าหลังปัดไว้ครบ"
+  ],
+  "src": "NB02 C22"
+ },
+ {
+  "type": "explain",
+  "title": "JPEG คุณภาพ {{ch02.jpeg_min_quality_psnr35}} ให้ PSNR เกิน 35 dB และเล็กกว่าภาพดิบ",
   "img": "ch02_jpeg_quality_curve",
   "steps": [
-   "**คุณภาพ 10** ไฟล์ {{ch02.jpeg_q10_kb}} KB และ PSNR {{ch02.jpeg_q10_psnr:.2f}} dB",
-   "**คุณภาพ 90 ถึง 100** ขนาดไฟล์เพิ่มจาก {{ch02.jpeg_q90_kb}} เป็น {{ch02.jpeg_q100_kb}} KB",
-   "**คุณภาพ 100** ยังได้ PSNR {{ch02.jpeg_q100_psnr:.2f}} dB ส่วน PNG ขนาด {{ch02.png_kb}} KB มี PSNR อนันต์"
+   "**เริ่มคุณภาพ 10** ได้ {{ch02.jpeg_q10_kb}} KB และ PSNR {{ch02.jpeg_q10_psnr}} dB",
+   "**อ่านจุดผ่านเกณฑ์** คุณภาพ {{ch02.jpeg_min_quality_psnr35}} ได้ {{ch02.jpeg_q70_kb}} KB และ {{ch02.jpeg_q70_psnr}} dB",
+   "**เทียบขนาดไฟล์** คุณภาพ 100 ใช้ {{ch02.jpeg_q100_kb}} KB ส่วน PNG ใช้ {{ch02.png_kb}} KB และข้อมูลดิบ {{ch02.raw_kb}} KB"
   ],
-  "post": "ในกราฟ คุณภาพต่ำสุดที่ให้ PSNR อย่างน้อย 35 dB คือ {{ch02.jpeg_min_quality_psnr35:d}}"
+  "src": "NB02 C22,C23"
  },
-
- {"type": "equation",
-  "title": "Alpha blending ผสมภาพหน้ากับพื้นหลังตามความทึบของพิกเซล",
-  "tex": ["O=\\textcolor{teal}{\\alpha}\\,\\textcolor{orange}{F}+(1-\\textcolor{teal}{\\alpha})\\,\\textcolor{navy}{B},\\qquad \\textcolor{teal}{\\alpha}=\\frac{\\textcolor{green}{A}}{255}"],
-  "parts": [["teal", "\\alpha", "ความทึบในช่วง 0–1", "ใช้เป็นน้ำหนักของภาพหน้า"],
-            ["orange", "F", "ภาพหน้า", "บริเวณที่ alpha = 255 เป็นสีของภาพหน้า"],
-            ["navy", "B", "พื้นหลัง", "บริเวณที่ alpha = 0 เห็นพื้นหลังผ่านได้"],
-            ["green", "A", "ค่าช่องที่ 4 ของภาพ BGRA", "0 โปร่งใสทั้งหมด และ 255 ทึบทั้งหมด"]],
-  "post": "ตัวอย่าง: $F = 200$, $B = 40$, $A = 128$ ได้ $\\alpha \\approx 0.502$ และ $O \\approx 0.502 \\times 200 + 0.498 \\times 40 = 120.3$"},
-
  {
   "type": "explain",
-  "title": "IMREAD_UNCHANGED อ่านภาพ PNG พร้อมช่อง alpha",
+  "title": "JPEG คุณภาพต่ำทิ้งทั้งรอยบล็อกและระลอกรอบขอบคม",
+  "img": "ch02_jpeg_artifacts",
+  "steps": [
+   "**ดูพื้นท้องฟ้า** รอยต่อของบล็อก 8×8 เห็นเป็นตารางเมื่อบีบอัดหนัก",
+   "**ดูขอบยอดโดม** ระลอกสว่างสลับมืดเกิดตามแนวที่ความสว่างเปลี่ยนฉับพลัน",
+   "**บันทึกซ้ำสิบรอบ** กริดเดิมรักษา PSNR ไว้ใกล้ {{ch02.gen_loss_same_round10_psnr}} dB เลื่อนกริดทุกรอบเหลือ {{ch02.gen_loss_shift_round10_psnr}} dB"
+  ],
+  "post": "`cv2.IMWRITE_PNG_COMPRESSION` 1→9 ยังรักษาค่าพิกเซลครบ ขนาด {{ch02.png_level1_kb}}→{{ch02.png_level9_kb}} KB เวลา {{ch02.png_level1_ms}}→{{ch02.png_level9_ms}} ms",
+  "src": "NB02 C25,C26,C28,C29,C31,C32"
+ },
+ {
+  "type": "explain",
+  "title": "ช่อง alpha กำหนดว่าพิกเซลของเบื้องหน้าจะบังพื้นหลังเพียงใด",
   "img": "ch02_alpha",
   "steps": [
-   "**`IMREAD_UNCHANGED`** อ่าน PNG เป็น BGRA เมื่อไฟล์มี alpha",
-   "**ภาพตัวอย่าง** สร้าง alpha ให้พื้นที่เกือบขาวโปร่งใส ส่วน `IMREAD_COLOR` อ่านกลับเป็นพื้นดำ",
-   "**Alpha blending** เผยลายตารางหรือท้องฟ้าผ่านบริเวณโปร่งใส"
-  ]
- },
-
- {
-  "type": "tiles",
-  "title": "PNG เก็บสองระดับของ mask ได้ครบ",
-  "items": [
-   [
-    "PNG แบบ lossless",
-    "{{ch02.mask_png_unique_values:d}} ค่า",
-    "อ่านกลับได้ตรงทุกพิกเซล",
-    "ok"
-   ],
-   [
-    "JPEG คุณภาพ 95",
-    "{{ch02.mask_jpeg_unique_values:d}} ค่า",
-    "การบีบอัดแบบ lossy ทำให้เกิดค่ากลาง",
-    "warn"
-   ]
+   "**อ่านความทึบ** `IMREAD_UNCHANGED` เก็บ {{ch02.dragon_unchanged_channels}} ช่อง B, G, R และ alpha",
+   "**แยกพื้นขาว** dragon.png มี alpha {{ch02.dragon_alpha_max}} ทั้งภาพ จึงสร้าง alpha ใหม่ให้พื้นขาวโปร่งใส",
+   "**ผสมสองภาพ** ใช้ $O=\\alpha F+(1-\\alpha)B$ เมื่อ $\\alpha=A/255$ ค่ายิ่งสูงยิ่งเห็นเบื้องหน้า"
   ],
-  "post": "Binary mask ระบุพิกเซลที่เลือกด้วย 255 และพิกเซลที่เหลือด้วย 0"
+  "src": "NB02 C05,C34,C35,C37"
  },
-
  {
-  "type": "exercise",
-  "title": "คุณภาพ JPEG และวิธีอ่านมีผลต่อภาพที่ได้",
-  "items": [
-   "หาคุณภาพ JPEG ต่ำสุดที่ให้ PSNR อย่างน้อย 35 dB ของ `Taj_Mahal.jpg` และ `4star.jpg` แล้วอธิบายความต่าง",
-   "บันทึก `dragon.png` เป็น PNG และ JPEG คุณภาพ 90 แล้วเทียบขนาดไฟล์กับภาพถ่าย",
-   "จับเวลา `IMREAD_REDUCED_COLOR_4` เทียบกับ `img[::4, ::4]` และวัด PSNR ระหว่างผลทั้งสอง"
-  ]
+  "type": "code",
+  "title": "อ่านไฟล์ชื่อไทยด้วย `np.fromfile` แล้วถอดภาพด้วย `cv2.imdecode`",
+  "code": "raw_bytes_file = np.fromfile(taj_path, dtype=np.uint8)\nvia_decode = cv2.imdecode(raw_bytes_file, cv2.IMREAD_COLOR)\n\ncv2.imencode(\n    \".png\", img\n)[1].tofile(path)",
+  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimport tempfile\nfrom shutil import copyfile\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\nwith tempfile.TemporaryDirectory() as folder:\n    source = taj_path\n    taj_path = os.path.join(folder, \"ต้นฉบับ.jpg\")\n    copyfile(source, taj_path)\n    img = cv2.imread(source)\n    path = os.path.join(folder, \"ภาพที่บันทึก.png\")\n    raw_bytes_file = np.fromfile(taj_path, dtype=np.uint8)\n    via_decode = cv2.imdecode(raw_bytes_file, cv2.IMREAD_COLOR)\n\n    cv2.imencode(\n        \".png\", img\n    )[1].tofile(path)\n    saved = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)\n    print(\"อ่านไฟล์ชื่อไทย:\", np.array_equal(via_decode, img), \"เขียนแล้วอ่านกลับ:\", np.array_equal(saved, img))",
+  "post": "คำสั่งคัดลอกทดลองอ่าน JPEG และเขียน PNG ด้วยชื่อภาษาไทย แล้วตรวจว่าพิกเซลตรงกับภาพต้นฉบับ",
+  "src": "NB02 C02,C05,C23,C39,C40"
+ },
+ {
+  "type": "versus",
+  "title": "เมื่อเก็บ mask เป็น JPEG ค่า 0 และ 255 กลายเป็นระดับเทาเพิ่มขึ้น",
+  "bad": [
+   "JPEG",
+   "บีบอัดแบบสูญเสียข้อมูล",
+   "{{ch02.mask_jpeg_unique_values}} ค่า",
+   "เกิดค่าระหว่าง 0 กับ 255 จำนวน {{ch02.mask_jpeg_nonbinary_pixels:,d}} พิกเซล"
+  ],
+  "good": [
+   "PNG",
+   "บีบอัดแบบรักษาค่าพิกเซล",
+   "{{ch02.mask_png_unique_values}} ค่า",
+   "อ่านกลับได้เฉพาะ 0 และ 255 ตาม mask ต้นฉบับ"
+  ],
+  "post": "เมื่อปลายทางเป็นโฟลเดอร์ที่ไม่มีอยู่ `cv2.imwrite` คืน {{ch02.imwrite_missing_dir_return}} ให้ตรวจค่าที่คืนหลังบันทึก",
+  "src": "NB02 C43,C47"
  }
 ]

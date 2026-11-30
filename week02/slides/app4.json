@@ -1,63 +1,80 @@
 [
-  {
-    "type": "explain",
-    "title": "การหด mask จำกัดการตรวจให้ห่างจากขอบไข่",
-    "img": "app4_egg_segmentation",
-    "steps": [
-      "**อ่านและแยกเปลือกไข่** (บทที่ 2, 4, 9, 12 และ 13) ด้วย Otsu บนช่อง LAB-a แล้วหด mask",
-      "**เน้นรอยร้าวเข้ม** (บทที่ 8 และ 12) ด้วย Black-Hat ขนาด 13×13 ภายใน mask",
-      "**หาแนวขอบรอยร้าว** (บทที่ 8 และ 11) ด้วย Canny ภายใน mask ที่หดแล้ว",
-      "**เชื่อม กรอง วัด และวาดผล** (บทที่ 7, 9, 12 และ 13) โดยใช้ทฤษฎีเสริมประมาณความยาว"
-    ]
-  },
-  {
-    "type": "equation",
-    "title": "ครึ่งเส้นรอบรูปใช้ประมาณความยาวรอยร้าวบาง",
-    "lead": "บน mask Black-Hat ที่เกิน 15 ให้ $M$ เป็นจำนวน contour รอยร้าวที่มีพื้นที่อย่างน้อย 10 ตารางพิกเซล",
-    "tex": [
-      "\\textcolor{teal}{\\hat{L}} = \\frac{1}{2}\\sum_{i=1}^{M}\\textcolor{orange}{P_i},\\qquad P_i = \\text{arcLength}(c_i, \\text{True})"
-    ],
-    "parts": [
-      [
-        "teal",
-        "\\hat{L}",
-        "ความยาวรอยร้าวรวมโดยประมาณ",
-        "ใช้กับรอยร้าวที่แคบเมื่อเทียบกับความยาว"
-      ],
-      [
-        "orange",
-        "P_i",
-        "เส้นรอบรูปปิดของชิ้นที่ $i$",
-        "ลากตามขอบไปและกลับคนละด้าน"
-      ]
-    ],
-    "post": "ตัวอย่าง แถบ 18 × 3 พิกเซลมีเส้นรอบรูป 42 พิกเซล จึงประมาณความยาวได้ 21 พิกเซล"
-  },
-  {
-    "type": "explain",
-    "title": "การหด mask ช่วยตัดขอบไข่ที่ดูคล้ายรอยร้าว",
-    "img": "app4_ablation_why",
-    "steps": [
-      "**Otsu บน Grayscale** ทำให้ซีกบนของไข่หายและดึงเงาด้านล่างเข้ามา",
-      "**เมื่อข้าม Erosion** ขอบไข่ติดเข้ามาจน Canny พบ {{app4.failure_no_erode_edge_px}} พิกเซล",
-      "**เมื่อหด mask** พิกเซลขอบดิบลดเหลือ {{app4.canny_raw_edge_px}} พิกเซล"
-    ]
-  },
-  {
-    "type": "fig",
-    "title": "ขอบที่ตรวจพบทับแนวรอยร้าวบนเปลือกไข่",
-    "img": "app4_final_overlay",
-    "cap": "พบ {{app4.valid_crack_components}} ชิ้นส่วนและพิกเซลขอบ Canny {{app4.crack_edge_px}} พิกเซล ส่วนความยาวประมาณจาก mask Black-Hat คือ {{app4.crack_bh_est_len_px:.1f}} พิกเซล"
-  },
-  {
-    "type": "explain",
-    "title": "สัญญาณรบกวนทำให้ mask ไข่ล้ำสู่พื้นหลัง",
-    "img": "app4_failure_cases",
-    "steps": [
-      "**Otsu บน LAB-a** ปล่อยจุดรบกวนบนพื้นหลังผ่านเกณฑ์",
-      "**ที่ $\\sigma=5$** mask ล้ำเข้าเงา จึงพบ {{app4.fail_noise5_cnts}} contour ที่ผ่านเกณฑ์",
-      "**ที่ $\\sigma=10$** Closing เชื่อมจุดรบกวนจน mask คลุมทั้งภาพ พบ {{app4.fail_noise10_cnts}} contour"
-    ],
-    "post": "ลองปรับขนาด kernel ของ Black-Hat เบลอก่อนแยกไข่ และทดสอบกับภาพไข่ที่ลบรอยร้าว"
-  }
+ {
+  "type": "explain",
+  "title": "ช่อง a ของ Lab แยกเปลือกไข่ออกจากพื้นหลัง แล้วหดหน้ากากให้พ้นขอบไข่",
+  "img": "app4_egg_segmentation",
+  "steps": [
+   "**เลือกช่อง a** Otsu แยกเปลือกจากพื้นเทาที่เกณฑ์ {{app4.lab_a_otsu_threshold}}",
+   "**ปิดรูแล้วลบจุด** ใช้วงรี 11×11 ถมก้อนใหญ่สุดได้ {{app4.egg_mask_px:,d}} พิกเซล",
+   "**หดหน้ากากไข่** `cv2.erode` ด้วยวงรี 15×15 เหลือ {{app4.egg_eroded_px:,d}} พิกเซล"
+  ],
+  "src": "App4 C03,C04"
+ },
+ {
+  "type": "explain",
+  "title": "Black-hat ทำให้รอยเข้มแคบบนเปลือกเด่นขึ้นแม้แสงเงาไล่ระดับ",
+  "img": "app4_blackhat",
+  "steps": [
+   "**ถมร่องสีเข้ม** ทำ closing บนภาพเทาด้วยวงรี 13×13",
+   "**ลบภาพต้นฉบับ** ร่องที่ถูกถมจึงสว่างขึ้นในภาพ black-hat",
+   "**วัดในเปลือกไข่** ค่าสูงสุด {{app4.blackhat_max}} มี {{app4.blackhat_gt15_px}} พิกเซลที่ค่าสูงกว่า 15"
+  ],
+  "src": "App4 C06,C07",
+  "post": "`cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, k_bh)` คำนวณผลต่าง $(f\\bullet B)-f$ (เรียนในบทที่ 12)"
+ },
+ {
+  "type": "explain",
+  "title": "Canny หาขอบรอยร้าว แล้วคัดรอยที่มีเส้นรอบรูปอย่างน้อย 15 พิกเซล",
+  "img": "app4_crack_canny",
+  "steps": [
+   "**หาขอบรอยร้าว** Canny ที่ 30 และ 90 ให้ขอบ {{app4.canny_raw_edge_px}} พิกเซล",
+   "**เชื่อมช่วงที่ขาด** ทำ `MORPH_CLOSE` ขนาด 3×3 พบ {{app4.raw_crack_contours}} เส้นขอบ",
+   "**กรองเส้นสั้น** เส้นรอบรูปยาวตั้งแต่ 15 พิกเซล เหลือ {{app4.valid_crack_components}} ชิ้น"
+  ],
+  "src": "App4 C08,C09",
+  "post": "`cv2.Canny(blackhat_egg, 30, 90)` หาขอบ หลังเชื่อมรอยใช้ `cv2.findContours` และคัดด้วย `cv2.arcLength(c, True) >= 15.0`"
+ },
+ {
+  "type": "code",
+  "title": "run_egg_pipeline คัดรอยร้าว แล้วใช้เส้นรอบรูปประมาณความยาว",
+  "code": "def run_egg_pipeline(bgr_img):\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    la = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2LAB)[:, :, 1]\n    _, eraw = cv2.threshold(la, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n    ec = cv2.morphologyEx(cv2.morphologyEx(eraw, cv2.MORPH_CLOSE, k_egg),\n                          cv2.MORPH_OPEN, k_egg)\n    cnts, _ = cv2.findContours(ec, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    em = np.zeros_like(g)\n    cv2.drawContours(em, [max(cnts, key=cv2.contourArea)], -1, 255, -1)\n    ee = cv2.erode(em, k_erode)\n    bh_e = cv2.bitwise_and(cv2.morphologyEx(g, cv2.MORPH_BLACKHAT, k_bh), ee)\n    ed = cv2.bitwise_and(cv2.Canny(bh_e, 30, 90), ee)\n    ed_c = cv2.morphologyEx(ed, cv2.MORPH_CLOSE, k_conn)\n    cc, _ = cv2.findContours(ed_c, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    return [c for c in cc if cv2.arcLength(c, True) >= 15.0]\n\n_, bh_bin = cv2.threshold(blackhat_egg, 15, 255, cv2.THRESH_BINARY)\nbh_cnts, _ = cv2.findContours(bh_bin, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nbh_valid = [c for c in bh_cnts if cv2.contourArea(c) >= 10]\ncrack_bh_est_len = float(sum(cv2.arcLength(c, True) for c in bh_valid) / 2.0)",
+  "copy_code": "import cv2\nimport numpy as np\nimport json\nimport time\n\nimg = cv2.imread(\"../../images/cegg.jpg\")\n\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\nlab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)\na_ch = lab[:, :, 1]\n\notsu_a_t, egg_raw = cv2.threshold(a_ch, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nk_egg = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))\negg_clean = cv2.morphologyEx(egg_raw, cv2.MORPH_CLOSE, k_egg)\negg_clean = cv2.morphologyEx(egg_clean, cv2.MORPH_OPEN, k_egg)\n\negg_cnts, _ = cv2.findContours(egg_clean, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nlargest_egg = max(egg_cnts, key=cv2.contourArea)\negg_mask = np.zeros_like(gray)\ncv2.drawContours(egg_mask, [largest_egg], -1, 255, -1)\n\nk_erode = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))\negg_eroded = cv2.erode(egg_mask, k_erode)\n\nk_bh = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))\ngray_closed = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, k_bh)\nblackhat = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, k_bh)\nblackhat_egg = cv2.bitwise_and(blackhat, blackhat, mask=egg_eroded)\n\nk_conn = np.ones((3, 3), np.uint8)\n\ndef run_egg_pipeline(bgr_img):\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    la = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2LAB)[:, :, 1]\n    _, eraw = cv2.threshold(la, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n    ec = cv2.morphologyEx(cv2.morphologyEx(eraw, cv2.MORPH_CLOSE, k_egg),\n                          cv2.MORPH_OPEN, k_egg)\n    cnts, _ = cv2.findContours(ec, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    em = np.zeros_like(g)\n    cv2.drawContours(em, [max(cnts, key=cv2.contourArea)], -1, 255, -1)\n    ee = cv2.erode(em, k_erode)\n    bh_e = cv2.bitwise_and(cv2.morphologyEx(g, cv2.MORPH_BLACKHAT, k_bh), ee)\n    ed = cv2.bitwise_and(cv2.Canny(bh_e, 30, 90), ee)\n    ed_c = cv2.morphologyEx(ed, cv2.MORPH_CLOSE, k_conn)\n    cc, _ = cv2.findContours(ed_c, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    return [c for c in cc if cv2.arcLength(c, True) >= 15.0]\n\n_, bh_bin = cv2.threshold(blackhat_egg, 15, 255, cv2.THRESH_BINARY)\nbh_cnts, _ = cv2.findContours(bh_bin, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nbh_valid = [c for c in bh_cnts if cv2.contourArea(c) >= 10]\ncrack_bh_est_len = float(sum(cv2.arcLength(c, True) for c in bh_valid) / 2.0)\n\nt0 = time.perf_counter()\nfor _ in range(30):\n    _ = run_egg_pipeline(img)\npipeline_ms = (time.perf_counter() - t0) / 30.0 * 1000.0\n\nvalid_cracks = run_egg_pipeline(img)\n\nprint(f\"Crack components: {len(valid_cracks)} | Estimated length: {crack_bh_est_len:.1f} px\")\n\nwith open(\"../results/app4.json\", encoding=\"utf-8\") as f:\n    notebook_ms = json.load(f)[\"pipeline_time_ms\"]\nprint(f\"Notebook mean: {notebook_ms:.2f} ms/image | This run: {pipeline_ms:.2f} ms/image\")",
+  "post": "พบ {{app4.valid_crack_components}} ชิ้น ยาวประมาณ {{app4.crack_bh_est_len_px:.0f}} พิกเซล เวลาเฉลี่ยของฟังก์ชันใน Notebook {{app4.pipeline_time_ms}} มิลลิวินาทีต่อภาพ",
+  "src": "App4 C02,C04,C07,C09,C11"
+ },
+ {
+  "type": "explain",
+  "title": "พบรอยร้าว {{app4.valid_crack_components}} ชิ้น ความยาวรวมประมาณ {{app4.crack_bh_est_len_px:.0f}} พิกเซล",
+  "img": "app4_final_overlay",
+  "steps": [
+   "**ดูแนวสีเขียว** รอยร้าว {{app4.valid_crack_components}} ชิ้น มีพิกเซลขอบรวม {{app4.crack_edge_px}} พิกเซล",
+   "**หาตำแหน่งรอย** มุมบนซ้ายของกลุ่มอยู่ที่ ({{app4.crack_bbox_x}}, {{app4.crack_bbox_y}}) ภายในกรอบแดง",
+   "**เลือกชิ้นสำหรับวัด** ค่า black-hat > 15 พื้นที่ ≥ 10 พิกเซล²"
+  ],
+  "src": "App4 C09,C10,C11",
+  "post": "เส้นรอบรูปวิ่งไปกลับตามรอยแคบ จึงประมาณความยาวด้วย $\\hat{L}=\\tfrac{1}{2}\\sum_i P_i$ ได้ {{app4.crack_bh_est_len_px:.0f}} พิกเซล"
+ },
+ {
+  "type": "explain",
+  "title": "Otsu บนภาพเทาเก็บไข่ไม่ครบ และขอบไข่ที่ไม่หดกลายเป็นรอยร้าวปลอม",
+  "img": "app4_ablation_why",
+  "steps": [
+   "**Otsu บนภาพเทา** เกณฑ์ {{app4.failure_gray_otsu_t}} ได้ {{app4.failure_gray_egg_px:,d}} พิกเซล ช่อง a ได้ {{app4.egg_mask_px:,d}}",
+   "**ข้ามการหดขอบ** พิกเซลขอบ Canny ดิบเพิ่มจาก {{app4.canny_raw_edge_px}} เป็น {{app4.failure_no_erode_edge_px}}",
+   "**เทียบหลังกรอง** ขอบเปลือกติดมาด้วย รอยร้าวจึงเพิ่มจาก {{app4.valid_crack_components}} เป็น {{app4.failure_no_erode_valid_cnts}} ชิ้น"
+  ],
+  "src": "App4 C04,C09,C12,C13"
+ },
+ {
+  "type": "explain",
+  "title": "สัญญาณรบกวนทำให้หน้ากากไข่ขยายเต็มภาพและเกิดรอยร้าวปลอมนับร้อย",
+  "img": "app4_failure_cases",
+  "steps": [
+   "**ภาพเปลือกเดิม** สีเปลือกต่างจากพื้นเทา จึงแยกไข่ได้",
+   "**ที่ $\\sigma=5$** หน้ากาก {{app4.fail_noise5_egg_mask_px:,d}} พิกเซล พบรอย {{app4.fail_noise5_cnts}} ชิ้น",
+   "**เพิ่มเป็น $\\sigma=10$** หน้ากาก {{app4.fail_noise10_egg_mask_px:,d}} พิกเซล พบรอย {{app4.fail_noise10_cnts}} ชิ้น"
+  ],
+  "src": "App4 C14,C15",
+  "post": "ที่ $\\sigma=10$ สัญญาณรบกวนแบบ Gaussian ทำให้จุดบนพื้นหลังเชื่อมกัน หน้ากากจึงครอบคลุมทั้งภาพขนาด {{app4.image_width}}×{{app4.image_height}} พิกเซล"
+ }
 ]

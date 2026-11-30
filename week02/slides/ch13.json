@@ -1,29 +1,134 @@
 [
- {"type": "question", "title": "บทที่ 13 เปลี่ยน mask ให้เป็นวัตถุที่นับ วัด และจำแนกรูปทรงได้", "text": "เมื่อมี mask ที่สะอาดแล้ว จะรู้ได้อย่างไรว่าในภาพมีวัตถุกี่ชิ้น แต่ละชิ้นใหญ่เท่าไร อยู่ตรงไหน และเป็นรูปทรงแบบใด"},
-
- {"type": "explain", "title": "findContours เห็นเฉพาะวัตถุสีขาว จึงต้องเลือก threshold ให้ถูก", "img": "ch13_find_contours", "steps": ["**กวาดภาพ** ทีละแถว จุดเปลี่ยนจาก 0 เป็น 1 คือจุดเริ่มของขอบนอกของวัตถุใหม่", "**เดินตามขอบ** ด้วยเพื่อนบ้าน 8 ทิศจนกลับถึงจุดเริ่มต้น", "**Otsu** เลือก {{ch13.shapes_otsu_t}} สามเหลี่ยมสีอ่อนจึงหาย เหลือ {{ch13.shapes_n_otsu}} ชิ้น ส่วน threshold 240 ได้ครบ {{ch13.shapes_n_fixed}} ชิ้น", "**`cv2.findContours`** ใช้ `RETR_EXTERNAL` เก็บขอบนอก และ `CHAIN_APPROX_SIMPLE` ย่อจุดบนแนวตรง"]},
-
- {"type": "explain", "title": "Hierarchy บอกว่าขอบใดเป็นรู จึงเลือกนับเฉพาะขอบนอกได้", "img": "ch13_hierarchy", "steps": ["**แต่ละ contour** มี 4 ค่า [Next, Previous, First_Child, Parent] และ -1 หมายถึงไม่มี", "**ภาพมือ** มีขอบนอก (id 0) และขอบในที่ล้อมฝ่ามือเหมือนรู (id 1)", "**ข้อความไทย** มีขอบนอก {{ch13.word_n_outer}} เส้น และรู {{ch13.word_n_holes}} รู ส่วนใหญ่คือหัวของตัวอักษร", "**การนับวัตถุ** ใช้ `RETR_EXTERNAL` หรือคัด contour ที่ Parent เป็น -1"]},
-
- {"type": "equation", "title": "พื้นที่และจุดศูนย์กลางคำนวณจากจุดของ contour ได้โดยตรง", "lead": "บรรทัดแรกคือสูตร shoelace บรรทัดที่สองคือ moments และ centroid", "tex": ["A = \\frac{1}{2}\\left|\\sum_{i=0}^{N-1}\\textcolor{teal}{(x_i y_{i+1} - x_{i+1} y_i)}\\right|", "m_{pq} = \\sum_x \\sum_y \\textcolor{purple}{x^p y^q} I(x, y), \\qquad (\\bar{x}, \\bar{y}) = \\left(\\frac{m_{10}}{\\textcolor{orange}{m_{00}}},\\ \\frac{m_{01}}{\\textcolor{orange}{m_{00}}}\\right)"], "parts": [["teal", "(x_i y_{i+1} - x_{i+1} y_i)", "ผลคูณไขว้ของจุดที่ติดกันรอบขอบ", "วัดผ่านจุดกึ่งกลางของพิกเซลขอบ"], ["purple", "x^p y^q", "น้ำหนักตามตำแหน่งของพิกเซล", "$m_{10}$ คือผลรวมของ $x$"], ["orange", "m_{00}", "พื้นที่ของวัตถุ", "ถ้าเป็น 0 จะหาร centroid ไม่ได้"]], "post": "ตัวอย่าง: สี่เหลี่ยมมุม (0,0), (10,0), (10,10), (0,10) ผลรวม 200 จึงได้ $A = 100$ และ $m_{10} = 500$ จึงได้ $\\bar{x} = 5$"},
-
- {"type": "equation", "title": "Circularity ของวงกลมเท่ากับ 1 ส่วนจัตุรัสและสามเหลี่ยมได้น้อยกว่า", "lead": "ตัวบอกรูปร่างเหล่านี้ไม่ขึ้นกับขนาดของวัตถุ", "tex": ["\\text{circularity} = \\frac{4\\pi \\textcolor{teal}{A}}{\\textcolor{orange}{P^2}}", "\\text{aspect ratio} = \\textcolor{purple}{w/h}, \\qquad \\text{extent} = \\frac{A}{wh}, \\qquad \\text{solidity} = \\frac{A}{\\textcolor{green}{A_{\\text{hull}}}}"], "parts": [["teal", "A", "พื้นที่ของ contour", "จาก `cv2.contourArea`"], ["orange", "P^2", "เส้นรอบรูปยกกำลังสอง", "`cv2.arcLength(c, True)` วัดเส้นรอบรูปปิด"], ["purple", "w/h", "สัดส่วนของกรอบตั้งตรง", "`cv2.boundingRect` คืน (x, y, w, h)"], ["green", "A_{\\text{hull}}", "พื้นที่ของ convex hull", "solidity ต่ำแปลว่ามีส่วนเว้า"]], "post": "circularity ของวงกลมเท่ากับ 1 จัตุรัสเท่ากับ $\\pi/4 \\approx 0.785$ และสามเหลี่ยมด้านเท่าเท่ากับ $\\pi\\sqrt{3}/9 \\approx 0.605$"},
-
- {"type": "explain", "title": "Douglas–Peucker ทิ้งจุดที่ห่างจากเส้นไม่เกิน ε จึงเหลือเฉพาะมุม", "img": "ch13_epsilon", "steps": ["**ลากเส้นตรง** เชื่อมจุดแรกกับจุดสุดท้าย แล้วหาจุดที่ห่างที่สุด $d_{\\max}$", "**ถ้า $d_{\\max} > \\varepsilon$** เก็บจุดนั้นแล้วแบ่งเป็น 2 ช่วง ถ้าไม่เกินให้ทิ้งจุดระหว่างกลาง", "**`cv2.approxPolyDP`** รับ contour, ระยะคลาดเคลื่อน ε และ `closed=True` สำหรับขอบปิด", "**ดาว 4 แฉก** ได้ {{ch13.eps_005_star}} จุดเท่ามุมจริงที่ ε = 0.5% ถึง 2% ส่วน 5% เหลือ {{ch13.eps_05_star}} จุด"]},
-
- {"type": "code", "title": "การกลับสีช่วยให้ตรวจขอบนอกของรูปทั้งสี่", "code": "import cv2\nimport numpy as np\nbgr = cv2.imread(\"../images/bunchofshapes.jpg\")\ngray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)\n_, binary = cv2.threshold(gray, 240, 255, cv2.THRESH_BINARY_INV)\ncontours, hierarchy = cv2.findContours(\n    binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE\n)", "post": "`binary` มีรูปทรงสีขาว และ `contours` เก็บขอบนอกของรูปทรง"},
-
- {"type": "code", "title": "จำนวนมุมและ circularity ใช้จำแนกรูปทรงได้", "code": "def classify(c, eps_frac=0.02):\n    P = cv2.arcLength(c, True)\n    approx = cv2.approxPolyDP(c, eps_frac * P, True)\n    x, y, w, h = cv2.boundingRect(approx)\n    circ = 4 * np.pi * cv2.contourArea(c) / P ** 2\n    if len(approx) == 3:\n        return \"triangle\"\n    if len(approx) == 4:\n        return \"square\" if 0.95 <= w / h <= 1.05 else \"rectangle\"\n    if len(approx) > 6 and circ > 0.8:\n        return \"circle\"\n    return f\"{len(approx)}-gon\"\nordered = sorted(contours, key=lambda c: cv2.boundingRect(c)[0])\nprint([classify(c) for c in ordered])", "post": "พิมพ์ {{ch13.shape0_label}}, {{ch13.shape1_label}}, {{ch13.shape2_label}} และ {{ch13.shape3_label}} ตามลำดับจากซ้าย"},
-
- {"type": "explain", "title": "ที่ ε = 2% จำแนกได้ครบทั้ง 4 ชิ้น แต่วงกลมต้องอาศัย circularity", "img": "ch13_shape_classification", "steps": ["**จำนวนจุด** จากซ้ายไปขวาคือ {{ch13.shape0_n_vertices}}, {{ch13.shape1_n_vertices}}, {{ch13.shape2_n_vertices}} และ {{ch13.shape3_n_vertices}} จุด", "**สี่เหลี่ยมแดง** มี aspect ratio {{ch13.shape0_aspect}} ต่ำกว่า 0.95 จึงเป็น rectangle", "**Circularity** ของวงกลมได้ {{ch13.shape3_circ}} ต่ำกว่า 1 เพราะขอบขั้นบันได ส่วนจัตุรัสได้ {{ch13.shape2_circ}} ใกล้ $\\pi/4$", "**จุดสีขาว** คือ centroid ที่คำนวณจาก moments ของแต่ละ contour"]},
-
- {"type": "explain", "title": "ช่องระหว่างนิ้วเป็น convexity defect ที่ลึก จึงใช้นับนิ้วได้", "img": "ch13_hand_defects", "steps": ["**Convex hull** คือรูปนูนที่เล็กที่สุดที่ล้อมมือ เหมือนขึงหนังยาง (เส้นสีน้ำเงิน)", "**Defect** มีทั้งหมด {{ch13.hand_n_defects}} จุด แต่ลึกกว่า 50 พิกเซลเพียง {{ch13.hand_n_deep_defects}} จุด", "**จำนวนนิ้ว** เท่ากับ defect ที่ลึกบวกหนึ่ง ได้ {{ch13.hand_n_fingers}} นิ้ว", "**ช่องว่างกว้าง** defect ลำดับที่ 5 ลึกเพียง {{ch13.hand_5th_depth_px}} พิกเซล เกณฑ์จึงไม่ไวต่อค่าที่เลือก"]},
-
- {"type": "equation", "title": "Connected components คืนสถิติแยกตามป้าย", "tex": ["\\text{จำนวนวัตถุ}=\\textcolor{teal}{n}-\\textcolor{orange}{1}"], "parts": [["teal", "n", "จำนวนป้ายที่ฟังก์ชันคืน", "รวมป้ายพื้นหลัง"], ["orange", "1", "ป้ายของพื้นหลังหนึ่งป้าย", "พื้นหลังใช้ป้าย 0"]], "lead": "`cv2.connectedComponentsWithStats` คืน `n, labels, stats, centroids`", "post": "อ่านพื้นที่และความสูงของป้ายจาก `CC_STAT_AREA` และ `CC_STAT_HEIGHT` ใน `stats`"},
-
- {"type": "explain", "title": "Connected components นับวัตถุได้ แต่ผลขึ้นกับ connectivity", "img": "ch13_connected_components", "steps": ["**ภาพรูปทรง** มีวัตถุ {{ch13.cc_shapes}} ชิ้น", "**mask กล้วย** จาก {{ch13.cc_banana_all}} ชิ้นเหลือ {{ch13.cc_banana_big}} เมื่อคัด `CC_STAT_AREA > 500`", "**ภาพขยาย Canny** เส้นทแยงแตกเป็น {{ch13.cc_canny_4conn}} ชิ้นเมื่อเชื่อม 4 ทิศ และเหลือ {{ch13.cc_canny_8conn}} ชิ้นเมื่อเชื่อม 8 ทิศ"]},
-
- {"type": "versus", "title": "วัตถุสีดำบนพื้นขาวได้ contour เดียวเท่าทั้งภาพ ต้องกลับสีก่อน", "call": "cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)", "bad": ["วัตถุสีดำบนพื้นขาว", "พื้นหลังกลายเป็นวัตถุ", "{{ch13.pitfall_noninv_n_external}} contour", "ได้ contour เดียวขนาดเท่าทั้งภาพ"], "good": ["`THRESH_BINARY_INV`", "วัตถุเป็นสีขาวบนพื้นดำ", "{{ch13.shapes_n_fixed}} contour", "threshold 240 ได้ครบทุกชิ้น"]},
-
- {"type": "exercise", "title": "เกณฑ์คัดเลือกเปลี่ยนชนิดและจำนวนวัตถุ", "items": ["เปลี่ยน ε ของ `classify` เป็น 0.5% และ 5% แล้วรายงานจำนวนจุดและชื่อรูปทรงของทั้ง 4 ชิ้น", "เปลี่ยนเกณฑ์ความลึกเป็น 5, 20, 50, 100 และ 150 พิกเซล แล้วหาช่วงที่ได้คำตอบ 5 นิ้ว", "นับ connected components ใน `word.jpg` แล้วใช้ `CC_STAT_HEIGHT` คัดชิ้นที่เตี้ยกว่า 12 พิกเซลและระบุส่วนของอักษรไทย"]}
+  {
+    "type": "explain",
+    "title": "`findContours` คืนขอบของวัตถุสีขาวแต่ละก้อนเป็นลำดับจุด",
+    "src": "NB13 C03,C04,C05",
+    "img": "ch13_find_contours",
+    "steps": [
+      "**เตรียมวัตถุขาว** กลับขั้วให้รูปทรงสว่างบนพื้นดำ เมื่อ Otsu เลือกเกณฑ์ สามเหลี่ยมจางหายไป เหลือ {{ch13.shapes_n_otsu}} ก้อน",
+      "**เปลี่ยนค่าแบ่ง** ใช้ threshold 240 แล้วสามเหลี่ยมกลับมา จึงพบ {{ch13.shapes_n_fixed}} ก้อน",
+      "**เลือกวิธีเก็บจุด** `CHAIN_APPROX_NONE` เก็บ {{ch13.shapes_pts_none_total:,d}} จุด ส่วน `CHAIN_APPROX_SIMPLE` ย่อแนวตรง เหลือ {{ch13.shapes_pts_simple_total}} จุด"
+    ]
+  },
+  {
+    "type": "explain",
+    "title": "โหมดค้นหา contour กำหนดว่าจะเก็บขอบของรูและลำดับการซ้อนอย่างไร",
+    "src": "NB13 C06,C07,C08",
+    "img": "ch13_hierarchy",
+    "steps": [
+      "**ดูมือทางซ้าย** สีเขียวคือขอบนอก สีแดงคือขอบของรู บนภาพข้อความ `RETR_EXTERNAL` เก็บเฉพาะขอบนอก {{ch13.word_n_retr_external}} เส้น",
+      "**นับรูตัวอักษร** `RETR_LIST`, `RETR_CCOMP` และ `RETR_TREE` พบ {{ch13.word_n_retr_tree}} เส้น เป็นขอบนอก {{ch13.word_n_outer}} เส้น และรู {{ch13.word_n_holes}} เส้น",
+      "**อ่านแถวความสัมพันธ์** `[Next, Previous, First_Child, Parent]` บอกเส้นถัดไป ก่อนหน้า ลูกแรก และแม่ ค่า Parent = −1 คือขอบนอกสุด"
+    ]
+  },
+  {
+    "type": "equation",
+    "title": "อัตราส่วนแยกรูปทรงได้แม้วัตถุมีขนาดต่างกัน",
+    "src": "NB13 C09,C10",
+    "lead": "ใช้พื้นที่ $A$ และเส้นรอบรูป $P$ วัดรูปร่างโดยไม่ต้องกำหนดขนาดของวัตถุ",
+    "tex": [
+      "\\textcolor{teal}{\\mathrm{circularity}}=\\frac{4\\pi A}{P^2},\\qquad\\textcolor{orange}{\\mathrm{extent}}=\\frac{A}{w h},\\qquad\\textcolor{purple}{\\mathrm{solidity}}=\\frac{A}{A_{\\mathrm{hull}}}"
+    ],
+    "parts": [
+      [
+        "teal",
+        "\\mathrm{circularity}",
+        "ความกลม",
+        "เทียบพื้นที่กับเส้นรอบรูป ยิ่งใกล้หนึ่งยิ่งกลม"
+      ],
+      [
+        "orange",
+        "\\mathrm{extent}",
+        "สัดส่วนที่เต็มกรอบ",
+        "หารพื้นที่วัตถุด้วยพื้นที่กรอบตั้งตรง"
+      ],
+      [
+        "purple",
+        "\\mathrm{solidity}",
+        "สัดส่วนที่เต็มกรอบนูน",
+        "ถ้ามีรอยเว้าลึก พื้นที่วัตถุจะน้อยกว่าพื้นที่ convex hull"
+      ]
+    ],
+    "post": "วงกลมมี circularity {{ch13.shape3_circ}} สามเหลี่ยมมี {{ch13.shape1_circ}} ส่วนจุดศูนย์กลางมวลอยู่ที่ $(m_{10}/m_{00},\\,m_{01}/m_{00})$"
+  },
+  {
+    "type": "code",
+    "title": "วัดพื้นที่และเส้นรอบรูปของ contour แล้วลดจุดด้วย `approxPolyDP`",
+    "src": "NB13 C02,C04,C07,C10,C13",
+    "code": "t_otsu, bin_otsu = cv2.threshold(\n    shapes_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\n_, bin_shapes = cv2.threshold(shapes_gray, 240, 255, cv2.THRESH_BINARY_INV)\ncnt_simple, hier = cv2.findContours(\n    bin_shapes, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n\nwc, wh = cv2.findContours(word_bin, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)\nfor i, c in enumerate(wc):\n    color = (0, 0, 255) if wh[0][i][3] >= 0 else (0, 180, 0)\n    cv2.drawContours(wv, [c * 3], -1, color, 2)\n\ndef describe(c):\n    A = cv2.contourArea(c)\n    P = cv2.arcLength(c, True)\n    x, y, w, h = cv2.boundingRect(c)\n    M = cv2.moments(c)\n\ndef classify(c, eps_frac=0.02):\n    P = cv2.arcLength(c, True)\n    approx = cv2.approxPolyDP(c, eps_frac * P, True)",
+    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nshapes = load(\"bunchofshapes.jpg\")\nshapes_gray = cv2.cvtColor(shapes, cv2.COLOR_BGR2GRAY)\nt_otsu, bin_otsu = cv2.threshold(\n    shapes_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\n_, bin_shapes = cv2.threshold(shapes_gray, 240, 255, cv2.THRESH_BINARY_INV)\n\ncnt_otsu, _ = cv2.findContours(bin_otsu, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\ncnt_none, _ = cv2.findContours(bin_shapes, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)\ncnt_simple, hier = cv2.findContours(\n    bin_shapes, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nprint(f\"Otsu (T={t_otsu:.0f})      -> {len(cnt_otsu)} contours\")\nprint(f\"threshold 240 คงที่ -> {len(cnt_simple)} contours\")\n\nword = load(\"word.jpg\")\nword_gray = cv2.cvtColor(word, cv2.COLOR_BGR2GRAY)\nt_word, word_bin = cv2.threshold(word_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\n\nwc, wh = cv2.findContours(word_bin, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)\nn_holes = int((wh[0][:, 3] >= 0).sum())\nn_outer = int((wh[0][:, 3] < 0).sum())\nprint(f\"word.jpg: contour ทั้งหมด {len(wc)} = ขอบนอก {n_outer} + รู {n_holes}\")\n\nwv = cv2.resize(word, None, fx=3, fy=3, interpolation=cv2.INTER_NEAREST)\nfor i, c in enumerate(wc):\n    color = (0, 0, 255) if wh[0][i][3] >= 0 else (0, 180, 0)\n    cv2.drawContours(wv, [c * 3], -1, color, 2)\n\ndef describe(c):\n    A = cv2.contourArea(c)\n    P = cv2.arcLength(c, True)\n    x, y, w, h = cv2.boundingRect(c)\n    M = cv2.moments(c)\n    hull_area = cv2.contourArea(cv2.convexHull(c))\n    return dict(area=A, perim=P, x=x, y=y, w=w, h=h, cx=M[\"m10\"] / M[\"m00\"], cy=M[\"m01\"] / M[\"m00\"],\n                aspect=w / h, extent=A / (w * h), solidity=A / hull_area, circ=4 * np.pi * A / P ** 2)\n\ncnts = sorted(cnt_simple, key=lambda c: cv2.boundingRect(c)[0])      # เรียงจากซ้ายไปขวา\n\ndef classify(c, eps_frac=0.02):\n    P = cv2.arcLength(c, True)\n    approx = cv2.approxPolyDP(c, eps_frac * P, True)\n    n = len(approx)\n    x, y, w, h = cv2.boundingRect(approx)\n    circ = 4 * np.pi * cv2.contourArea(c) / P ** 2\n    if n == 3:\n        name = \"triangle\"\n    elif n == 4:\n        name = \"square\" if 0.95 <= w / h <= 1.05 else \"rectangle\"\n    elif n > 6 and circ > 0.8:\n        name = \"circle\"\n    else:\n        name = f\"{n}-gon\"\n    return name, approx\n\nvis = shapes.copy()\nnames = []\nfor i, c in enumerate(cnts):\n    name, approx = classify(c)\n    names.append(name)\n    d = describe(c)\n    cv2.drawContours(vis, [approx], -1, (0, 0, 0), 5)\n    print(f\"วัตถุ {i}: {len(approx)} จุด -> {name:9s} aspect={d['aspect']:.2f} circularity={d['circ']:.3f}\")\n\nprint(\"Otsu / threshold 240:\", len(cnt_otsu), len(cnt_simple), \"| รูในข้อความ:\", n_holes)",
+    "post": "ฟังก์ชันเต็มอยู่ในโค้ดที่คัดลอกได้ ภาพรูปทรงให้ {{ch13.shapes_n_otsu}} ก้อนด้วย Otsu และ {{ch13.shapes_n_fixed}} ก้อนที่ threshold 240 ส่วนภาพข้อความพบ {{ch13.word_n_holes}} รู"
+  },
+  {
+    "type": "explain",
+    "title": "นับจุดยอดหลัง `approxPolyDP` แล้วใช้สัดส่วนกรอบกับความกลมช่วยจำแนก",
+    "src": "NB13 C12,C13,C15,C16",
+    "img": "ch13_shape_classification",
+    "steps": [
+      "**อ่านคู่ซ้าย** วัตถุสีแดงได้ {{ch13.shape0_n_vertices}} จุด จัดเป็น {{ch13.shape0_label}} ส่วนวัตถุถัดไปได้ {{ch13.shape1_n_vertices}} จุด จัดเป็น {{ch13.shape1_label}}",
+      "**อ่านคู่ขวา** วัตถุสีฟ้าได้ {{ch13.shape2_n_vertices}} จุด จัดเป็น {{ch13.shape2_label}} ส่วนวัตถุขวาสุดได้ {{ch13.shape3_n_vertices}} จุด และความกลมสูงพอให้จัดเป็น {{ch13.shape3_label}}",
+      "**ปรับระยะคลาดเคลื่อน** บนรูปดาว ใช้ 0.1%, 1% และ 5% ของเส้นรอบรูปแล้วได้ {{ch13.eps_001_star}}, {{ch13.eps_01_star}} และ {{ch13.eps_05_star}} จุดตามลำดับ"
+    ]
+  },
+  {
+    "type": "explain",
+    "title": "กรอบเอียงจาก `minAreaRect` แนบกล้วยได้มากกว่ากรอบตั้งตรง",
+    "src": "NB13 C21,C22",
+    "img": "ch13_banana_boxes",
+    "steps": [
+      "**กรอบสีน้ำเงิน** `boundingRect` วางด้านขนานแกนภาพ สัดส่วนพื้นที่ที่กล้วยเติมเต็มคือ {{ch13.banana_bbox_fill}}",
+      "**กรอบสีแดง** `minAreaRect` เอียง {{ch13.banana_minrect_angle}}° ตามแนวกล้วย สัดส่วนที่เติมเต็มเพิ่มเป็น {{ch13.banana_minrect_fill}}",
+      "**วงกลมสีม่วง** `minEnclosingCircle` ต้องคลุมปลายกล้วยทั้งสองด้าน พื้นที่ที่กล้วยเติมเต็มจึงเหลือ {{ch13.banana_circle_fill}}"
+    ]
+  },
+  {
+    "type": "code",
+    "title": "กรอบล้อมวัดขนาดวัตถุ ส่วน convex hull ใช้วัดความลึกของรอยเว้า",
+    "src": "NB13 C02,C07,C19,C22",
+    "code": "x, y, w, h = cv2.boundingRect(b_c)\nrect = cv2.minAreaRect(b_c)\n(rcx, rcy), (rw, rh), rang = rect\nbox = cv2.boxPoints(rect).astype(np.int32)\n(ccx, ccy), r = cv2.minEnclosingCircle(b_c)\n\nhull_idx = cv2.convexHull(hand_c, returnPoints=False)  # ลำดับ (ใช้กับ convexityDefects)\ndefects = cv2.convexityDefects(hand_c, hull_idx).reshape(-1, 4)\ndepth_px = defects[:, 3] / 256.0\nDEPTH_MIN, MERGE = 50, 40\ndeep = defects[depth_px > DEPTH_MIN]",
+    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nhand = load(\"hand.jpg\")\nhand_gray = cv2.cvtColor(hand, cv2.COLOR_BGR2GRAY)\nt_hand, hand_bin = cv2.threshold(hand_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\n\nbanana = load(\"banana.jpg\")\nb_hsv = cv2.cvtColor(banana, cv2.COLOR_BGR2HSV)\nb_mask = cv2.inRange(b_hsv, (20, 100, 100), (30, 255, 255))\nb_cnts, _ = cv2.findContours(b_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nb_c = max(b_cnts, key=cv2.contourArea)\nA = cv2.contourArea(b_c)\nx, y, w, h = cv2.boundingRect(b_c)\nrect = cv2.minAreaRect(b_c)\n(rcx, rcy), (rw, rh), rang = rect\nbox = cv2.boxPoints(rect).astype(np.int32)\n(ccx, ccy), r = cv2.minEnclosingCircle(b_c)\nM = cv2.moments(b_c)\nprint(f\"contour ใน mask: {len(b_cnts)} เส้น (เลือกเส้นที่ใหญ่ที่สุด พื้นที่ {A:.0f})\")\nprint(f\"boundingRect  : (x={x}, y={y}, w={w}, h={h}) area={w * h:7d}  fill={A / (w * h):.3f}\")\nprint(f\"minAreaRect   : center=({rcx:.0f},{rcy:.0f}) size=({rw:.0f}x{rh:.0f}) angle={rang:.1f} area={rw * rh:9.0f}  fill={A / (rw * rh):.3f}\")\nprint(f\"minEnclosingCircle: center=({ccx:.0f},{ccy:.0f}) r={r:.0f} area={np.pi * r * r:9.0f}  fill={A / (np.pi * r * r):.3f}\")\nprint(f\"centroid จาก moments: ({M['m10'] / M['m00']:.0f}, {M['m01'] / M['m00']:.0f})\")\nprint(\"มุม 4 มุมของ minAreaRect จาก cv2.boxPoints:\\n\", box)\n\nhand_c = max(cv2.findContours(hand_bin, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)\nhull_pts = cv2.convexHull(hand_c)                        # พิกัด (ใช้วาดและหาพื้นที่)\nhull_idx = cv2.convexHull(hand_c, returnPoints=False)  # ลำดับ (ใช้กับ convexityDefects)\ndefects = cv2.convexityDefects(hand_c, hull_idx).reshape(-1, 4)\ndepth_px = defects[:, 3] / 256.0\nprint(f\"จำนวน defect ทั้งหมด {len(defects)}  ความลึก 6 อันดับแรก (px): {np.round(np.sort(depth_px)[::-1][:6], 1)}\")\n\nDEPTH_MIN, MERGE = 50, 40\ndeep = defects[depth_px > DEPTH_MIN]\ntips = []\nfor s, e, f, d in deep:\n    for idx in (s, e):\n        p = tuple(int(v) for v in hand_c[idx][0])\n        if all(np.hypot(p[0] - q[0], p[1] - q[1]) > MERGE for q in tips):\n            tips.append(p)\nsolidity = cv2.contourArea(hand_c) / cv2.contourArea(hull_pts)\nprint(f\"ช่องระหว่างนิ้ว (depth > {DEPTH_MIN} px) = {len(deep)} -> นิ้ว = {len(deep) + 1}, ปลายนิ้วที่หาได้ = {len(tips)}\")\n\nprint(f\"กรอบตรง {A / (w*h):.3f} | กรอบเอียง {A / (rw*rh):.3f} | วงกลม {A / (np.pi*r*r):.3f} | ร่องลึก {len(deep)}\")",
+    "post": "กรอบตรง กรอบเอียง และวงกลมมีกล้วยเติมเต็ม {{ch13.banana_bbox_fill}} / {{ch13.banana_minrect_fill}} / {{ch13.banana_circle_fill}} ส่วนมือมีร่องลึก {{ch13.hand_n_deep_defects}} ร่อง"
+  },
+  {
+    "type": "explain",
+    "title": "รอยเว้าที่ลึกพอระหว่างขอบมือกับ convex hull คือร่องระหว่างนิ้ว",
+    "src": "NB13 C18,C19,C20",
+    "img": "ch13_hand_defects",
+    "steps": [
+      "**ตามเส้นสีน้ำเงิน** convex hull ล้อมมือข้ามช่องนิ้ว พื้นที่มือหารด้วยพื้นที่กรอบนูนให้ solidity {{ch13.hand_solidity}}",
+      "**อ่านกราฟความลึก** จาก {{ch13.hand_n_defects}} จุด จุดลึกสุดอยู่ที่ {{ch13.hand_max_depth_px}} พิกเซล ส่วนอันดับที่ห้าลึก {{ch13.hand_5th_depth_px}} พิกเซล",
+      "**นับร่องลึก** เมื่อคัดจุดลึกกว่า 50 พิกเซล เหลือ {{ch13.hand_n_deep_defects}} ร่องระหว่างนิ้ว จึงนับได้ {{ch13.hand_n_fingers}} นิ้วในภาพนี้"
+    ]
+  },
+  {
+    "type": "explain",
+    "title": "Hu moments ใช้เทียบรูปทรงได้เมื่อวัตถุหมุนหรือเปลี่ยนขนาด",
+    "src": "NB13 C24,C25",
+    "img": "ch13_match_shapes",
+    "steps": [
+      "**อ่านช่องตัดกัน** `cv2.matchShapes` ให้ระยะยิ่งใกล้ศูนย์เมื่อรูปทรงยิ่งคล้าย สี่เหลี่ยมผืนผ้ากับจัตุรัสได้ {{ch13.match_rect_square}}",
+      "**หมุนและย่อกล้วย** เมื่อหมุน 90° แล้วย่อครึ่งหนึ่ง ระยะจากกล้วยเดิมยังต่ำเพียง {{ch13.match_banana_rotated}}",
+      "**เปลี่ยนรูปทรง** กล้วยกับดาวมีระยะ {{ch13.match_banana_star}} ส่วนวงกลมกับดาวมีระยะ {{ch13.match_circle_star}}"
+    ]
+  },
+  {
+    "type": "code",
+    "title": "`matchShapes` เทียบรูปทรง ส่วน Connected Components นับก้อนใน mask",
+    "src": "NB13 C02,C04,C10,C13,C16,C22,C25,C28",
+    "code": "for label, c in [(\"rectangle (big)\", big_rect), (\"square (small)\", small_sq)]:\n    hu = cv2.HuMoments(cv2.moments(c)).ravel()\n    print(f\"{label:16s} h1 = {hu[0]:.5f}   h2 = {hu[1]:.2e}   h3 = {hu[2]:.2e}\")\n\nn = len(library)\nD = np.zeros((n, n))\nfor i in range(n):\n  for j in range(n):\n    D[i, j] = cv2.matchShapes(library[i][1], library[j][1], cv2.CONTOURS_MATCH_I1, 0)\n\nn_s, lab_s, st_s, cen_s = cv2.connectedComponentsWithStats(bin_shapes, connectivity=8)\nn_b, lab_b, st_b, _ = cv2.connectedComponentsWithStats(b_mask, connectivity=8)\nareas = st_b[1:, cv2.CC_STAT_AREA]\nbig = int((areas > 500).sum())",
+    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nshapes = load(\"bunchofshapes.jpg\")\nshapes_gray = cv2.cvtColor(shapes, cv2.COLOR_BGR2GRAY)\nt_otsu, bin_otsu = cv2.threshold(shapes_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\n_, bin_shapes = cv2.threshold(shapes_gray, 240, 255, cv2.THRESH_BINARY_INV)\ncnt_simple, hier = cv2.findContours(bin_shapes, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n\ncnts = sorted(cnt_simple, key=lambda c: cv2.boundingRect(c)[0])      # เรียงจากซ้ายไปขวา\n\ndef classify(c, eps_frac=0.02):\n    P = cv2.arcLength(c, True)\n    approx = cv2.approxPolyDP(c, eps_frac * P, True)\n    n = len(approx)\n    x, y, w, h = cv2.boundingRect(approx)\n    circ = 4 * np.pi * cv2.contourArea(c) / P ** 2\n    if n == 3:\n        name = \"triangle\"\n    elif n == 4:\n        name = \"square\" if 0.95 <= w / h <= 1.05 else \"rectangle\"\n    elif n > 6 and circ > 0.8:\n        name = \"circle\"\n    else:\n        name = f\"{n}-gon\"\n    return name, approx\nnames = []\nfor i, c in enumerate(cnts):\n    name, approx = classify(c)\n    names.append(name)\n\nstar = load(\"4star.jpg\")\nstar_gray = cv2.cvtColor(star, cv2.COLOR_BGR2GRAY)\n_, star_bin = cv2.threshold(star_gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\nstar_c = max(cv2.findContours(star_bin, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)\ncircle_c = [c for c, n in zip(cnts, names) if n == \"circle\"][0]\n\nbanana = load(\"banana.jpg\")\nb_hsv = cv2.cvtColor(banana, cv2.COLOR_BGR2HSV)\nb_mask = cv2.inRange(b_hsv, (20, 100, 100), (30, 255, 255))\nb_cnts, _ = cv2.findContours(b_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nb_c = max(b_cnts, key=cv2.contourArea)\n\nbig_rect = cnts[0]\nsmall_sq = [c for c, n in zip(cnts, names) if n == \"square\"][0]\ntri = [c for c, n in zip(cnts, names) if n == \"triangle\"][0]\nfor label, c in [(\"rectangle (big)\", big_rect), (\"square (small)\", small_sq)]:\n    hu = cv2.HuMoments(cv2.moments(c)).ravel()\n    print(f\"{label:16s} h1 = {hu[0]:.5f}   h2 = {hu[1]:.2e}   h3 = {hu[2]:.2e}\")\n\nb_rot = cv2.resize(cv2.rotate(b_mask, cv2.ROTATE_90_CLOCKWISE), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_NEAREST)\nb_rot_c = max(cv2.findContours(b_rot, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)\nlibrary = [(\"rect\", big_rect), (\"square\", small_sq), (\"triangle\", tri), (\"circle\", circle_c),\n           (\"star\", star_c), (\"banana\", b_c), (\"banana rot+half\", b_rot_c)]\nn = len(library)\nD = np.zeros((n, n))\n\nfor i in range(n):\n  for j in range(n):\n    D[i, j] = cv2.matchShapes(library[i][1], library[j][1], cv2.CONTOURS_MATCH_I1, 0)\n\nn_s, lab_s, st_s, cen_s = cv2.connectedComponentsWithStats(bin_shapes, connectivity=8)\nprint(f\"bunchofshapes: n = {n_s} (รวมพื้นหลัง) -> วัตถุ {n_s - 1} ชิ้น, findContours EXTERNAL = {len(cnt_simple)}\")\nprint(\"stats [LEFT, TOP, WIDTH, HEIGHT, AREA]:\\n\", st_s[1:])\n\nn_b, lab_b, st_b, _ = cv2.connectedComponentsWithStats(b_mask, connectivity=8)\nareas = st_b[1:, cv2.CC_STAT_AREA]\nbig = int((areas > 500).sum())\nprint(f\"\\nbanana mask: วัตถุ {n_b - 1} ชิ้น พื้นที่ = {sorted(areas.tolist())} -> เหลือ {big} ชิ้นเมื่อคัด AREA > 500\")\n\nprint(f\"กล้วยหมุนและย่อ {D[5, 6]:.4f} | กล้วยกับดาว {D[4, 5]:.4f} | ก้อนกล้วย {n_b - 1} | พื้นที่เกิน 500 เหลือ {big}\")",
+    "post": "กล้วยกับกล้วยที่หมุนและย่อได้ระยะ {{ch13.match_banana_rotated}} ส่วน mask กล้วยมี {{ch13.cc_banana_all}} ก้อน และเหลือ {{ch13.cc_banana_big}} ก้อนเมื่อกรองพื้นที่"
+  },
+  {
+    "type": "explain",
+    "title": "`connectedComponentsWithStats` ให้ทั้งจำนวนก้อนและพื้นที่ของแต่ละก้อน",
+    "src": "NB13 C27,C28,C33,C34",
+    "img": "ch13_connected_components",
+    "steps": [
+      "**ดูภาพรูปทรง** เมื่อข้ามป้ายพื้นหลัง เหลือวัตถุ {{ch13.cc_shapes}} ก้อน แต่ละสีแทนก้อนที่เชื่อมถึงกัน",
+      "**กรองชิ้นเล็ก** mask กล้วยมี {{ch13.cc_banana_all}} ก้อน ใช้พื้นที่มากกว่า 500 พิกเซลเป็นเกณฑ์ เหลือ {{ch13.cc_banana_big}} ก้อน",
+      "**นับขอบทแยง** บนเส้นจาก Canny เมื่อนับเพื่อนบ้าน 4 ทิศ ได้ {{ch13.cc_canny_4conn}} ก้อน เมื่อรวมแนวทแยงเป็น 8 ทิศ ได้ {{ch13.cc_canny_8conn}} ก้อน"
+    ],
+    "post": "ถ้าวัตถุดำอยู่บนพื้นขาว `RETR_EXTERNAL` พบกรอบภาพ {{ch13.pitfall_noninv_n_external}} เส้น ส่วน contour ที่เป็นเส้นมี $m_{00}=0$ ต้องตรวจก่อนหาร"
+  }
 ]
