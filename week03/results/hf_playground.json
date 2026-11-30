@@ -1,0 +1,146 @@
+{
+  "beans_train": 1034,
+  "beans_val": 133,
+  "beans_test": 128,
+  "beans_classes": [
+    "angular_leaf_spot",
+    "bean_rust",
+    "healthy"
+  ],
+  "vit": {
+    "Taj_Mahal.jpg": [
+      [
+        "mosque",
+        0.1482
+      ],
+      [
+        "dome",
+        0.1468
+      ],
+      [
+        "palace",
+        0.0342
+      ]
+    ],
+    "banana.jpg": [
+      [
+        "banana",
+        0.9915
+      ],
+      [
+        "lemon",
+        0.0005
+      ],
+      [
+        "spaghetti squash",
+        0.0005
+      ]
+    ],
+    "balloon.jpg": [
+      [
+        "balloon",
+        0.8931
+      ],
+      [
+        "maraca",
+        0.0455
+      ],
+      [
+        "ping-pong ball",
+        0.0169
+      ]
+    ]
+  },
+  "clip": {
+    "Taj_Mahal.jpg": [
+      [
+        "a famous building",
+        0.9961
+      ],
+      [
+        "a fruit",
+        0.0011
+      ]
+    ],
+    "banana.jpg": [
+      [
+        "a fruit",
+        0.6689
+      ],
+      [
+        "an animal",
+        0.2794
+      ]
+    ],
+    "balloon.jpg": [
+      [
+        "a balloon",
+        0.98
+      ],
+      [
+        "a car",
+        0.0071
+      ]
+    ]
+  },
+  "detect_image": "football_teamplay.jpeg",
+  "detect_found": [
+    "car",
+    "person",
+    "sports ball"
+  ],
+  "whisper_seconds": 13.0,
+  "whisper_text": "I have a dream that one day this nation will rise up and live out the true meaning of its creed.",
+  "vit_params": 86567656,
+  "vit_logits_shape": [
+    1,
+    1000
+  ],
+  "vit_manual_label": "mosque",
+  "vit_manual_prob": 0.1482,
+  "whisper_large_text": "I have a dream that one day this nation will rise up and live out the true meaning of its creed.",
+  "gpu_name": "NVIDIA GeForce RTX 5090",
+  "gpu_total_gb": 31.8,
+  "bench": [
+    {
+      "model": "google/vit-base-patch16-224",
+      "task": "image-classification",
+      "params_million": 86.6,
+      "dtype": "float32",
+      "peak_vram_gb": 0.36,
+      "ms_per_call": 12.8
+    },
+    {
+      "model": "openai/clip-vit-base-patch32",
+      "task": "zero-shot-image-classification",
+      "params_million": 151.3,
+      "dtype": "float32",
+      "peak_vram_gb": 0.6,
+      "ms_per_call": 14.0
+    },
+    {
+      "model": "hustvl/yolos-tiny",
+      "task": "object-detection",
+      "params_million": 6.5,
+      "dtype": "float32",
+      "peak_vram_gb": 0.07,
+      "ms_per_call": 8.5
+    },
+    {
+      "model": "openai/whisper-small",
+      "task": "automatic-speech-recognition",
+      "params_million": 241.7,
+      "dtype": "float32",
+      "peak_vram_gb": 1.52,
+      "ms_per_call": 390.6
+    },
+    {
+      "model": "openai/whisper-large-v3",
+      "task": "automatic-speech-recognition",
+      "params_million": 1543.5,
+      "dtype": "float16",
+      "peak_vram_gb": 4.11,
+      "ms_per_call": 1084.9
+    }
+  ]
+}
