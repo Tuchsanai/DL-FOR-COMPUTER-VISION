@@ -143,6 +143,8 @@ def render(chapter, s, blocks, copies, notebook, chapter_title, ending_topics):
         body.append('<p class="eqlead">' + E.inline(s["lead"]) + "</p>")
     if kind == "figure":
         body.append(figure_body(s))
+        if "formulas" in s:
+            body.append(E.eqbox(s["formulas"]))
     elif kind == "derivation":
         loss, derivative = s["formulas"]
         body.append('<div style="display:flex;align-items:center;gap:2em;color:var(--navy)">'

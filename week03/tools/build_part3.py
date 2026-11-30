@@ -52,16 +52,31 @@ body[data-part="3"] { --mono:'JetBrains Mono','IBM Plex Sans Thai',monospace; }
 .ex:has(.native-picture)>.fig { flex:0 1 810px; }
 .fig .native-picture { max-width:min(100%, calc(var(--native-width) / var(--stage-upscale, 1))); }
 #lb>.native-picture { width:min(100%, var(--native-width)); }
-.hub-search { display:grid; grid-template-columns:1.35fr 1fr; gap:30px; align-items:center; }
+.screen-details { flex:1; display:grid; grid-template-columns:minmax(0,800px) minmax(0,1fr);
+  align-content:center; align-items:center; gap:.7em 42px; }
+.screen-detail { display:grid; justify-items:center; gap:8px; margin:0; }
+.screen-detail .fig { width:100%; container-type:normal; }
+.screen-detail figcaption { color:var(--navy); font-size:1em; font-weight:600; }
+.screen-details .crop { width:var(--native-width); }
+.screen-details .stp { align-items:baseline; padding:.65em 0; }
+.screen-details .stp:nth-child(2) { border-top:0; }
+.plot-panels { flex:1; min-height:0; display:grid; place-items:center; container-type:size; }
+.plot-panels>div { display:grid; aspect-ratio:var(--aspect); width:min(100cqw,calc(100cqh * var(--aspect))); }
+.plot-panels .crop { border-radius:0; }
+.body:has(.plot-panels) { gap:8px; }
+.body:has(.plot-panels) .wsteps,.body:has(.plot-panels) .note.eye { font-size:.88em; }
+.hub-search { display:grid; grid-template-columns:minmax(496px,1fr) 2fr; gap:28px; align-items:start; }
 .hub-search>div { min-width:0; }
-.hub-search pre.code { margin:.35em 0 .7em; }
-.hub-search pre.code .t { white-space:pre-wrap; overflow-wrap:anywhere; }
+.hub-search pre.code { margin:.35em 0 .7em; font-size:16.5px; padding-top:2.45rem; }
+.hub-search pre.code .t { display:block; white-space:pre; }
+.hub-search .note { margin-top:.9em; }
 .hub-search .table-scroll { font-size:.88em; }
 .hub-search .table-scroll code { overflow-wrap:anywhere; }
 .hub-search .eqlead { margin-bottom:.35em; }
 .body .wsteps .stp { margin:0; }
 .body .wsteps { font-size:.95em; }
 body[data-part="3"] .body>pre.code .t { white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; }
+.body>pre.code:has([data-full="code-B"],[data-full="code-C3"]) { font-size:.65em; }
 .follow-row { display:flex; align-items:center; justify-content:space-between; gap:1em; }
 .follow-row .copy.big { font-size:16px; }
 .note.result a { color:var(--navy); }
@@ -172,12 +187,15 @@ def badge(topic):
     return f'<a class="notebook-link" href="{path}" target="_blank" rel="noopener">{label}</a>'
 
 
+def step(number, line):
+    return f'<div class="stp"><span class="n">{number}</span><span>{E.inline(line)}</span></div>'
+
+
 def steps(lines, wide=False):
     style = "wsteps fitbox" if wide else "side fitbox"
     columns = f' style="--cols:{len(lines)}"' if wide else ""
     return f'<div class="{style}"{columns}>' + "".join(
-        f'<div class="stp"><span class="n">{i}</span><span>{E.inline(line)}</span></div>'
-        for i, line in enumerate(lines, 1)
+        step(i, line) for i, line in enumerate(lines, 1)
     ) + "</div>"
 
 
@@ -208,9 +226,26 @@ def picture(spec):
 
 
 def figure(spec):
-    wide = spec.get("layout") == "wide"
+    layout = spec.get("layout")
+    if layout == "details":
+        rows = "".join(
+            '<figure class="screen-detail">' + picture(img) +
+            f'<figcaption>{E.inline(label)}</figcaption></figure>' + step(i, line)
+            for i, (img, label, line) in
+            enumerate(zip(spec["images"], spec["labels"], spec["steps"], strict=True), 1)
+        )
+        return f'<div class="screen-details fitbox">{rows}</div>'
+    wide = layout in ("wide", "panels")
     pictures = "".join(picture(img) for img in spec["images"])
-    if len(spec["images"]) > 1:
+    if layout == "panels":
+        # Show the parallel plots at one scale. The model names on the first
+        # y-axis apply to the same rows in the other two panels.
+        height, = {img["crop"][3] for img in spec["images"]}
+        widths = [img["crop"][2] for img in spec["images"]]
+        cols = " ".join(f"{w}fr" for w in widths)
+        pictures = (f'<div class="plot-panels"><div style="--aspect:{sum(widths)/height:.8f};'
+                    f'grid-template-columns:{cols}">{pictures}</div></div>')
+    elif len(spec["images"]) > 1:
         pictures = f'<div class="media-pair">{pictures}</div>'
     content = pictures + steps(spec["steps"], wide)
     return content if wide else f'<div class="ex">{content}</div>'
@@ -264,6 +299,7 @@ def render(spec, headings, code, tables, facts, last):
                 f'<p class="hint">โน้ตบุ๊กประจำบท &nbsp; <a href="{NOTEBOOK}" target="_blank" rel="noopener">'
                 f'{NOTEBOOK}</a></p></div></section>')
     body = []
+    note = E.note(spec["note"][1], label=html.escape(spec["note"][0])) if "note" in spec else ""
     if "lead" in spec:
         body.append('<p class="eqlead">' + E.inline(spec["lead"]) + "</p>")
     if kind == "figure":
@@ -272,9 +308,10 @@ def render(spec, headings, code, tables, facts, last):
         if topic == "A":
             results = teaching_table({"table_source": "โมเดลในผลค้นหา A2"}, tables, facts)
             body.append('<div class="hub-search"><div><p class="eqlead"><b>A1</b> ตรวจว่าพบตัวแปร</p>'
-                        + code_block("A1", code) + '<p class="eqlead"><b>A2</b> ค้นตามประเภทงาน</p>'
-                        + code_block("A2", code) + '</div><div><p class="eqlead"><b>ผลของ A2</b> · Image Classification</p>'
+                        + code_block("A1", code) + note + '</div><div><p class="eqlead"><b>A2</b> ค้นตามประเภทงาน</p>'
+                        + code_block("A2", code) + '<p class="eqlead"><b>ผลของ A2</b> · Image Classification</p>'
                         + results + '</div></div>')
+            note = ""
         else:
             if topic == "C4":
                 body.append(code_block("C4-setup", code))
@@ -288,9 +325,8 @@ def render(spec, headings, code, tables, facts, last):
         raise ValueError(f"Unknown slide type {kind}")
     if "quote" in spec:
         body.append(f'<blockquote class="transcript" lang="en">{html.escape(facts[spec["quote"]])}</blockquote>')
-    if "note" in spec:
-        label, text = spec["note"]
-        body.append(E.note(text, label=html.escape(label)))
+    if note:
+        body.append(note)
     if "after" in spec:
         body.append('<p class="eqlead">' + E.inline(spec["after"]) + "</p>")
     if last:
@@ -340,9 +376,9 @@ def build():
         raise ValueError("Check the stage scaling in Part 1")
     footer = footer.replace(old_fit, "const ratio=" + scale + "; deck.style.transform='scale('+ratio+')';"
                             "deck.style.setProperty('--stage-upscale',Math.max(1,ratio));")
-    # Keep the original keyboard, focus and zoom behavior. For an excerpt,
-    # zoom the same source rectangle, including on slides that share an image.
-    zoom = """const crop=im.closest('.crop');
+    # Open each excerpt at its own source rectangle. Parallel plots share a
+    # y-axis, so opening any panel shows the full chart with all model names.
+    zoom = """const crop=im.closest('.plot-panels') ? null : im.closest('.crop');
     const prior=lb.querySelector('.crop'); if(prior) prior.remove();
     lbi.hidden=!!crop;
     if(crop){

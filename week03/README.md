@@ -8,10 +8,10 @@
 
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
-| [ชุดที่ 1 · Gradients & Networks](week03_Part1_Gradients_Networks_Slides.html) | 62 | Gradient Descent และเครื่องมือ optimization [ชุด 1 · หน้า 2](week03_Part1_Gradients_Networks_Slides.html#2) · จาก nn.Linear สู่โครงข่ายและปัญหาเมื่อเพิ่มชั้น [ชุด 1 · หน้า 30](week03_Part1_Gradients_Networks_Slides.html#30) |
+| [ชุดที่ 1 · Gradients & Networks](week03_Part1_Gradients_Networks_Slides.html) | 63 | Gradient Descent และเครื่องมือ optimization [ชุด 1 · หน้า 2](week03_Part1_Gradients_Networks_Slides.html#2) · จาก nn.Linear สู่โครงข่ายและปัญหาเมื่อเพิ่มชั้น [ชุด 1 · หน้า 30](week03_Part1_Gradients_Networks_Slides.html#30) |
 | [ชุดที่ 2 · Data, Training & CNN](week03_Part2_Data_CNN_Slides.html) | 79 | ข้อมูล [ชุด 2 · หน้า 5](week03_Part2_Data_CNN_Slides.html#5) · การฝึกและวัดผล [ชุด 2 · หน้า 29](week03_Part2_Data_CNN_Slides.html#29) · CNN [ชุด 2 · หน้า 48](week03_Part2_Data_CNN_Slides.html#48) · การบ้าน [ชุด 2 · หน้า 73](week03_Part2_Data_CNN_Slides.html#73) |
 | [ชุดที่ 3 · Hugging Face](week03_Part3_HuggingFace_Slides.html) | 36 | เดินดูหน้าเว็บ สมัครและ token เรียกโมเดลด้วย `pipeline` และโมเดลขนาดใดที่ GPU รันไหว คู่กับ [คู่มือ Hugging Face](huggingface/README.md) |
-| **รวม** | **177** | |
+| **รวม** | **178** | |
 
 ## แผนที่ไฟล์ใน week03/
 

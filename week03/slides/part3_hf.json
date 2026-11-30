@@ -16,11 +16,17 @@
   },
   {
     "section": 2, "type": "figure", "title": "หน้าแรกให้ค้นตามชื่อหรือเลือกประเภทคลัง",
-    "images": [{"src": "images/hf/hub_02_home.png", "crop": [18, 0, 766, 320], "alt": "ส่วนบนของหน้าแรก เห็นช่องค้นหา ทางเข้าคลังทั้งสาม และพาดหัวของชุมชน"}],
+    "layout": "details", "lead": "ตามแถบด้านบนของหน้าแรกจากซ้ายไปขวา",
+    "labels": ["Search models, datasets, users…", "Models · Datasets", "Spaces"],
+    "images": [
+      {"src": "images/hf/hub_02_home.png", "crop": [0, 0, 800, 44], "alt": "แถบด้านบนของหน้าแรก มีช่องค้นหาถัดจากโลโก้และทางเข้า Models, Datasets และ Spaces"},
+      {"src": "images/hf/hub_02_home.png", "crop": [124, 0, 346, 40], "alt": "ลิงก์ Models และ Datasets ถัดจากช่องค้นหา"},
+      {"src": "images/hf/hub_02_home.png", "crop": [410, 0, 114, 40], "alt": "ลิงก์ Spaces ถัดจาก Datasets"}
+    ],
     "steps": [
-      "ถ้ารู้ชื่อคลังแล้ว ให้พิมพ์ใน **ช่องค้นหา** ถัดจากโลโก้ Hugging Face",
-      "มองถัดไปทางขวา เลือก **Models** เมื่อต้องการโมเดล หรือ **Datasets** เมื่อต้องการข้อมูล",
-      "เลือก **Spaces** บนแถบเดียวกันเมื่อต้องการทดลองแอปผ่านเว็บ"
+      "ถ้ารู้ชื่อคลัง ให้พิมพ์ชื่อลงใน **ช่องค้นหา** ถัดจากโลโก้ Hugging Face",
+      "ถัดจากช่องค้นหา เลือก **Models** เพื่อหาโมเดล หรือ **Datasets** เพื่อหาตัวอย่างข้อมูล",
+      "ลิงก์ **Spaces** ถัดจาก Datasets พาไปยังแอปสาธิตที่ทดลองได้ในเบราว์เซอร์"
     ]
   },
   {
@@ -45,13 +51,18 @@
   },
   {
     "section": 2, "type": "figure", "title": "อ่าน Model Card (หน้าคำอธิบายโมเดล) ของ Whisper ก่อนเรียกใช้",
-    "images": [{"src": "images/hf/hub_04_model_card_whisper.jpg", "crop": [24, 51, 755, 262], "alt": "หัวคลัง Whisper Small มีป้ายงาน ไลบรารี ใบอนุญาต แท็บไฟล์ ปุ่มเรียกใช้ และขนาดโมเดล"}],
-    "steps": [
-      "แถบป้ายใต้ชื่อคลังทางซ้ายบอกงาน ไลบรารี และใบอนุญาตของโมเดล",
-      "แถวถัดลงมา แท็บไฟล์อยู่ทางซ้าย ส่วนปุ่มเข้มขวาสุดเปิดตัวอย่างการเรียกใช้",
-      "คอลัมน์ขวาวางยอดดาวน์โหลดไว้ข้างกราฟสีม่วง และขนาดโมเดลไว้ใต้กราฟ"
+    "layout": "details",
+    "labels": ["Automatic Speech Recognition · Transformers · apache-2.0", "Files and versions · Use this model", "Downloads last month · Model size"],
+    "images": [
+      {"src": "images/hf/hub_04_model_card_whisper.jpg", "crop": [24, 51, 685, 76], "alt": "ป้ายงาน ไลบรารี และใบอนุญาตใต้ชื่อคลัง openai/whisper-small"},
+      {"src": "images/hf/hub_04_model_card_whisper.jpg", "crop": [24, 130, 755, 36], "alt": "แถวแท็บมี Files and versions ทางซ้ายและปุ่ม Use this model ทางขวา"},
+      {"src": "images/hf/hub_04_model_card_whisper.jpg", "crop": [475, 174, 305, 105], "alt": "ยอดดาวน์โหลดข้างกราฟสีม่วงและ Model size ใต้กราฟ"}
     ],
-    "note": ["Whisper Small", "งาน Automatic Speech Recognition คือการถอดเสียง รุ่นนี้ใช้กับ Transformers และมีใบอนุญาต `apache-2.0` เปิด Files and versions เพื่อดูไฟล์ หรือ Use this model เพื่อดูวิธีเรียก"]
+    "steps": [
+      "อ่านป้ายใต้ชื่อคลัง **Whisper Small** เพื่อดูว่างานคือการถอดเสียง ใช้ไลบรารีใด และมีใบอนุญาตอะไร",
+      "แถวถัดลงมา **แท็บทางซ้าย** เปิดรายการไฟล์ ส่วน **ปุ่มเข้มทางขวา** เปิดตัวอย่างวิธีเรียกโมเดล",
+      "ในคอลัมน์ขวา อ่าน **ยอดดาวน์โหลด** ข้างกราฟสีม่วง แล้วดู **จำนวนพารามิเตอร์** ใต้กราฟ"
+    ]
   },
   {
     "section": 2, "type": "figure", "title": "ใช้ตัวกรองงานในหน้า Datasets เพื่อหาภาพพร้อมป้ายกำกับ",
@@ -69,7 +80,8 @@
   {
     "section": 2, "type": "figure", "title": "อ่าน Dataset Card แล้วดูภาพกับป้ายกำกับในแถวเดียวกัน",
     "images": [
-      {"src": "images/hf/p3/hf_02_beans_card.png", "crop": [132, 126, 1262, 671], "share": 2.5, "alt": "หัวคลัง beans แท็บ Dataset card ตัวเลือก split train และหัวคอลัมน์ image กับ labels ใน Dataset Viewer"},
+      {"src": "images/hf/p3/hf_02_beans_card.png", "crop": [132, 126, 1388, 294], "share": 1.06, "alt": "หัวคลัง beans พร้อมป้าย Sub-tasks เต็มคำและแท็บ Dataset card"},
+      {"src": "images/hf/p3/hf_02_beans_card.png", "crop": [132, 430, 1262, 367], "share": 1.48, "alt": "ตัวเลือก split train และหัวคอลัมน์ image กับ labels ใน Dataset Viewer"},
       {"src": "images/hf/p3/hf_02b_beans_viewer.png", "crop": [0, 0, 541, 190], "alt": "สองแถวของ Viewer ที่เห็นภาพใบถั่วกับป้าย angular_leaf_spot ของแต่ละภาพ"}
     ],
     "steps": [
@@ -80,11 +92,17 @@
   },
   {
     "section": 2, "type": "figure", "title": "เปิด Space เพื่อทดลองแอปในเบราว์เซอร์",
-    "images": [{"src": "images/hf/p3/hub_05_spaces.jpg", "crop": [25, 48, 748, 239], "alt": "หน้าค้นหา Spaces แถบประเภทงาน และชื่อแอปในส่วน Spaces of the week"}],
+    "layout": "details",
+    "labels": ["Spaces", "Object Detection", "Spaces of the week"],
+    "images": [
+      {"src": "images/hf/p3/hub_05_spaces.jpg", "crop": [24, 48, 752, 82], "alt": "ชื่อ Spaces เหนือช่องค้นหาของไดเรกทอรีแอป"},
+      {"src": "images/hf/p3/hub_05_spaces.jpg", "crop": [515, 132, 214, 44], "alt": "ไอคอน Object Detection ระหว่าง Music Generation กับ Text Analysis ในแถวประเภทงาน"},
+      {"src": "images/hf/p3/hub_05_spaces.jpg", "crop": [24, 190, 752, 99], "alt": "ชื่อ Spaces of the week เหนือแถวแผงสีของแอปสาธิต"}
+    ],
     "steps": [
-      "ใต้หัวข้อ **Spaces** มีช่องค้นหา ใช้หาแอปที่ตรงกับงานที่สนใจ",
-      "แถวไอคอนใต้ช่องค้นหาจัดแอปตามประเภทงาน เช่น งานตรวจจับวัตถุอยู่ทางขวาของแถว",
-      "เลือกแอปจากแผงสีด้านล่างในส่วน **Spaces of the week** แล้วลองอินพุตที่แอปรองรับ"
+      "พิมพ์งานที่สนใจใน **ช่องค้นหา** ใต้ชื่อหน้า เพื่อหาแอปที่จะทดลอง",
+      "มองทางขวาของแถวไอคอนใต้ช่องค้นหา เลือก **รูปกรอบ** ระหว่าง Music Generation กับ Text Analysis เพื่อหาแอปตรวจจับวัตถุ",
+      "เลือกแอปจาก **แผงสี** ใต้หัวข้อนี้ แล้วลองส่งภาพ เสียง หรือข้อความตามที่แอปรองรับ"
     ]
   },
   {
@@ -124,7 +142,7 @@
   },
   {
     "section": 4, "type": "figure", "title": "เลือกสิทธิ์ของ access token ตามงานที่โปรแกรมต้องทำ",
-    "images": [{"src": "images/hf/hf_07_fine_grained_tokens.png", "crop": [310, 10, 812, 475], "alt": "ย่อหน้าสามข้อในเอกสาร เรียงจาก fine-grained ไป read และ write"}],
+    "images": [{"src": "images/hf/hf_07_fine_grained_tokens.png", "crop": [290, 10, 870, 475], "alt": "ย่อหน้าสามข้อในเอกสาร เรียงจาก fine-grained ไป read และ write"}],
     "steps": [
       "**Fine-grained** ในย่อหน้าแรกจำกัดได้ทั้งคลังและการกระทำ เหมาะเมื่อโน้ตบุ๊กต้องอ่านเฉพาะคลังที่เลือก",
       "**Read** ในย่อหน้ากลางใช้ดาวน์โหลดจากคลังที่บัญชีมีสิทธิ์อ่าน",
@@ -154,12 +172,12 @@
   },
   {
     "section": 4, "topic": "A", "type": "code", "title": "ตรวจ HF_TOKEN แล้วค้นโมเดลแบบเดียวกับหน้า Models",
-    "lead": "รันเซลล์เตรียมเครื่องมือใน Jupyter ก่อน ส่วน A1 ตรวจตัวแปรแวดล้อม ส่วน A2 ใช้ HfApi กรองประเภทงานและเรียงตามยอดดาวน์โหลด",
-    "note": ["ผลจาก A1", "`True` บอกเพียงว่า `HF_TOKEN` มีค่า ส่วน B ยังเตือนว่าส่งคำขอแบบไม่ยืนยันตัวตน ตัวอย่างดาวน์โหลดได้เพราะใช้คลังสาธารณะ"]
+    "lead": "รันเซลล์เตรียมเครื่องมือเพื่อนำเข้า `os` ก่อน A1 จากนั้น A2 ใช้ HfApi กรองประเภทงานและเรียงตามยอดดาวน์โหลด",
+    "note": ["ผลจาก A1", "`True` บอกเพียงว่า `HF_TOKEN` มีค่า ยังยืนยันไม่ได้ว่าไลบรารีใช้ค่านี้สำเร็จ เมื่อโหลดข้อมูลในส่วน B หน้าถัดไป อาจเห็นคำเตือนว่าคำขอไม่ได้ยืนยันตัวตน ตัวอย่างยังดาวน์โหลดได้เพราะใช้คลังสาธารณะ"]
   },
   {
     "section": 5, "topic": "B", "type": "code", "title": "โหลด beans แล้วเลือก split ก่อนอ่านหนึ่งแถว",
-    "lead": "`load_dataset` คืน `DatasetDict` เมื่อเลือกแถวแรกของ `train` จะได้ `dict` ที่มี `image_file_path`, `image` และ `labels` เหมือนใน Viewer",
+    "lead": "`load_dataset` คืน `DatasetDict` (ชุดข้อมูลที่แยกตามชื่อ split) เมื่อเลือกแถวแรกของ `train` จะได้ `dict` ที่มี `image_file_path`, `image` และ `labels` เหมือนใน Viewer",
     "note": ["ลองกับแถวแรก", "`names[row[\"labels\"]]` ให้ชื่อ `angular_leaf_spot` ส่วน `row[\"image\"]` คือภาพใบเดียวกัน เมื่อใช้ DataLoader (ตัวรวมตัวอย่างเป็นแบตช์) ให้ภาพและป้ายกำกับยังเรียงคู่กัน"]
   },
   {
@@ -190,11 +208,11 @@
     "section": 6, "topic": "C1", "type": "figure", "layout": "wide", "title": "ViT ให้คะแนน mosque กับ dome ใกล้กันในภาพทัชมาฮาล",
     "images": [{"src": "images/results/hf_vit_top3.png", "alt": "ภาพทัชมาฮาล กล้วย และลูกโป่ง พร้อมชื่อและคะแนนสามอันดับเหนือแต่ละภาพ"}],
     "steps": [
-      "เหนือภาพทัชมาฮาล **{vit[Taj_Mahal.jpg][0][0]}** อยู่ก่อน **{vit[Taj_Mahal.jpg][1][0]}** แต่คะแนนที่ปัดแล้วแสดง {vit[Taj_Mahal.jpg][0][1]:.2f} เท่ากัน",
-      "ภาพกลางมี **{vit[banana.jpg][0][0]} {vit[banana.jpg][0][1]:.2f}** อยู่บรรทัดแรก สูงกว่าอีกสองคลาสชัดเจน",
-      "ภาพขวามี **{vit[balloon.jpg][0][0]} {vit[balloon.jpg][0][1]:.2f}** อยู่เหนือ maraca และ ping-pong ball"
+      "เหนือภาพซ้าย **{vit[Taj_Mahal.jpg][0][0]}** และ **{vit[Taj_Mahal.jpg][1][0]}** แสดง {vit[Taj_Mahal.jpg][0][1]:.2f} เท่ากันหลังปัดเศษ",
+      "อันดับแรกของภาพกลางคือ **{vit[banana.jpg][0][0]} {vit[banana.jpg][0][1]:.2f}**",
+      "อันดับแรกของภาพขวาคือ **{vit[balloon.jpg][0][0]} {vit[balloon.jpg][0][1]:.2f}**"
     ],
-    "note": ["คะแนนจากเซลล์ C1", "mosque {vit[Taj_Mahal.jpg][0][1]:.4f} กับ dome {vit[Taj_Mahal.jpg][1][1]:.4f} ต่างกันเล็กน้อย ส่วน banana ได้ {vit[banana.jpg][0][1]:.4f} และ balloon ได้ {vit[balloon.jpg][0][1]:.4f}"],
+    "note": ["คะแนนจากเซลล์ C1", "mosque {vit[Taj_Mahal.jpg][0][1]:.4f} สูงกว่า dome {vit[Taj_Mahal.jpg][1][1]:.4f} ส่วน banana ได้ {vit[banana.jpg][0][1]:.4f} และ balloon ได้ {vit[balloon.jpg][0][1]:.4f}"],
     "output": "vit"
   },
   {
@@ -209,8 +227,8 @@
   },
   {
     "section": 6, "topic": "C3", "type": "code", "title": "ให้ YOLOS หาทั้งชนิดและตำแหน่งของวัตถุ",
-    "lead": "ส่งภาพให้ตัวตรวจจับ แล้วเก็บเฉพาะกรอบที่มีคะแนนตั้งแต่ 0.7 ขึ้นไป",
-    "note": ["อ่านผลพิมพ์", "รอบนี้ได้ {detect_count} กรอบและชื่อคลาส car, person, sports ball ส่วน `box` ให้พิกัดพิกเซล `xmin, ymin` ของมุมซ้ายบน และ `xmax, ymax` ของมุมขวาล่าง"]
+    "lead": "ใช้ `pipeline` และ `photos` จาก C1 (หน้า 21) ในเคอร์เนลเดิม แล้วเก็บกรอบที่ได้คะแนนตั้งแต่ 0.7 ขึ้นไป",
+    "note": ["อ่านผลพิมพ์", "พบ {detect_count} กรอบจากสามคลาส car, person และ sports ball ตอนวาดกรอบ โน้ตบุ๊กอ่านคีย์ `box` ของแต่ละรายการใน `found` เพื่อหาพิกัดพิกเซลมุมซ้ายบน (`xmin`, `ymin`) และมุมขวาล่าง (`xmax`, `ymax`)"]
   },
   {
     "section": 6, "topic": "C3", "type": "figure", "title": "YOLOS ให้คะแนน car 0.80 ทั้งที่ภาพฟุตบอลไม่มีรถ",
@@ -263,7 +281,7 @@
     "formula": "M_{\\mathrm{weights}} \\approx N_{\\mathrm{params}} \\times b",
     "equation_label": "หน่วยความจำของน้ำหนัก (ไบต์) ≈ จำนวนพารามิเตอร์ × ไบต์ต่อพารามิเตอร์",
     "steps": [
-      "**N** คือจำนวนพารามิเตอร์ อ่านได้จาก Model size ใน Model Card",
+      "**N<sub>params</sub>** คือจำนวนพารามิเตอร์ อ่านได้จาก Model size ใน Model Card",
       "**b** คือจำนวนไบต์ต่อพารามิเตอร์ ชนิดตัวเลขที่เลือกเป็นตัวกำหนดค่านี้",
       "คูณจำนวนทั้งสองเข้าด้วยกัน ด้านซ้ายของสมการคือหน่วยความจำโดยประมาณที่ใช้เก็บน้ำหนัก"
     ],
@@ -276,14 +294,19 @@
     "note": ["เทียบสองคอลัมน์ GB", "ยอดสูงสุดเกินค่าประมาณจากน้ำหนักทุกแถว วัดยอดเดียวตั้งแต่โหลดจนทำนายจบ จึงระบุขั้นที่ทำให้เกิดส่วนต่างไม่ได้ ทั้งสองคอลัมน์หารไบต์ด้วย `1024**3` (GiB)"]
   },
   {
-    "section": 8, "topic": "E", "type": "figure", "layout": "wide", "title": "ทั้งห้าโมเดลรันได้บน RTX 5090 กับอินพุตที่ทดสอบ",
-    "images": [{"src": "images/results/hf_model_budget.png", "alt": "กราฟแท่งสามชุดของห้าโมเดล จากซ้ายคือพารามิเตอร์ VRAM สูงสุด และเวลาต่อครั้ง"}],
-    "steps": [
-      "**พารามิเตอร์** แท่งล่างสุดยาวที่สุด มี {bench[4][params_million]:,.1f} ล้านตัว",
-      "**VRAM สูงสุด** แท่งของ Whisper Large V3 อยู่ที่ {bench[4][peak_vram_gb]:.2f} GB",
-      "**เวลาต่อครั้ง** Whisper สองรุ่นใช้ {bench[3][ms_per_call]:.1f} และ {bench[4][ms_per_call]:.1f} ms ตามลำดับ"
+    "section": 8, "topic": "E", "type": "figure", "title": "ทั้งห้าโมเดลรันได้บน RTX 5090 กับอินพุตที่ทดสอบ",
+    "layout": "panels",
+    "images": [
+      {"src": "images/results/hf_model_budget.png", "crop": [0, 0, 614, 457], "alt": "ชื่อห้าโมเดลและกราฟจำนวนพารามิเตอร์ หน่วยล้านตัว"},
+      {"src": "images/results/hf_model_budget.png", "crop": [811, 0, 411, 457], "alt": "VRAM สูงสุด หน่วย GB เรียงโมเดลตามแถวของกราฟซ้าย"},
+      {"src": "images/results/hf_model_budget.png", "crop": [1418, 0, 417, 457], "alt": "เวลาต่อครั้ง หน่วย ms เรียงโมเดลตามแถวของกราฟซ้าย"}
     ],
-    "note": ["อ่านผลของรอบนี้", "Large V3 แบบ `float16` ใช้ {bench[4][peak_vram_gb]:.2f} จาก {gpu_total_gb:.1f} GB กับคลิป {whisper_seconds:.1f} วินาที เวลาเกี่ยวข้องกับชนิดงานด้วย ViT ประมวลผลภาพครั้งเดียว ส่วน Whisper สร้างทีละคำย่อย (token ของข้อความ) ทั้งสองรุ่นถอดได้ประโยคเดียวกัน"]
+    "steps": [
+      "**พารามิเตอร์** แถวล่างสุดมี {bench[4][params_million]:,.1f} ล้านตัว",
+      "**VRAM สูงสุด** แถวเดียวกันใช้ {bench[4][peak_vram_gb]:.2f} GB",
+      "**เวลาต่อครั้ง** Whisper สองรุ่นใช้ {bench[3][ms_per_call]:.1f} และ {bench[4][ms_per_call]:.1f} ms"
+    ],
+    "note": ["อ่านตามชื่อโมเดลทางซ้าย", "Large V3 แบบ `float16` ใช้ {bench[4][peak_vram_gb]:.2f} จาก {gpu_total_gb:.1f} GB กับคลิป {whisper_seconds:.1f} วินาที ViT ประมวลผลภาพครั้งเดียว ส่วน Whisper สร้างทีละคำย่อย (token ของข้อความ) ทั้งสองรุ่นถอดได้ประโยคเดียวกัน"]
   },
   {
     "section": 9, "type": "table", "title": "ไล่หาสาเหตุจากอาการที่เห็นในโน้ตบุ๊ก",
