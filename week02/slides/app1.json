@@ -1,71 +1,74 @@
 [
- {
-  "type": "explain",
-  "title": "สีแดงอยู่สองปลายของ Hue จึงต้องรวมหน้ากากก่อนปิดรูและลบจุดรบกวน",
-  "img": "app1_red_mask_ranges",
-  "steps": [
-   "**ช่วง Hue 0–10** ได้ {{app1.px_red_range1:,d}} พิกเซล",
-   "**ช่วง Hue 165–179** ได้ {{app1.px_red_range2:,d}} พิกเซล",
-   "**รวมสองช่วง** ได้ {{app1.px_red_raw:,d}} พิกเซล",
-   "**ปิดรูแล้วลบจุด** เหลือ {{app1.px_red_clean:,d}} พิกเซล"
-  ],
-  "src": "App1 C04,C06,C07",
-  "post": "ใช้ `cv2.bitwise_or` รวมสีแดง แล้วใช้วงรี 7×7 ทำ `MORPH_CLOSE` ตามด้วย `MORPH_OPEN`"
- },
- {
-  "type": "explain",
-  "title": "หน้ากากสีแดงใช้ทั้งตัดลูกโป่งออกจากพื้นหลังและวัดขนาด",
-  "img": "app1_heart_segmented",
-  "steps": [
-   "**หาเส้นขอบนอก** ใช้โหมด `RETR_EXTERNAL`",
-   "**ตัดพื้นหลัง** `cv2.bitwise_and` เก็บพิกเซลใต้หน้ากาก",
-   "**กรองพื้นที่** `cv2.contourArea` ≥ 4,000 พิกเซล² เหลือ {{app1.n_red}} ชิ้น"
-  ],
-  "src": "App1 C08,C09",
-  "post": "`cv2.findContours` ให้เส้นขอบที่ล้อมพื้นที่ {{app1.red_largest_area:,.1f}} พิกเซล² และยาว {{app1.red_largest_perimeter:,.1f}} พิกเซล"
- },
- {
-  "type": "code",
-  "title": "ฟังก์ชัน count_balloons_by_color ใช้เกณฑ์พื้นที่เดียวกันกับทุกสี",
-  "code": "hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nkernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))\nsegmented_red = cv2.bitwise_and(img, img, mask=mask_red_clean)\ndef count_balloons_by_color(hsv_img):\n    for cname, spec in color_specs.items():\n        m = np.zeros(hsv_img.shape[:2], dtype=np.uint8)\n        for lo, hi in spec[\"ranges\"]:\n            m = cv2.bitwise_or(m, cv2.inRange(hsv_img, np.array(lo), np.array(hi)))\n        raw_px[cname] = int(cv2.countNonZero(m))\n        mc = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kernel)\n        mc = cv2.morphologyEx(mc, cv2.MORPH_OPEN, kernel)\n        clean_px[cname] = int(cv2.countNonZero(mc))\n        cnts, _ = cv2.findContours(mc, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n        valid = [c for c in cnts if cv2.contourArea(c) >= MIN_AREA]\n        valid = sorted(valid, key=cv2.contourArea, reverse=True)\n        masks[cname] = mc\n        counts[cname] = len(valid)\n        areas[cname] = [float(cv2.contourArea(c)) for c in valid]\n        boxes[cname] = [cv2.boundingRect(c) for c in valid]\n    return masks, counts, areas, boxes, raw_px, clean_px",
-  "copy_code": "import cv2\nimport numpy as np\n\nimg = cv2.imread(\"../../images/balloon.jpg\")\n\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n\nlower_red1 = np.array([0, 80, 70])\nupper_red1 = np.array([10, 255, 255])\nlower_red2 = np.array([165, 80, 70])\nupper_red2 = np.array([179, 255, 255])\n\nmask_r1 = cv2.inRange(hsv, lower_red1, upper_red1)\nmask_r2 = cv2.inRange(hsv, lower_red2, upper_red2)\nmask_red_raw = cv2.bitwise_or(mask_r1, mask_r2)\n\nkernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))\nmask_red_closed = cv2.morphologyEx(mask_red_raw, cv2.MORPH_CLOSE, kernel)\nmask_red_clean = cv2.morphologyEx(mask_red_closed, cv2.MORPH_OPEN, kernel)\n\nsegmented_red = cv2.bitwise_and(img, img, mask=mask_red_clean)\n\ncolor_specs = {\n    \"red\": {\n        \"ranges\": [((0, 80, 70), (10, 255, 255)), ((165, 80, 70), (179, 255, 255))],\n        \"bgr\": (0, 0, 255),\n    },\n    \"yellow\": {\n        \"ranges\": [((18, 60, 100), (29, 255, 255))],\n        \"bgr\": (0, 200, 255),\n    },\n    \"lime\": {\n        \"ranges\": [((30, 70, 100), (48, 255, 255))],\n        \"bgr\": (0, 255, 0),\n    },\n    \"cyan\": {\n        \"ranges\": [((88, 130, 195), (105, 255, 255))],\n        \"bgr\": (255, 200, 0),\n    },\n    \"purple\": {\n        \"ranges\": [((105, 35, 60), (155, 255, 255))],\n        \"bgr\": (200, 50, 180),\n    },\n}\n\nMIN_AREA = 4000\n\ndef count_balloons_by_color(hsv_img):\n    # พจนานุกรมสำหรับเก็บผลทั้งหกอยู่ในโค้ดฉบับเต็ม\n    masks = {}\n    counts = {}\n    areas = {}\n    boxes = {}\n    raw_px = {}\n    clean_px = {}\n    for cname, spec in color_specs.items():\n        m = np.zeros(hsv_img.shape[:2], dtype=np.uint8)\n        for lo, hi in spec[\"ranges\"]:\n            m = cv2.bitwise_or(m, cv2.inRange(hsv_img, np.array(lo), np.array(hi)))\n        raw_px[cname] = int(cv2.countNonZero(m))\n        mc = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kernel)\n        mc = cv2.morphologyEx(mc, cv2.MORPH_OPEN, kernel)\n        clean_px[cname] = int(cv2.countNonZero(mc))\n        cnts, _ = cv2.findContours(mc, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n        valid = [c for c in cnts if cv2.contourArea(c) >= MIN_AREA]\n        valid = sorted(valid, key=cv2.contourArea, reverse=True)\n        masks[cname] = mc\n        counts[cname] = len(valid)\n        areas[cname] = [float(cv2.contourArea(c)) for c in valid]\n        boxes[cname] = [cv2.boundingRect(c) for c in valid]\n    return masks, counts, areas, boxes, raw_px, clean_px\n\nmasks, counts, areas, boxes, raw_px, clean_px = count_balloons_by_color(hsv)\n\ntotal_detected = sum(counts.values())\n\nprint(f\"Counts: {counts} | Total: {total_detected}\")",
-  "post": "รวมได้ {{app1.n_total}} ลูก โค้ดที่คัดลอกมีตารางช่วงสีทั้งห้า เกณฑ์พื้นที่ และพจนานุกรมเก็บผลครบ",
-  "src": "App1 C02,C04,C07,C09,C11"
- },
- {
-  "type": "explain",
-  "title": "นับได้ {{app1.n_total}} จาก 7 ลูก เพราะลูกโป่งแดงสองลูกซ้อนกัน",
-  "img": "app1_all_colors_count",
-  "steps": [
-   "**สีแดงนับขาด** ลูกหัวใจบังลูกกลม จึงนับได้ {{app1.n_red}} ลูก",
-   "**สีที่แยกได้** เหลือง {{app1.n_yellow}} เขียวอ่อน {{app1.n_lime}} ฟ้า {{app1.n_cyan}} ม่วง {{app1.n_purple}} ลูก",
-   "**รวมทุกสี** ได้ {{app1.n_total}} ลูก จากที่เห็นจริง 7 ลูก"
-  ],
-  "src": "App1 C10,C11",
-  "post": "ฟังก์ชันนับลูกโป่งใช้เวลาเฉลี่ย {{app1.pipeline_time_ms}} มิลลิวินาทีต่อภาพใน Notebook"
- },
- {
-  "type": "explain",
-  "title": "ข้ามการทำความสะอาดแล้วสีแดงแตกเป็นชิ้น ขยายช่วงสีฟ้าแล้วติดผนัง",
-  "img": "app1_ablation",
-  "steps": [
-   "**หน้ากากแดงดิบ** มี {{app1.n_red_nomorph_contours}} เส้นขอบก่อนกรองพื้นที่",
-   "**ลดขอบล่างสีฟ้า** เป็น (82, 50, 50) ได้ {{app1.px_cyan_loose_failure:,d}} พิกเซล",
-   "**ตรวจ {{app1.n_cyan_loose_failure}} ชิ้นที่พบ** เป็นลูกโป่ง {{app1.n_cyan_loose_true_balloons}} ชิ้นและผนัง {{app1.n_cyan_loose_false_bg}} ชิ้น"
-  ],
-  "src": "App1 C12,C13",
-  "post": "เลือกชิ้นที่ทับหน้ากากอ้างอิงมากที่สุดและครอบคลุมอย่างน้อยครึ่งหนึ่ง $r_j=P_{\\mathrm{ov},j}/P_{\\mathrm{ref}}\\geq 0.5$"
- },
- {
-  "type": "explain",
-  "title": "แสงสะท้อน การซ้อนกัน และภาพที่มืดลงทำให้การนับตามสีพลาด",
-  "img": "app1_failure_cases",
-  "steps": [
-   "**สีม่วงมีรู** หน้ากาก {{app1.px_purple_clean:,d}} พิกเซล ภายในเส้นขอบ {{app1.area_purple_largest:,.1f}} พิกเซล²",
-   "**สีแดงซ้อนกัน** สองลูกมีเส้นขอบร่วม จึงนับได้ {{app1.n_red}} ลูก",
-   "**ลดแสงเหลือ 0.65 เท่า** สีฟ้าเหลือ {{app1.n_dark_cyan}} ลูก รวมทุกสี {{app1.n_dark_total}} ลูก"
-  ],
-  "src": "App1 C14,C15",
-  "post": "ปรับความสว่างด้วย `cv2.convertScaleAbs(img, alpha=0.65)` แล้วนับซ้ำด้วยช่วงสีเดิม"
- }
+  {
+    "type": "explain",
+    "sec": "A1.4",
+    "title": "ภาพนี้มีลูกโป่ง {{app1.n_visual_total}} ลูก เมื่อนับแยกตามสี โปรแกรมพบ {{app1.n_total}} ชิ้น",
+    "img": "app1_all_colors_count",
+    "steps": [
+      "ซ้ายบน สีขาวคือพิกเซลที่เลือกตามสี Red, Yellow และ Green ตัวเลขในวงเล็บคือจำนวนชิ้นที่มีพื้นที่ตั้งแต่ 4,000 px²",
+      "แถวล่าง Cyan ได้ {{app1.n_cyan}} ชิ้น และ Purple ได้ {{app1.n_purple}} ชิ้น ตรงกับที่เห็น แม้เลือกผิวได้เพียงบางส่วน",
+      "ทางขวา กรอบ red 1 ครอบทั้งหัวใจและลูกแดงด้านหลัง จึงนับสองลูกนี้รวมกัน"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A1.1",
+    "title": "เหตุใดผิวลูกโป่งสีแดงจึงมีทั้งส่วนสว่างและมืดในช่องชนิดสี?",
+    "img": "app1_hsv_channels",
+    "steps": [
+      "เริ่มที่ Original ซ้ายสุดของสี่แผง เทียบผิวหัวใจสีแดงกับผนังสีเขียวมิ้นต์ด้านหลัง",
+      "ดู Hue (0-179) ซึ่งแสดงชนิดสี สีแดงอยู่ที่ปลายทั้งสองของช่วงที่วนเป็นวง ผิวเดียวกันจึงเห็นเป็นปื้นเกือบขาวและเกือบดำ",
+      "เทียบ Saturation ซึ่งแสดงความอิ่มตัวของสีกับ Value ขวาสุดซึ่งแสดงความสว่าง ผนังด้านบนดูเข้มในช่องแรกและสว่างในช่องหลัง"
+    ],
+    "post": "บทที่ 4 ใช้ cv2.cvtColor แปลงเป็น HSV โดย H คือ Hue, S คือ Saturation และ V คือ Value"
+  },
+  {
+    "type": "explain",
+    "sec": "A1.2",
+    "title": "การรวมช่วงสีแดงทั้งสองปลายช่วยเก็บผิวหัวใจได้ครบขึ้น",
+    "img": "app1_red_mask_ranges",
+    "steps": [
+      "อ่านสี่แผงจากซ้าย Low hue และ High hue เป็น mask หรือภาพที่ทำเครื่องหมายพิกเซลที่เลือกเป็นสีขาว แต่ละช่วงเก็บคนละส่วนของผิวสีแดง",
+      "ดู Combined ตำแหน่งที่ขาวในช่วงใดช่วงหนึ่งจะขาวในภาพรวม จึงเห็นหัวใจต่อเป็นบริเวณกว้าง แต่ยังมีจุดเล็กทางซ้าย",
+      "เทียบ After closing and opening ขวาสุด การขยายแล้วหด (closing) ปิดช่องเล็ก จากนั้นการหดแล้วขยาย (opening) กำจัดจุดขาวที่แยกอยู่ทางซ้าย"
+    ],
+    "post": "บทที่ 4 ใช้ cv2.inRange เลือกช่วงสี บทที่ 8 ใช้ cv2.bitwise_or รวมผล และบทที่ 12 ใช้ cv2.morphologyEx ปรับรูปร่างของ mask"
+  },
+  {
+    "type": "explain",
+    "sec": "A1.3",
+    "title": "หัวใจกับลูกแดงด้านหลังติดกันใน mask จึงได้เส้นขอบนอกเส้นเดียว",
+    "img": "app1_heart_segmented",
+    "steps": [
+      "เทียบสองแผงซ้ายของภาพสี่แผง ใน Original มีลูกกลมสีแดงโผล่ข้างหัวใจ ส่วน Red mask แสดงบริเวณสีขาวที่เชื่อมถึงกัน",
+      "ดู Red cutout ตรงกลางขวา การเก็บสีต้นฉบับเฉพาะจุดที่ mask เลือกทำให้เห็นทั้งหัวใจและส่วนของลูกกลมบนพื้นดำ (บทที่ 8)",
+      "ตามเส้นเขียวใน Outline and box ขวาสุด cv2.findContours หาเส้นขอบนอก (contour) ของส่วนที่ติดกัน กรอบน้ำเงินจึงครอบทั้งชิ้น (บทที่ 7 และ 13)"
+    ],
+    "post": "พื้นที่ภายในเส้นเขียวเท่ากับ {{app1.red_largest_area:,.1f}} px² จึงรวมส่วนของลูกกลมด้วย",
+    "run": "A1.1–A1.4"
+  },
+  {
+    "type": "explain",
+    "sec": "A1.6",
+    "title": "การลบจุดเล็กกับการจำกัดช่วงสีแก้การนับผิดคนละสาเหตุ",
+    "img": "app1_ablation",
+    "steps": [
+      "แผงซ้ายยังมีจุดขาวทางซ้ายของหัวใจ cv2.findContours พบ {{app1.n_red_nomorph_contours}} ขอบก่อนคัดด้วยพื้นที่ขั้นต่ำ (min_area)",
+      "แผงถัดไปใช้ closing และ opening จุดเล็กหายไป แต่บริเวณแดงใหญ่ยังติดกัน",
+      "เทียบคู่ขวา เมื่อขยายช่วงสีฟ้า ผนังทางซ้ายติดเป็นบริเวณขาวกว้าง จำนวนชิ้นที่ผ่านเกณฑ์พื้นที่เพิ่มจาก {{app1.n_cyan}} เป็น {{app1.n_cyan_loose_failure}} ชิ้น"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A1.7",
+    "title": "ผิวแดงที่แตะกันและภาพที่มืดลงทำให้นับลูกโป่งขาด",
+    "img": "app1_failure_cases",
+    "steps": [
+      "แผงซ้าย สีม่วงมีรูดำและสีฟ้าเหลือเป็นเสี้ยว ทั้งสองบริเวณยังถึงพื้นที่ขั้นต่ำ จึงนับได้ตรงกับจำนวนที่เห็น",
+      "ดู Red outer contour ตรงกลาง เส้นเขียวเลียบจากหัวใจไปถึงผิวแดงที่โผล่ด้านซ้าย โปรแกรมจึงนับสีแดงเป็น {{app1.n_red}} ชิ้น",
+      "เทียบ Darker input ขวาสุด เมื่อทำภาพให้มืดลง ลูกฟ้าด้านหน้ายังมองเห็น แต่ไม่มีกรอบเหลืองของตัวเอง โปรแกรมพบสีฟ้า {{app1.n_dark_cyan}} ชิ้น"
+    ],
+    "run": "A1.6–A1.7",
+    "post": "หัวข้อ A1.5 (ตารางผลนับ) และ A1.8 (ตรวจพื้นที่ทับซ้อน) ให้อ่านและรันเองในโน้ตบุ๊ก"
+  }
 ]

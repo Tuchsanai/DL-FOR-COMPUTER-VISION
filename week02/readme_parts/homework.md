@@ -1,212 +1,680 @@
 ## การบ้าน
 
-ส่วนนี้รวบรวมโจทย์การบ้านทั้ง 6 ข้อของสัปดาห์ที่ 2 เพื่อฝึกนำเทคนิคตั้งแต่พื้นฐานพิกเซลไปจนถึงการต่อ pipeline สำหรับแก้ปัญหาจริง โจทย์ทุกข้อมีไฟล์แบบฝึกหัดในโฟลเดอร์ `exercises/` ที่ระบุหัวข้อ `ความรู้ที่ต้องใช้` และคำอธิบายฟังก์ชันก่อนใช้งานไว้ครบถ้วน พร้อมไฟล์เฉลยและการวัดผลเชิงปริมาณในโฟลเดอร์ `solutions/`
+เลขข้อย่อยต่อไปนี้เป็นเลขในโน้ตบุ๊กการบ้าน ส่วนหัวข้อที่ให้ทบทวนเปิดได้จาก[แผนที่ของบท](#แผนที่ของบท) โค้ดที่ยกมาเป็นบรรทัดจากเซลล์เฉลย ให้รันเซลล์ของแต่ละข้อเรียงตั้งแต่หัวข้อเตรียมเครื่องมือเพื่อให้ได้ตัวแปรครบ
 
----
+### ข้อที่ 1 — ย่อภาพแล้ววัดผลของ kernel
 
-### ข้อที่ 1 — การย่อภาพ การใช้ Kernel และ Image Blending
+[เปิดโจทย์](exercises/hw1_resize_kernels.ipynb) · [เปิดเฉลย](solutions/hw1_resize_kernels_solution.ipynb)
 
-- **โจทย์:** ย่อภาพเป็นขนาด 25%, 50% และ 75% ก่อนแปลงเป็นระดับเทา แล้วใช้ `cv2.filter2D` หาขอบเพื่อเปรียบเทียบผลของความละเอียดต่อสัดส่วนขอบด้านบวก เปรียบเทียบ kernel 3 ชนิด (`Gaussian Blur`, `Sharpen`, `Emboss`) ที่ขนาด 50% ออกแบบ custom kernel ขนาด $5 \times 5$ ด้วย `cv2.getGaussianKernel` และเปรียบเทียบการผสมภาพด้วย `cv2.addWeighted` กับการเสริมขอบด้วย `cv2.add`/`cv2.subtract` และ signed unsharp masking (ปรับปรุงจากโจทย์เดิมในภาคเรียนก่อน)
-- **ภาพที่ใช้:** `Taj_Mahal.jpg` (`{{hw1.taj_w:d}}` × `{{hw1.taj_h:d}}` พิกเซล) และ `coffee_view.jpeg` (`{{hw1.coffee_w:d}}` × `{{hw1.coffee_h:d}}` พิกเซล)
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 2 (อ่าน/แสดงผล และ `cv2.PSNR`), บทที่ 3 (คณิตศาสตร์อิ่มตัว `cv2.add`/`cv2.subtract` และ `cv2.addWeighted`), บทที่ 4 (แปลงเป็น grayscale), บทที่ 6 (`cv2.resize` โหมด `INTER_AREA` และ `cv2.flip` สำหรับกลับทิศ kernel ไม่สมมาตร), บทที่ 10 (`cv2.filter2D` แบบ cross-correlation, หลักการเลือกค่าน้ำหนัก kernel, การสะท้อนขอบ `BORDER_REFLECT_101`, `cv2.getGaussianKernel`, unsharp masking และ `std`) และบทที่ 11 (`cv2.Laplacian`)
-- **แบบฝึกหัด:** [exercises/hw1_resize_kernels.ipynb](exercises/hw1_resize_kernels.ipynb)
-- **เฉลย:** [solutions/hw1_resize_kernels_solution.ipynb](solutions/hw1_resize_kernels_solution.ipynb)
+**โจทย์** ทดสอบว่าเมื่อย่อภาพ ขอบที่ตรวจได้เปลี่ยนอย่างไร แล้วเปรียบเทียบวิธีกรองและผสมภาพบนภาพอ้างอิงเดียวกัน kernel คือตารางน้ำหนักที่ใช้รวมค่าพิกเซลรอบจุดที่กำลังประมวลผล
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+**ภาพที่ใช้** `Taj_Mahal.jpg` และ `coffee_view.jpeg`
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพ (`cv2.imread`) และสลับช่องสี (`cv2.cvtColor(..., BGR2RGB)`) | บทที่ 2 | อ่านไฟล์ภาพเป็น NumPy array ชนิด `uint8` ในลำดับช่อง BGR ขนาด `(H, W, 3)` แล้วสลับเป็น `(R, G, B)` เพื่อแสดงใน `matplotlib` โดยกำหนด `vmin=0, vmax=255` สำหรับภาพ 1 ช่อง |
-| ย่อภาพแบบเฉลี่ยพื้นที่ (`cv2.resize` + `INTER_AREA`) | บทที่ 6 | คำนวณพิกเซลใหม่จากการเฉลี่ยถ่วงน้ำหนักตามพื้นที่พิกเซลต้นทางที่ซ้อนในช่องปลายทาง เช่น ย่อ 50% รวมบล็อก $2\times 2$ ค่า `[100, 120, 140, 160]` ได้ $(100+120+140+160)/4 = 130$ จึงลด aliasing |
-| แปลงเป็นระดับเทา (`cv2.cvtColor(..., BGR2GRAY)`) | บทที่ 4 | รวมค่า 3 ช่องสีเป็น 1 ช่องด้วยผลรวมถ่วงน้ำหนัก $Y = 0.299R + 0.587G + 0.114B$ |
-| ตัวกรองเชิงเส้น (`cv2.filter2D`) | บทที่ 10, 6 | คำนวณ cross-correlation $O(y,x) = \sum_{i,j} K(i,j)\,I(y+i, x+j)$ พร้อมสะท้อนขอบแบบ `BORDER_REFLECT_101` และเมื่อ `ddepth=-1` บน `uint8` จะตัดค่าลบเป็น `0` (หากต้องการ convolution แท้สำหรับ kernel ไม่สมมาตรต้องกลับ $180^\circ$ ด้วย `cv2.flip` ตามบทที่ 6) |
-| หลักการเลือกน้ำหนัก Kernel มาตรฐาน 4 ชนิด | บทที่ 10 | `Edge Detection` (ผลรวม $0$) นำ $8$ เท่าของจุดกลางลบเพื่อนบ้าน 8 ทิศให้พื้นเรียบเป็น $0$; `Gaussian Blur` (ผลรวม $1$) เฉลี่ยโดยให้น้ำหนักจุดกลางมากสุด ($4$), เพื่อนบ้านสี่ทิศ ($2$), มุม ($1$) แล้วหารด้วยผลรวม $16$; `Sharpen` (ผลรวม $1$) เพิ่มภาพเดิมด้วยผลต่างของจุดกลางกับเพื่อนบ้านสี่ทิศ ($5I_{x,y} - \sum_{\text{4-nb}} I$); `Emboss` (ผลรวม $1$) ใช้น้ำหนักต่างเครื่องหมายตามแนวทแยง ($-2,-1$ ซ้ายบน กับ $+1,+2$ ขวาล่าง บวกจุดกลาง $+1$) |
-| อนุพันธ์อันดับสอง (`cv2.Laplacian(..., CV_64F)`) และความแปรปรวน ($\mathrm{Var}=\sigma^2$) | บทที่ 11, 10 | ใช้ kernel $\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}$ คำนวณ $\nabla^2 I = I_{x-1,y}+I_{x+1,y}+I_{x,y-1}+I_{x,y+1}-4I_{x,y}$ ในชนิด `CV_64F` เพื่อเก็บค่าลบ แล้ววัดความคมชัดจาก `std()**2` |
-| วัดคุณภาพ (`cv2.PSNR`) | บทที่ 2 | คำนวณความคลาดเคลื่อนกำลังสองเฉลี่ย $\mathrm{MSE} = \frac{1}{MN}\sum(I - \hat{I})^2$ แล้วแปลงเป็น $\mathrm{PSNR} = 10\log_{10}(255^2/\mathrm{MSE})$ ในหน่วย dB |
-| สร้าง Gaussian kernel (`cv2.getGaussianKernel`) และ High-boost $2\delta - G$ | บทที่ 10 | สร้างเวกเตอร์ 1 มิติจาก $g(x)\propto\exp(-x^2/(2\sigma^2))$ แล้วคูณเชิงนอก $G = gg^T$ จากนั้นสร้าง $2\delta - G$ ที่ผลรวมน้ำหนักเท่ากับ `1` เพื่อเพิ่มความคมชัดโดยรักษาค่าคงที่ในบริเวณเรียบ |
-| คณิตศาสตร์อิ่มตัว (`cv2.subtract`, `cv2.add`) | บทที่ 3 | ดำเนินการระดับ `uint8` แบบตัดขอบช่วง `[0, 255]`: `subtract(a, b)` ได้ $\max(a-b, 0)$ (ตัดค่าลบเป็น `0`) และ `add(a, b)` ได้ $\min(a+b, 255)$ จึงเสริมได้เฉพาะขอบด้านสว่าง |
-| ผสมเชิงเส้นและ Signed Unsharp (`cv2.addWeighted`) | บทที่ 3, 10 | คำนวณ $O = \mathrm{clip}(\alpha I_1 + \beta I_2 + \gamma, 0, 255)$ ในความแม่นยำสูงก่อนตัดขอบ จึงรักษาเครื่องหมายของ $(I - G)$ ในสูตร $2I - G$ ได้ครบทั้งด้านสว่างและด้านมืด |
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อมภาพขอบและตารางที่สี่ขนาด ภาพและตารางเปรียบเทียบ kernel มาตรฐานของทั้งสองภาพ น้ำหนักของ kernel ที่ออกแบบเอง และผลการผสมภาพสี่วิธีพร้อมคำอธิบาย
 
-1. **ผลของการย่อภาพก่อนแปลงระดับเทา:** เริ่มจากย่อภาพสีด้วยการเฉลี่ยพื้นที่พิกเซลใน `cv2.resize` (`INTER_AREA` ลด aliasing: ตัวอย่างย่อ 50% จะเฉลี่ยบล็อก $2 \times 2$ เช่น `(100+120+140+160)/4 = 130`) ก่อนแปลงเป็นระดับเทาด้วย $Y = 0.299R + 0.587G + 0.114B$ ผ่าน `cv2.cvtColor(..., cv2.COLOR_BGR2GRAY)` แล้วใช้ `cv2.filter2D(..., -1, edge_k)` ด้วย kernel `Edge Detection` ($8$ เท่าของจุดกลางลบเพื่อนบ้าน 8 ทิศ ผลรวมน้ำหนักเท่ากับ $0$) ซึ่งคำนวณ cross-correlation พร้อมสะท้อนขอบแบบ `BORDER_REFLECT_101` และคงชนิด `uint8` จึงตัดค่าติดลบเป็น `0` (วัดเฉพาะผลตอบสนองด้านบวก) บน `Taj_Mahal.jpg` สัดส่วนพิกเซลขอบที่มีค่ามากกว่า 50 เปลี่ยนจาก `{{hw1.edge_ratio_25pct:.2f}}`% ที่ขนาด 25% เป็น `{{hw1.edge_ratio_50pct:.2f}}`% ที่ 50%, `{{hw1.edge_ratio_75pct:.2f}}`% ที่ 75% และ `{{hw1.edge_ratio_100pct:.2f}}`% ที่ขนาดเต็ม (ไม่ลดลงเป็นเส้นตรงทุกช่วงเพราะพื้นผิวหินอ่อนละเอียดปรากฏชัดที่ความละเอียดเต็ม) ส่วน `coffee_view.jpeg` ลดลงต่อเนื่องจาก `{{hw1.coffee_edge_ratio_25pct:.2f}}`%, `{{hw1.coffee_edge_ratio_50pct:.2f}}`%, `{{hw1.coffee_edge_ratio_75pct:.2f}}`% เหลือ `{{hw1.coffee_edge_ratio_100pct:.2f}}`% ที่ขนาด 100%
+**เกณฑ์ที่ถือว่าทำถูก** ย่อภาพสีก่อนแปลงเป็นระดับเทา ใช้จำนวนพิกเซลของภาพที่ย่อเป็นตัวหาร และวัดคุณภาพเทียบกับภาพระดับเทาที่ขนาดเดียวกัน อธิบายผลของการตัดค่านอกช่วง 0–255 ได้จากผลทดลอง
 
-![ผลของความละเอียดต่อการตรวจจับขอบบนภาพ Taj_Mahal และ coffee_view](images/results/hw1_scale_edges.png)
+**ต้องเรียนบทและหัวข้อใดก่อน**
 
-2. **เปรียบเทียบ Kernel 3 ชนิด (Cross-Correlation vs Convolution):** ตัวกรองทั้งสามมีผลรวมน้ำหนักเท่ากับ $1$ แต่ทำหน้าที่ต่างกันตามโครงสร้างน้ำหนัก (บทที่ 10): `Gaussian Blur` ($\frac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}$) เฉลี่ยโดยให้น้ำหนักจุดกลางมากที่สุด ($4$) เพื่อนบ้านสี่ทิศ ($2$) และมุม ($1$) แล้วหารด้วยผลรวม $16$ เพื่อลดความถี่สูง; `Sharpen` ($\begin{bmatrix}0&-1&0\\-1&5&-1\\0&-1&0\end{bmatrix}$) เพิ่มภาพเดิมด้วยผลต่างของจุดกลางกับเพื่อนบ้านสี่ทิศ ($I_{x,y} + 4I_{x,y} - \sum_{\text{4-nb}} I$) เพื่อเร่งคอนทราสต์ที่ขอบ; และ `Emboss` ($\begin{bmatrix}-2&-1&0\\-1&1&1\\0&1&2\end{bmatrix}$) ใช้น้ำหนักต่างเครื่องหมายตามแนวทแยง ($-2,-1$ ด้านซ้ายบน กับ $+1,+2$ ด้านขวาล่าง บวกจุดกลาง $+1$) เพื่อสร้างเงาตามทิศทาง เมื่อวัดความคมชัดด้วย `cv2.Laplacian(..., cv2.CV_64F)` ซึ่งใช้ kernel เริ่มต้น $\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}$ คำนวณ $\nabla^2 I = I_{x-1,y}+I_{x+1,y}+I_{x,y-1}+I_{x,y+1}-4I_{x,y}$ (เช่น พิกเซลกลางค่า `50` ถูกล้อม 4 ทิศด้วย `200` จะได้ $4(200) - 4(50) = 600$ หรือกลาง `200` ล้อมด้วย `50` ได้ `-600` จึงต้องเก็บใน `CV_64F` ก่อนยกกำลังสองหาความแปรปรวน $\mathrm{Var} = \sigma^2$) และวัดความใกล้เคียงอ้างอิงด้วย $\mathrm{MSE} = \frac{1}{MN}\sum(I - \hat{I})^2$ กับ $\mathrm{PSNR} = 10\log_{10}(255^2 / \mathrm{MSE})$ จาก `cv2.PSNR` บนภาพ `Taj_Mahal.jpg` ระดับเทา 50% ค่าความคมชัดของต้นฉบับคือ `{{hw1.lap_var_orig_50:.2f}}` ลดเหลือ `{{hw1.lap_var_blur_50:.2f}}` เมื่อใช้ `Gaussian Blur` (PSNR `{{hw1.psnr_blur_50:.2f}}` dB) เพิ่มเป็น `{{hw1.lap_var_sharpen_50:.2f}}` เมื่อใช้ `Sharpen` (PSNR `{{hw1.psnr_sharpen_50:.2f}}` dB) และเป็น `{{hw1.lap_var_emboss_50:.2f}}` เมื่อใช้ `Emboss` (PSNR `{{hw1.psnr_emboss_50:.2f}}` dB) ทั้งนี้ `cv2.filter2D` คำนวณ cross-correlation ซึ่งให้ผลเหมือน convolution เมื่อ kernel สมมาตร ส่วน kernel ไม่สมมาตรอย่าง `Emboss` หากต้องการ convolution แท้ต้องกลับทิศ $180^\circ$ ด้วย `cv2.flip` ก่อน
+- บทที่ 1 หัวข้อ 1.6 วัดความต่างของสองภาพด้วย PSNR
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.5 บวกลบค่าพิกเซลเมื่อผลเกินช่วง · 3.9 ผสมภาพด้วยน้ำหนัก
+- บทที่ 4 หัวข้อ 4.1 แปลงภาพสีเป็นภาพระดับเทา
+- บทที่ 6 หัวข้อ 6.2 ย่อขยายและรักษาสัดส่วนด้วย resize · 6.3 เลือกวิธี interpolation จากภาพ คุณภาพ และเวลา · 6.4 กลับด้านและหมุนทีละ 90 องศา
+- บทที่ 10 หัวข้อ 10.1 เลื่อน kernel แล้วคำนวณทีละพิกเซล · 10.2 เติมค่านอกขอบภาพ · 10.3 อ่านน้ำหนักของ kernel จากภาพที่ได้ · 10.4 สร้างสัญญาณรบกวนและวัดความต่างจากภาพสะอาด
+- บทที่ 11 หัวข้อ 11.4 ใช้ Laplacian วัดการเปลี่ยนของอนุพันธ์
 
-![เปรียบเทียบผลของ Gaussian Blur, Sharpen และ Emboss ที่ขนาด 50%](images/results/hw1_kernel_comparison.png)
+#### 1.0 เตรียมเครื่องมือ
 
-3. **Custom Kernel $5 \times 5$ และการผสมภาพ:** สร้างเวกเตอร์ Gaussian 1 มิติจาก $g(x) \propto \exp(-x^2/(2\sigma^2))$ ด้วย `cv2.getGaussianKernel(5, 1.0)` แล้วคูณเชิงนอกเป็น $G_{5\times 5}$ เพื่อสร้าง high-boost kernel $2\delta - G_{5\times 5}$ (ผลรวมน้ำหนักเท่ากับ 1 เพื่อรักษาความสว่างบริเวณคงที่ โดยการสะท้อนขอบและการตัดค่า `uint8` อาจทำให้ค่าเฉลี่ยจริงต่างเล็กน้อย) ซึ่งให้ค่า Laplacian variance `{{hw1.lap_var_custom_50:.2f}}` (คมกว่าต้นฉบับ 50% แต่ overshoot น้อยกว่าและได้ PSNR `{{hw1.psnr_custom_50:.2f}}` dB สูงกว่า `Sharpen` $3 \times 3$) สำหรับการผสมภาพเชิงเส้นด้วย $O = \mathrm{clip}(\alpha I_1 + \beta I_2 + \gamma, 0, 255)$ บน `taj_50` การใช้คณิตศาสตร์อิ่มตัว `cv2.subtract` (ตัดค่าลบเป็น `0`) ร่วมกับ `cv2.add` (อิ่มตัวที่ `255`) ใน `cv2.add(taj_50, cv2.subtract(taj_50, taj_blur))` เสริมเฉพาะขอบด้านสว่างได้ PSNR `{{hw1.psnr_unsharp_add:.2f}}` dB ขณะที่ signed unsharp masking ด้วย `cv2.addWeighted(taj_50, 2.0, taj_blur, -1.0, 0)` ซึ่งรักษาเครื่องหมายของ $(I - G)$ ก่อนตัดขอบให้ PSNR `{{hw1.psnr_unsharp_signed:.2f}}` dB ส่วนการผสม `0.7 * Gray + 0.3 * Edge` ได้ PSNR `{{hw1.psnr_blend_gray_edge:.2f}}` dB และ `0.7 * Blur + 0.3 * Edge` ได้ PSNR `{{hw1.psnr_blend_blur_edge:.2f}}` dB
+เปิดภาพสีทั้งสองและดูค่า shape กับ dtype เตรียม kernel หาขอบและ kernel มาตรฐานตามตารางน้ำหนักในเซลล์ ใช้น้ำหนักชุดเดิมเมื่อเปลี่ยนขนาดภาพ
 
-![ผลลัพธ์การเปรียบเทียบ Custom Kernel และ Image Blending บนภาพ Taj_Mahal](images/results/hw1_custom_and_blend.png)
+อ่านความกว้างจากจำนวนคอลัมน์และความสูงจากจำนวนแถว ภาพทัชมาฮาลกว้าง {{hw1.taj_w}} สูง {{hw1.taj_h}} พิกเซล ส่วนภาพถ้วยกาแฟกว้าง {{hw1.coffee_w}} สูง {{hw1.coffee_h}} พิกเซล ใช้ตารางน้ำหนักชุดเดียวกันทั้งสองภาพ
 
----
+#### 1.1 วัดขอบที่ความละเอียดสี่ระดับ
 
-### ข้อที่ 2 — การกู้คืนข้อความที่มีสัญญาณรบกวนและถูกเบลอ
+ใช้ INTER_AREA ย่อภาพสีแต่ละภาพเป็น 25%, 50%, 75% และเทียบกับ 100% หลังแปลงเป็นระดับเทาให้ใช้ kernel หาขอบที่เตรียมไว้ แสดงทั้งแปดภาพด้วยช่วงความสว่างเดียวกันและรายงานร้อยละของพิกเซลที่มีค่ามากกว่า 50
 
-- **โจทย์:** จำลองสัญญาณรบกวนแบบ salt-and-pepper ($p=5\%$) และ Gaussian noise ($\sigma=25$) รวมถึงกรณีถูกเบลอด้วย `cv2.GaussianBlur` ขนาด $5 \times 5$ ทับบน `word.jpg` ทดลองกู้คืนด้วยฟิลเตอร์ลด noise, unsharp masking และ Otsu thresholding รายงานทั้งค่า PSNR สุดท้ายและ $\Delta\text{PSNR}$ จากภาพเสื่อม วิเคราะห์ชนิดสัญญาณรบกวนที่แก้ยากที่สุด และทำความสะอาดภาพสแกนจริง `test_noise.jpg`
-- **ภาพที่ใช้:** `word.jpg` และ `test_noise.jpg`
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 2 (อ่าน/แสดงภาพและ `cv2.PSNR`), บทที่ 3 (ตัด ROI แถบพื้นหลังด้วย NumPy slicing `[:12, :]`, `cv2.addWeighted`, กลับขั้ว `255 - img`), บทที่ 4 (ภาพ grayscale), บทที่ 9 (`cv2.threshold` + `THRESH_OTSU` และ `cv2.adaptiveThreshold`), บทที่ 10 (จำลอง noise, `GaussianBlur`, `medianBlur`, `bilateralFilter`, unsharp masking และวัดความกระจายความเข้มด้วยส่วนเบี่ยงเบนมาตรฐาน `np.std`), บทที่ 12 (`MORPH_OPEN`) และบทที่ 13 (`cv2.connectedComponentsWithStats`)
-- **แบบฝึกหัด:** [exercises/hw2_denoise_deblur.ipynb](exercises/hw2_denoise_deblur.ipynb)
-- **เฉลย:** [solutions/hw2_denoise_deblur_solution.ipynb](solutions/hw2_denoise_deblur_solution.ipynb)
+ทบทวนบทที่ 4 หัวข้อ 4.1 · บทที่ 6 หัวข้อ 6.2, 6.3 · บทที่ 10 หัวข้อ 10.1, 10.2
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+```python
+for scale in scales:
+    taj_gray = cv2.cvtColor(resize_percent(taj, scale), cv2.COLOR_BGR2GRAY)
+    coffee_gray = cv2.cvtColor(resize_percent(coffee, scale), cv2.COLOR_BGR2GRAY)
+    taj_edge = cv2.filter2D(taj_gray, -1, edge_kernel)
+    coffee_edge = cv2.filter2D(coffee_gray, -1, edge_kernel)
+    taj_edge_pct = float(np.mean(taj_edge > 50) * 100.0)
+    coffee_edge_pct = float(np.mean(coffee_edge > 50) * 100.0)
+```
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพระดับเทา (`cv2.imread(..., IMREAD_GRAYSCALE)`) และสลับสี (`BGR2RGB`) | บทที่ 2, 4 | อ่านภาพระดับเทา 1 ช่อง (`uint8`, `0–255`) และสลับช่องสี `(B,G,R) -> (R,G,B)` เฉพาะตอนแสดงภาพสีใน `matplotlib` |
-| จำลอง Noise (S&P, Gaussian) และเบลอ (`cv2.GaussianBlur`) | บทที่ 10 | สุ่มแทนค่า `0`/`255` สำหรับ S&P หรือบวก $\mathcal{N}(0,\sigma^2)$ ใน `float64` แล้ว `clip` เป็น `uint8`; `GaussianBlur((5,5), 0)` เฉลี่ยถ่วงน้ำหนัก Gaussian โดยใช้ kernel ทวินามอัตโนมัติเมื่อ `sigmaX=0` |
-| วัดคุณภาพ (`cv2.PSNR`) | บทที่ 2 | คำนวณผลต่างกำลังสองเฉลี่ยของคู่พิกเซล $\mathrm{MSE} = \frac{1}{MN}\sum_{y,x}(I(y,x)-\hat{I}(y,x))^2$ แล้วแปลงเป็น $\mathrm{PSNR} = 10\log_{10}(255^2/\mathrm{MSE})$ dB |
-| ฟิลเตอร์มัธยฐาน (`cv2.medianBlur`) | บทที่ 10 | เรียงค่าพิกเซลในหน้าต่าง $k\times k$ แล้วเลือกค่ามัธยฐานแทนจุดกลาง จึงกำจัดจุดสุดขั้ว (`0`/`255`) ของ S&P โดยไม่เกลี่ยค่าผิดเข้าผสม |
-| ฟิลเตอร์รักษาขอบ (`cv2.bilateralFilter`) | บทที่ 10 | เฉลี่ยถ่วงน้ำหนักด้วยผลคูณของ Gaussian เชิงระยะทาง (`sigmaSpace`) และเชิงความต่างความเข้ม (`sigmaColor`) จึงลด grain ในพื้นเรียบโดยคงความคมของขอบตัวอักษร |
-| Unsharp Masking (`cv2.GaussianBlur` + `cv2.addWeighted`) | บทที่ 10, 3 | เพิ่มความคมตามสูตร $(1+\alpha)I - \alpha G_\sigma(I)$ ด้วย `addWeighted(den, 1+alpha, blur, -alpha, 0)` ที่คำนวณแบบมีเครื่องหมายก่อนตัดค่า `[0, 255]` |
-| Otsu Thresholding (`cv2.threshold(..., THRESH_OTSU)`) | บทที่ 9 | ค้นหาค่า threshold $T\in[0,255]$ ที่ลดความแปรปรวนถ่วงน้ำหนักภายในกลุ่ม $\sigma_w^2(T) = w_0\sigma_0^2 + w_1\sigma_1^2$ ให้ต่ำที่สุดเพื่อแยกพื้นหลังกับตัวอักษร |
-| ตัด ROI แถบพื้นหลัง (`img[:12, :]`) และวัดความกระจาย (`np.std`) | บทที่ 3, 10 | ใช้ NumPy slicing ตัดแถบพื้นหลังเรียบ 12 แถวบนสุดที่ไม่มีตัวอักษร แล้วคำนวณส่วนเบี่ยงเบนมาตรฐาน $\sigma = \sqrt{\frac{1}{N}\sum_{i=1}^N (I_i - \mu)^2}$ (รากที่สองของค่าเฉลี่ยผลต่างกำลังสองจากความเข้มเฉลี่ย $\mu$ ของพิกเซลใน ROI เดียวกัน) เป็นตัวชี้วัดระดับ grain บนพื้นหลัง |
-| Adaptive Thresholding (`cv2.adaptiveThreshold`) | บทที่ 9 | คำนวณค่าเฉลี่ยถ่วงน้ำหนักแบบ Gaussian $\mu_{\text{loc}}$ ในหน้าต่าง $21\times 21$ แล้วตั้งเกณฑ์ท้องถิ่น $T(x,y) = \mu_{\text{loc}}(x,y) - C$ เพื่อรองรับพื้นหลังสว่างไม่สม่ำเสมอ |
-| กลับขั้ว `255 - binary` และ `cv2.morphologyEx(..., MORPH_OPEN)` | บทที่ 3, 12 | กลับค่า (`255 - x`) ให้ตัวอักษรและจุดรบกวนเป็น foreground สีขาว (`255`) ก่อนทำ `MORPH_OPEN` (erosion ลบจุดเดี่ยวตามด้วย dilation คืนเส้นตัวอักษร โดย kernel คู่ $2\times 2$ ที่มี anchor เริ่มต้นที่ `(1,1)` จะเลื่อนพิกัดผลลัพธ์ไป `(+1,+1)` พิกเซล) แล้วกลับขั้วอีกครั้งให้ตัวอักษรเป็นสีดำ |
-| วิเคราะห์ชิ้นส่วน (`cv2.connectedComponentsWithStats`) | บทที่ 13 | จัดกลุ่มพิกเซลสีขาว (`> 0`) ที่เชื่อมติดกันแบบ 8-connectivity คืน `(num_labels, labels, stats, centroids)` โดย label `0` คือพื้นหลัง และอ่าน `stats[i]` (`[x, y, w, h, area]`) เพื่อนับชิ้นส่วนที่มีพื้นที่ `< 15` พิกเซล |
+![ขอบอาคารและถ้วยกาแฟที่ความละเอียดสี่ระดับ](images/results/hw1_scale_edges.png)
 
-1. **ภาพจำลองความเสื่อมเริ่มต้นบน `word.jpg`:** จำลอง salt-and-pepper (`255`/`0` อย่างละ 2.5%) และ Gaussian ($\mathcal{N}(0, 25^2)$ บวกใน `float64` ก่อน `clip` เป็น `uint8`) รวมถึงเบลอด้วย `cv2.GaussianBlur(..., (5, 5), 0)` (ใช้ kernel อัตโนมัติสำหรับขนาด $5 \times 5$) แล้ววัด $\mathrm{MSE} = \frac{1}{MN}\sum_{y,x}(I(y,x) - \hat{I}(y,x))^2$ (ผลต่างกำลังสองเฉลี่ยของทุกคู่พิกเซลระหว่างภาพอ้างอิงกับภาพผลลัพธ์) เพื่อคำนวณ $\mathrm{PSNR} = 10\log_{10}(255^2/\mathrm{MSE})$ ภาพ `sp_noisy` มี PSNR เริ่มต้น `{{hw2.psnr_sp_raw:.2f}}` dB, `gauss_noisy` มี PSNR `{{hw2.psnr_gauss_raw:.2f}}` dB, `sp_blur` มี PSNR `{{hw2.psnr_sp_blur_raw:.2f}}` dB และ `gauss_blur` มี PSNR `{{hw2.psnr_gauss_blur_raw:.2f}}` dB
+แถวบนแสดงแนวโดมและซุ้มประตู แถวล่างแสดงแนวสันเขาและขอบถ้วย ให้เทียบตำแหน่งเดียวกันจากซ้ายไปขวา
 
-![ภาพเสื่อมทั้ง 4 รูปแบบของ word.jpg ก่อนทำการกู้คืน](images/results/hw2_degradations.png)
+| ขนาดด้านเทียบต้นฉบับ | พิกเซลขอบของทัชมาฮาล (%) | พิกเซลขอบของภาพกาแฟ (%) |
+|---|---:|---:|
+| 25% | {{hw1.edge_ratio_25pct}} | {{hw1.coffee_edge_ratio_25pct}} |
+| 50% | {{hw1.edge_ratio_50pct}} | {{hw1.coffee_edge_ratio_50pct}} |
+| 75% | {{hw1.edge_ratio_75pct}} | {{hw1.coffee_edge_ratio_75pct}} |
+| 100% | {{hw1.edge_ratio_100pct}} | {{hw1.coffee_edge_ratio_100pct}} |
 
-2. **กู้คืนกรณี Noise อย่างเดียว และกรณี Noise + Blur:** ใช้ `cv2.medianBlur` (เลือกค่ามัธยฐานในหน้าต่างเพื่อตัดจุด impulse) เทียบกับ `cv2.GaussianBlur` (เฉลี่ยถ่วงน้ำหนักเชิงพื้นที่) และ `cv2.bilateralFilter` (คูณน้ำหนักระยะทางกับความใกล้เคียงความเข้มเพื่อรักษาขอบ) บน `sp_noisy` ฟิลเตอร์ `medianBlur(3)` ให้ผลดีที่สุดที่ `{{hw2.psnr_sp_median3:.2f}}` dB (เพิ่มขึ้น `{{hw2.delta_psnr_sp_median3:+.2f}}` dB จากค่าก่อนปัดเศษ) ขณะที่ `medianBlur(5)` ลดลงเหลือ `{{hw2.psnr_sp_median5:.2f}}` dB เพราะลบเส้นตัวอักษรไทยที่บาง สำหรับ `gauss_noisy` ฟิลเตอร์ `bilateralFilter` ได้ `{{hw2.psnr_gauss_bilateral:.2f}}` dB (`{{hw2.delta_psnr_gauss_bilateral:+.2f}}` dB) สูงกว่า `GaussianBlur(3x3)` (`{{hw2.psnr_gauss_gauss3:.2f}}` dB) และ `medianBlur(5)` (`{{hw2.psnr_gauss_median5:.2f}}` dB) เมื่อพิจารณาภายใต้ขอบเขตการทดลองนี้ (`p=5%`, $\sigma=25$, seed `0`) กรณีมี noise อย่างเดียวให้ข้อสรุปต่างกันตามเกณฑ์: วัดจาก **PSNR สุดท้าย** Salt-and-Pepper ฟื้นได้ต่ำกว่า (`{{hw2.psnr_sp_median3:.2f}}` vs `{{hw2.psnr_gauss_bilateral:.2f}}` dB) แต่วัดจาก **$\Delta\text{PSNR}$** Gaussian noise เพิ่มขึ้นน้อยกว่า ส่วนกรณี **Noise + Blur** ที่เพิ่มความคมด้วย unsharp masking ($(1+\alpha)I - \alpha G_\sigma(I)$ ผ่าน `cv2.GaussianBlur` + `cv2.addWeighted`) และแยกขาวดำด้วย Otsu (ลดความแปรปรวนภายในกลุ่ม $\sigma_w^2$) นั้น **Salt-and-Pepper + Blur** แก้ยากที่สุดในทุกเกณฑ์ (ได้ `{{hw2.psnr_sp_blur_bilat_unsharp:.2f}}` dB หรือ `{{hw2.delta_psnr_sp_blur_bilat_unsharp:+.2f}}` dB ด้วย `bilateralFilter` + unsharp และ `{{hw2.psnr_sp_blur_otsu:.2f}}` dB หลัง Otsu เทียบกับ **Gaussian + Blur** ที่ได้ `{{hw2.psnr_gauss_blur_bilat_unsharp:.2f}}` dB หรือ `{{hw2.delta_psnr_gauss_blur_bilat_unsharp:+.2f}}` dB และ `{{hw2.psnr_gauss_blur_otsu:.2f}}` dB หลัง Otsu) เพราะ kernel $5 \times 5$ แผ่อิทธิพลของจุด impulse ไปยังพิกเซลข้างเคียงจนเกินหน้าต่าง $3 \times 3$ ของ median
+ที่ขนาดย่อเล็กสุดเห็นลายบนอาคารและขอบถ้วยชัดเมื่อเทียบกับพื้นที่ภาพ ลองไล่คอลัมน์ทัชมาฮาลจาก 75% ไป 100% สัดส่วนขอบกลับเพิ่มขึ้น จึงควรอ่านแนวโน้มแยกตามภาพ
 
-![ผลลัพธ์การกู้คืนข้อความ word.jpg พร้อมภาพ Otsu เปรียบเทียบ](images/results/hw2_restoration_word.png)
+#### 1.2 เปรียบเทียบ Gaussian Blur, Sharpen และ Emboss
 
-3. **ทำความสะอาดภาพจริง `test_noise.jpg`:** ใช้ `bilateralFilter` ลด grain โดยวัดความกระจายของความเข้มบนแถบพื้นหลังด้านบนที่ตัดด้วย NumPy slicing `[:12, :]` (บทที่ 3) ด้วยส่วนเบี่ยงเบนมาตรฐาน `np.std` ($\sigma = \sqrt{\frac{1}{N}\sum(I_i - \mu)^2}$, บทที่ 10) ซึ่งลดลงจาก `{{hw2.test_noise_bg_std_raw:.2f}}` เหลือ `{{hw2.test_noise_bg_std_bilat:.2f}}` จากนั้นแยกตัวอักษรด้วย `cv2.adaptiveThreshold` ($T = \mu_{\text{Gaussian}} - C$, หน้าต่าง `21x21`, `C=10`) ได้ข้อความดำบนพื้นขาว แล้ว **กลับขั้วด้วย `255 - binary`** เพื่อให้ตัวอักษรและจุดรบกวนเป็น foreground สีขาว (`255`) สำหรับทำ `MORPH_OPEN` (erosion แล้ว dilation ด้วย kernel `2x2` เพื่อลบจุดรบกวนเดี่ยว) ก่อนกลับขั้วด้วย `255 - ...` อีกครั้งเพื่อแสดงข้อความสีดำบนพื้นขาว และนับด้วย `cv2.connectedComponentsWithStats` (เชื่อมติดแบบ 8-connectivity, ไม่นับ label `0`) เมื่อวัดจำนวน **ชิ้นส่วนที่มีพื้นที่ `< 15` พิกเซล** รายขั้นพบว่าลดจาก `{{hw2.test_noise_specks_raw_adap:d}}` ชิ้น (Raw Adaptive) เหลือ `{{hw2.test_noise_specks_bilat_adap:d}}` ชิ้น (Bilateral + Adaptive ซึ่งเป็นจุดรบกวนเดี่ยวขนาด $1 \times 1$ พิกเซลทั้งหมด) และหลังต่อด้วย `MORPH_OPEN` ($2 \times 2$) เหลือชิ้นส่วนที่มีพื้นที่ `< 15` พิกเซลจำนวน `{{hw2.test_noise_specks_clean:d}}` ชิ้น โดยเมื่อตรวจย้อนกลับพร้อมชดเชยการเลื่อนพิกัด `(+1, +1)` ของ opening ขนาด $2 \times 2$ พบว่าจุดรบกวนเดี่ยว $1 \times 1$ เดิมถูกลบออกจนหมด ส่วนทั้ง `{{hw2.test_noise_specks_clean:d}}` ชิ้นเล็กที่เหลือเป็นเศษท่อนสั้น ๆ ของเส้นขีดเส้นใต้ด้านล่างที่ถูก opening กัดขาดออกเป็นท่อน ขณะที่ข้อความ `"REVOLUÇÃO CIENTÍFICA 59"` พร้อมเครื่องหมายบนอักขระยังอ่านได้ชัดเจน
+ใช้ kernel ทั้งสามกับภาพระดับเทา 50% ของทั้งสองภาพ แสดงต้นฉบับข้างผลกรอง วัดความแปรปรวนของ Laplacian และ PSNR เทียบกับต้นฉบับ 50% ของภาพนั้น ความแปรปรวนนี้บอกว่าความสว่างเปลี่ยนฉับพลันเพียงใด ส่วน Peak Signal-to-Noise Ratio (PSNR) มีหน่วยเป็นเดซิเบล (dB) ค่ายิ่งสูงเมื่อพิกเซลยิ่งใกล้ภาพอ้างอิง
 
-![ผลการทำความสะอาดภาพเอกสารจริง test_noise.jpg รายขั้นตอน](images/results/hw2_test_noise_cleanup.png)
+ทบทวนบทที่ 1 หัวข้อ 1.6 · บทที่ 6 หัวข้อ 6.4 · บทที่ 10 หัวข้อ 10.1, 10.3, 10.4 · บทที่ 11 หัวข้อ 11.4
 
----
+```python
+def laplacian_variance(image):
+    return float(cv2.Laplacian(image, cv2.CV_64F).var())
+```
 
-### ข้อที่ 3 — แยกลูกโป่งทุกลูกออกจากพื้นหลังและนับจำนวนแยกตามสี
+![ภาพย่อของอาคารและถ้วยกาแฟก่อนและหลังใช้ kernel มาตรฐาน](images/results/hw1_kernel_comparison.png)
 
-- **โจทย์:** แปลงภาพลูกโป่งเป็นระบบสี HSV กำหนดช่วงสีด้วย `cv2.inRange` เพื่อสร้าง mask แยก 5 กลุ่มสี ทำความสะอาดด้วย morphology แสดงผล baseline ตามบริเวณเชื่อมติดกัน แยกลูกโป่งสีแดงที่ซ้อนทับกันด้วย `cv2.watershed` เพื่อให้นับครบทุกลูก วัดพื้นที่ทั้งเชิงพิกเซล (`np.count_nonzero`) และเชิงรูปหลายเหลี่ยม (`cv2.contourArea`) แล้วตัดพื้นหลังออกด้วย `cv2.bitwise_and`
-- **ภาพที่ใช้:** `balloon.jpg`
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 2 (อ่าน/แสดงภาพ), บทที่ 3 (`cv2.split`), บทที่ 4 (HSV และ `cv2.inRange`), บทที่ 7 (`cv2.circle`, `cv2.getTextSize`, `cv2.rectangle`, `cv2.putText`), บทที่ 8 (`cv2.bitwise_or`, `cv2.bitwise_and`), บทที่ 12 (`cv2.getStructuringElement`, `cv2.morphologyEx`), บทที่ 13 (`cv2.findContours`, `cv2.contourArea`, `cv2.drawContours`, `cv2.moments`) และบทที่ 15 (`cv2.watershed`)
-- **แบบฝึกหัด:** [exercises/hw3_balloon_count.ipynb](exercises/hw3_balloon_count.ipynb)
-- **เฉลย:** [solutions/hw3_balloon_count_solution.ipynb](solutions/hw3_balloon_count_solution.ipynb)
+แถวบนขยายซุ้มประตู แถวล่างขยายหูถ้วย เทียบขอบในช่องต้นฉบับกับช่อง Blur, Sharpen และ Emboss ที่พิกัดเดียวกันตลอดแถว ค่าความแปรปรวนและ PSNR ด้านล่างวัดจากภาพย่อเต็ม
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+| วิธีที่ใช้กับภาพทัชมาฮาล 50% | ความแปรปรวนของ Laplacian | PSNR เทียบต้นฉบับ 50% (dB) |
+|---|---:|---:|
+| ต้นฉบับ | {{hw1.lap_var_orig_50}} | ภาพอ้างอิง |
+| Gaussian Blur | {{hw1.lap_var_blur_50}} | {{hw1.psnr_blur_50}} |
+| Sharpen | {{hw1.lap_var_sharpen_50}} | {{hw1.psnr_sharpen_50}} |
+| Emboss | {{hw1.lap_var_emboss_50}} | {{hw1.psnr_emboss_50}} |
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพ (`cv2.imread`) และสลับช่องสี (`BGR2RGB`) | บทที่ 2 | อ่านภาพ BGR ขนาด `(H, W, 3)` ชนิด `uint8` และสลับช่อง `(B,G,R) -> (R,G,B)` เพื่อแสดงผลด้วย `matplotlib` |
-| แปลงระบบสี (`cv2.cvtColor(..., BGR2HSV)`) และแยกช่อง (`cv2.split`) | บทที่ 4, 3 | แปลงเป็น HSV ชนิด `uint8` ตามสูตรในบทที่ 4 หัวข้อ 4.1: $V=V_{\max}=\max(R,G,B)$, $S=255(V_{\max}-V_{\min})/V_{\max}$ ($S=0$ เมื่อ $V_{\max}=0$), และมุมสี $H^\circ = 60(G-B)/(V_{\max}-V_{\min})$ เมื่อ $V_{\max}=R$, $120+60(B-R)/(V_{\max}-V_{\min})$ เมื่อ $V_{\max}=G$, $240+60(R-G)/(V_{\max}-V_{\min})$ เมื่อ $V_{\max}=B$ โดยถ้า $H^\circ < 0 \Rightarrow H^\circ + 360$ แล้วหารสองเป็น $H = H^\circ/2$ (กรณี $V_{\max}=V_{\min}$ กำหนด $H=0, S=0$); ทั้งนี้สูตรจำนวนจริงข้างต้นเป็นแบบจำลองของการคำนวณจำนวนเต็มแบบจุดตรึงใน OpenCV (`H: 0–179, S: 0–255, V: 0–255`) ซึ่งเมื่อ $H^\circ$ ใกล้ $360^\circ$ จนปัดเป็น $180$ จะวนรอบกลับเป็น $H=0$ (เช่น BGR `(1,0,255)` ได้ $H=0$) และค่า $S$ จริงเป็นค่าประมาณของผลลัพธ์จำนวนเต็มใน OpenCV (เช่น BGR `(1,1,2)` ได้ $127.5 \to S=128$ ส่วน `(20,20,101)` ได้ $204.505 \to S=204$) ก่อนแยก 3 ช่องด้วย `cv2.split` |
-| กรองช่วงสี (`cv2.inRange`) และรวม mask (`cv2.bitwise_or`) | บทที่ 4, 8 | คืนค่า `255` เมื่อผ่านเกณฑ์ครบทั้ง 3 ช่อง ($\text{lo}\le(H,S,V)\le\text{hi}$) มิฉะนั้น `0`; สำหรับสีแดงที่คร่อม `0–10` และ `165–179` ใช้ `bitwise_or` รวม mask (`0 \| 255 = 255`) |
-| ทำความสะอาด mask (`cv2.getStructuringElement`, `cv2.morphologyEx`) | บทที่ 12 | ใช้โครงสร้างวงรี `MORPH_ELLIPSE` ทำ `MORPH_OPEN` (erosion แล้ว dilation) ลบจุดนอก และ `MORPH_CLOSE` (dilation แล้ว erosion) เชื่อมช่องว่างภายใน |
-| หาและอุดรู Contour (`findContours`, `contourArea`, `drawContours`) | บทที่ 13 | ใช้ `RETR_EXTERNAL` ดึงขอบนอกสุดแบบบีบอัดจุดตรง (`CHAIN_APPROX_SIMPLE`), กรองด้วยพื้นที่ $>4000$, และวาด `cv2.FILLED` เติมเฉพาะรูที่ล้อมปิดสนิทภายใน |
-| วางจุดเริ่ม (`cv2.circle`) และแยกวัตถุ (`cv2.watershed`) | บทที่ 7, 15 | วาด seed marker ค่าสเกลาร์ `2, 3` แบบทึบ (`thickness=-1`) ลงอาเรย์ `int32` (พื้นหลังเป็น `1`) แล้ว `watershed` ขยายบริเวณตามเกรเดียนต์สีของภาพต้นฉบับพร้อมตีเส้นกั้น `-1` เพื่อแยกสีแดงซ้อนทับ |
-| ตัดพื้นหลังด้วย Mask (`cv2.bitwise_and(..., mask=...)`) | บทที่ 8 | พารามิเตอร์ `mask` เลือกเฉพาะตำแหน่งที่ `mask != 0` ให้คำนวณ `src1 & src2` (เมื่อส่งภาพเดียวทั้งสองช่องจึงได้ `pixel & pixel = pixel` เช่น พิกเซล `170` กับ `mask=1` ได้ `170`) ส่วนตำแหน่งที่ `mask == 0` จะไม่คำนวณและได้ `0` เมื่อสร้างอาเรย์ผลลัพธ์ใหม่ (`dst=None`) หรือคงค่าเดิมหากส่ง `dst` |
-| หาจุดศูนย์กลาง (`cv2.moments`) และวาดป้าย (`getTextSize`, `rectangle`, `putText`) | บทที่ 13, 7 | คำนวณจุดศูนย์กลางมวลของ contour จาก $c_x = m_{10}/m_{00}, c_y = m_{01}/m_{00}$, วัดขนาดข้อความ `((tw, th), bl)` ด้วย `cv2.getTextSize`, วาดกล่องพื้นหลังสีดำทึบ (`cv2.rectangle(..., -1)`) รอบจุดซ้ายล่างของเส้นฐาน `org` แล้ววาดข้อความสีขาวด้วย `cv2.putText` เพื่อให้อ่านชัดบนลูกโป่งสีสว่าง |
+ดูขอบซุ้มประตูกับขอบถ้วยในแต่ละแถว Gaussian Blur ทำให้ขอบนุ่ม ส่วน Emboss ทำให้ด้านสว่างและด้านมืดของขอบต่างกันชัด และได้ PSNR ต่ำสุดในบรรดา kernel มาตรฐานที่เปรียบเทียบทั้งสองภาพ
 
-1. **การวิเคราะห์ช่องสี HSV และการสร้าง Mask:** แปลงจาก BGR เป็น HSV ด้วย `cv2.cvtColor` ตามสูตรในบทที่ 4 หัวข้อ 4.1 ($V=V_{\max}=\max(R,G,B)$, $S=255(V_{\max}-V_{\min})/V_{\max}$ โดย $S=0$ เมื่อ $V_{\max}=0$, ส่วนมุม $H^\circ$ คำนวณจากช่องสีสูงสุดกับผลต่างของอีกสองช่องสี ถ้า $H^\circ < 0$ บวก $360$ แล้วหารสองเป็น $H = H^\circ/2$ และกำหนด $H=0, S=0$ เมื่อ $V_{\max}=V_{\min}$; ซึ่งสูตรจำนวนจริงนี้เป็นค่าประมาณของเลขคณิตจุดตรึงใน OpenCV ที่ช่วง Hue วนรอบกลับเป็น $H=0$ เมื่อค่าปัดเศษถึง $180$ เช่น BGR `(1,0,255)` ได้ $H=0$, และค่า $S$ ส่วนใหญ่ตรงกับการปัดเศษใกล้สุด เช่น BGR `(1,1,2)` ได้ $S=128$ แต่อาจต่าง 1 ระดับที่จุดกึ่งกลาง เช่น `(20,20,101)` ได้ $S=204$) และแยกช่อง H (`0–179`), S (`0–255`), V (`0–255`) ด้วย `cv2.split` พบว่าลูกโป่งสีแดงคร่อมสองช่วง Hue (`0–10` และ `165–179`) จึงกรองทั้ง 3 ช่องพร้อมกันด้วย `cv2.inRange` แล้วรวมด้วย `cv2.bitwise_or` (`0 | 255 = 255`) สำหรับพื้นหลังผนังด้านซ้ายที่มี Hue ใกล้ลูกโป่ง Cyan จึงจำกัดเกณฑ์ `S` และ `V` ให้สูงขึ้น จากนั้นทำความสะอาดด้วย `MORPH_OPEN` (erosion แล้ว dilation ลบจุดนอก) และ `MORPH_CLOSE` (dilation แล้ว erosion เชื่อมช่องว่าง) ด้วยวงรี `MORPH_ELLIPSE` แล้วดึงขอบนอกด้วย `cv2.findContours` (`RETR_EXTERNAL`, `CHAIN_APPROX_SIMPLE` บีบอัดจุดตรง) การเติมรูปิดด้วย `drawContours(..., cv2.FILLED)` อุดได้เฉพาะรูแสงสะท้อนที่ล้อมปิดสนิทภายในวัตถุ ส่วนรอยเว้าจากแสงสะท้อนที่เปิดออกสู่ขอบนอก (เช่น ด้านขวาบนของลูกโป่ง Cyan และ Green หรือขอบซ้ายของ Purple) ยังคงเว้าอยู่
+#### 1.3 ออกแบบ kernel ขนาด 5 × 5
 
-![ช่องสี H, S, V ของภาพ balloon.jpg](images/results/hw3_hsv_channels.png)
+ออกแบบ kernel ขนาด 5 × 5 ของตนเอง เช่น ใช้ getGaussianKernel สร้าง kernel เพิ่มความคมแบบ high-boost อธิบายน้ำหนักกลางและเพื่อนบ้าน ใช้กับภาพ Taj ระดับเทา 50% แล้วเทียบความสว่างเฉลี่ย ความแปรปรวนของ Laplacian และ PSNR กับต้นฉบับและ Sharpen 3 × 3
 
-![การเปรียบเทียบ mask ดิบจาก inRange กับ mask หลังทำความสะอาดทั้ง 5 สี](images/results/hw3_hsv_and_masks.png)
+ทบทวนบทที่ 10 หัวข้อ 10.2, 10.3 · บทที่ 11 หัวข้อ 11.4 · บทที่ 1 หัวข้อ 1.6
 
-2. **Baseline Contours กับ Watershed และการวัดพื้นที่:** ในขั้น baseline ด้วย HSV และ `findContours` นับสีแดงได้ `{{hw3.count_red_baseline:d}}` บริเวณ (รวมทั้งหมด `{{hw3.count_total_baseline:d}}` บริเวณ) เนื่องจากลูกโป่งสีแดงทรงกลมด้านหลังซ้อนทับกับลูกโป่งหัวใจสีแดงด้านหน้า เมื่อนำ mask สีแดงมาแยกต่อด้วย `cv2.watershed` (บทที่ 15) โดยใช้ `cv2.circle(..., -1)` (บทที่ 7) วาด seed marker ค่าสเกลาร์ `2` และ `3` ลงบนอาเรย์ `int32` อัลกอริทึมจะขยายบริเวณตามเกรเดียนต์ความต่างสีของภาพต้นฉบับและตีเส้นกั้นขอบเขตเป็น `-1` จึงแยกสีแดงได้ `{{hw3.count_red:d}}` ลูก รวมเป็น `{{hw3.count_total_detected:d}}` ลูก จากนั้นใช้ `cv2.bitwise_and(balloon, balloon, mask=...)` ตัดพื้นหลัง (คำนวณ `pixel & pixel = pixel` เฉพาะจุดที่ `mask != 0` และเป็น `0` นอก mask ในอาเรย์ผลลัพธ์ที่สร้างใหม่) แสดงเทียบทั้งผล **ก่อน watershed** (`{{hw3.area_union_px:d}}` พิกเซล) และ **หลัง watershed** (`{{hw3.area_union_post_ws_px:d}}` พิกเซล) และวาดป้ายชื่อโดยหาจุดศูนย์กลางมวลจาก `cv2.moments` ($c_x = m_{10}/m_{00}, c_y = m_{01}/m_{00}$) วัดขนาดข้อความด้วย `cv2.getTextSize` แล้ววาดกล่องพื้นป้ายสีดำทึบด้วย `cv2.rectangle(..., -1)` ก่อนเขียนตัวอักษรสีขาวด้วย `cv2.putText` ที่พิกัดมุมซ้ายล่างของเส้นฐาน `org` เพื่อให้อ่านชัดเจนบนลูกโป่งสีเหลืองและสีเขียวที่สว่าง สำหรับพื้นที่พิกเซล (`np.count_nonzero`) แยกรายงานตรงตามขั้นตอน: **ก่อน watershed** สีแดงมี `{{hw3.area_red_px:d}}` พิกเซล (และ union ของทั้ง 5 สี `{{hw3.area_union_px:d}}` พิกเซล หรือ `{{hw3.foreground_pct:.2f}}`% ของภาพ), ส่วน **หลัง watershed** ซีกสีแดงทั้งสองลูกรวมเป็น `{{hw3.area_red_post_ws_px:d}}` พิกเซล (ส่วนต่างถูกจัดเป็นพื้นหลัง `1` และเส้นกั้น `-1` รอบขอบ), เหลือง `{{hw3.count_yellow:d}}` ลูก (`{{hw3.area_yellow_total_px:d}}` พิกเซล), เขียวอ่อน `{{hw3.count_green:d}}` ลูก (`{{hw3.area_green_px:d}}` พิกเซล), ฟ้า `{{hw3.count_cyan:d}}` ลูก (`{{hw3.area_cyan_px:d}}` พิกเซล) และม่วง `{{hw3.count_purple:d}}` ลูก (`{{hw3.area_purple_px:d}}` พิกเซล) โดยมี union หลังแยกสีแดงเท่ากับ `{{hw3.area_union_post_ws_px:d}}` พิกเซล
+เฉลยใช้ $G$ เป็น kernel เบลอ Gaussian และ $\delta$ เป็น kernel ที่มีค่า 1 เฉพาะจุดกลาง จึงได้ $K=2\delta-G$ ตามสูตร (1.1) ของเฉลย
 
-![ผลลัพธ์การตรวจจับและนับจำนวนลูกโป่งทั้ง {{hw3.count_total_detected:d}} ลูกแยกตามสี พร้อมภาพตัดพื้นหลังก่อนและหลัง watershed](images/results/hw3_balloon_counts.png)
+```python
+gaussian_column = cv2.getGaussianKernel(5, 1.0)
+gaussian_kernel = gaussian_column @ gaussian_column.T
+impulse = np.zeros((5, 5), dtype=np.float32)
+impulse[2, 2] = 1.0
+custom_kernel = (2 * impulse - gaussian_kernel).astype(np.float32)  # (1.1)
+```
 
----
+เมื่อนำ kernel ไปใช้กับภาพทัชมาฮาล 50% ได้ความแปรปรวนของ Laplacian {{hw1.lap_var_custom_50}} และ PSNR {{hw1.psnr_custom_50}} dB เทียบกับแถว Sharpen ในข้อ 1.2 จะเห็นว่าเสริมขอบได้เบากว่าและรักษาค่าพิกเซลใกล้ภาพเดิมกว่า ให้ตรวจค่าเฉลี่ยก่อนและหลังจากตารางในเซลล์ด้วย
 
-### ข้อที่ 4 — ดึงข้อความไทยออกจากภาพให้เป็นตัวดำบนพื้นขาว
+#### 1.4 ผสมภาพและเสริมรายละเอียด
 
-- **โจทย์:** สกัดข้อความภาษาไทย (`“ฝนทั่งให้เป็นเข็ม”` และข้อความบรรทัดรองด้านล่าง) ออกจากภาพพื้นหลังช่างตีเหล็กให้เป็นตัวอักษรสีดำบนพื้นสีขาวสะอาด โดยเทียบข้อจำกัดของ threshold ค่าเดียว ขั้วเดียว กับการคัดกรอง connected components, morphology และ adaptive threshold
-- **ภาพที่ใช้:** `thai_text1.jpg` (`{{hw4.img_w:d}}` × `{{hw4.img_h:d}}` พิกเซล)
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 2 (อ่าน/แสดงภาพ), บทที่ 3 (ตัดและวางคืน ROI ด้วย NumPy slicing), บทที่ 4 (grayscale), บทที่ 8 (`cv2.bitwise_or`, `cv2.bitwise_not`), บทที่ 9 (`cv2.threshold` + `THRESH_OTSU`, `cv2.adaptiveThreshold`), บทที่ 12 (`cv2.morphologyEx` กับ `MORPH_OPEN`) และบทที่ 13 (`cv2.connectedComponentsWithStats`)
-- **แบบฝึกหัด:** [exercises/hw4_thai_text_extract.ipynb](exercises/hw4_thai_text_extract.ipynb)
-- **เฉลย:** [solutions/hw4_thai_text_extract_solution.ipynb](solutions/hw4_thai_text_extract_solution.ipynb)
+บนภาพ Taj ระดับเทา 50% ผสมภาพเดิมกับขอบและภาพเบลอกับขอบด้วยน้ำหนัก 0.7 และ 0.3 แล้วเทียบกับการบวกส่วนต่างด้านบวกและการบวกส่วนต่างที่เก็บเครื่องหมาย แสดงภาพและตาราง PSNR กับความแปรปรวนของ Laplacian
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+ทบทวนบทที่ 3 หัวข้อ 3.5, 3.9 · บทที่ 10 หัวข้อ 10.3
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพ (`cv2.imread`), สลับสี (`BGR2RGB`) และ Grayscale (`BGR2GRAY`) | บทที่ 2, 4 | อ่านภาพ BGR สลับเป็น RGB เพื่อแสดงผลใน `matplotlib` และแปลงเป็นระดับเทาด้วยผลรวมถ่วงน้ำหนัก $Y = 0.299R + 0.587G + 0.114B$ |
-| Global & Otsu Threshold (`cv2.threshold`) | บทที่ 9 | แบบค่าคงที่ให้ `255` เมื่อ $I(x,y) > T$ มิฉะนั้น `0`; แบบ Otsu สแกนหาค่า $T$ ที่ลดความแปรปรวนถ่วงน้ำหนักภายในกลุ่ม $\sigma_w^2(T)=w_0\sigma_0^2+w_1\sigma_1^2$ ให้ต่ำที่สุด |
-| Adaptive Threshold (`cv2.adaptiveThreshold`) | บทที่ 9 | คำนวณค่าเฉลี่ยถ่วงน้ำหนักแบบ Gaussian $\mu_{\text{loc}}$ ในหน้าต่าง `blockSize` แล้วตั้งเกณฑ์ $T(x,y)=\mu_{\text{loc}}-C$: ใช้ `THRESH_BINARY` ($I > \mu_{\text{loc}}-C$) กับพิกเซลสว่าง และ `THRESH_BINARY_INV` ($I \le \mu_{\text{loc}}-C$) กับตัวอักษรสีเทาเข้มในแถบล่าง |
-| วิเคราะห์ชิ้นส่วน (`cv2.connectedComponentsWithStats`) | บทที่ 13 | จัดกลุ่มพิกเซลสีขาวที่เชื่อมติดกันแบบ 8-connectivity (เช่น `[[1,0],[0,1]]` นับเป็น 1 ชิ้น) คืนค่า 4 ตัว `(num_labels, labels, stats, centroids)` โดย label `0` คือพื้นหลัง และแต่ละแถว `stats[i]` เก็บ 5 ช่อง `[x, y, w, h, area]` ซึ่ง `(x,y)` เป็นมุมซ้ายบนของกรอบล้อม |
-| ตัดและวางคืน ROI แถบล่าง (`gray[sub_y0:, :]`, `full_mask[sub_y0:, :]`) | บทที่ 3 | ใช้ NumPy slicing ตัดทุกคอลัมน์ตั้งแต่แถวเริ่มต้น `sub_y0 = int(0.87 * H)` ลงมาจนสุดภาพเพื่อแยกสกัดข้อความรอง แล้วนำหน้ากากที่กรองแล้วไปวางรวมกลับในช่วงแถวเดิม `[sub_y0:, :]` |
-| Opening (`cv2.morphologyEx(..., MORPH_OPEN)`) | บทที่ 12 | ทำ erosion ตามด้วย dilation ด้วย kernel $2\times 2$ เพื่อลบจุดเม็ดสีเดี่ยวและแยกสะพานเชื่อมบาง 1 พิกเซลระหว่างตัวอักษรรองที่แตะกัน (โดย kernel คู่ $2\times 2$ ที่ใช้ anchor เริ่มต้น `(1,1)` จะเลื่อนพิกัดวัตถุใน ROI ไปทางขวาและลงล่าง `(+1,+1)` พิกเซล เช่น สี่เหลี่ยม $3\times 3$ ที่ `(3,3)` เลื่อนไปเริ่มที่ `(4,4)`) |
-| รวม mask (`cv2.bitwise_or`) และกลับสี (`cv2.bitwise_not`) | บทที่ 8 | `bitwise_or` ใช้กฎ OR (พิกเซลที่เป็น foreground `255` ใน mask ใด mask หนึ่งจะคงเป็น `255` หลังรวม: `0 \| 255 = 255`) และ `bitwise_not` กลับค่าทุกบิต ($255 - x$) ให้ตัวอักษรเป็นสีดำ (`0`) บนพื้นสีขาว (`255`) |
+ให้ $I$ เป็นภาพเดิมและ $B$ เป็นภาพเบลอ วิธีที่เก็บเครื่องหมายคำนวณ $I+(I-B)=2I-B$ ตามสูตร (1.2) ของเฉลย
 
-1. **เปรียบเทียบ Global Threshold และ Adaptive Threshold:** แปลงภาพเป็น grayscale ด้วย $Y = 0.299R + 0.587G + 0.114B$ แล้วเปรียบเทียบวิธีแบ่งส่วน: Otsu thresholding (`cv2.threshold` + `THRESH_OTSU` ซึ่งลดความแปรปรวนถ่วงน้ำหนักภายในกลุ่ม $\sigma_w^2$) เลือกค่า threshold ทั้งภาพที่ `{{hw4.otsu_threshold:d}}` ทำให้ดึงพื้นที่สว่างของแขนเสื้อ ท่อนแขน ค้อน และฉากหลังบนซ้ายติดมาด้วย (แต่ไม่รวมพื้นหลังมืด) ขณะที่ fixed threshold ที่ `215` คัดข้อความหลักสีขาวได้คมชัด โดยเหลือบริเวณรบกวนหลักคือแถบสะท้อนแสงบนแขนเสื้อ/ถุงมือด้านบนซ้ายและเส้นสว่างบาง ๆ ติดขอบขวาสุด ร่วมกับจุดขาวเล็ก ๆ อื่น ๆ ส่วน `cv2.adaptiveThreshold` ($T = \mu_{\text{Gaussian}} - C$, `blockSize=25, C=-10`) จับขอบสว่างปนฉากหลัง ดังนั้นจึงไม่สามารถใช้ threshold ค่าเดียว ขั้วเดียว ดึงทั้งข้อความหลักสีขาวและข้อความรองสีเทาเข้มพร้อมกันได้สะอาด
+```python
+blend_gray_edge = cv2.addWeighted(taj_50, 0.7, taj_edge, 0.3, 0)
+blend_blur_edge = cv2.addWeighted(taj_blur, 0.7, taj_edge, 0.3, 0)
+high_pass_pos = cv2.subtract(taj_50, taj_blur)
+unsharp_pos_add = cv2.add(taj_50, high_pass_pos)
+unsharp_signed = cv2.addWeighted(taj_50, 2.0, taj_blur, -1.0, 0)  # (1.2)
+```
 
-![ผลเปรียบเทียบ Grayscale, Otsu, Fixed Binary (T=215) และ Adaptive Gaussian](images/results/hw4_threshold_compare.png)
+![ผล kernel ที่ออกแบบเองและภาพทัชมาฮาลหลังผสมสี่วิธี](images/results/hw1_custom_and_blend.png)
 
-2. **คัดกรอง Connected Components และข้อความรอง:** ใช้ `cv2.connectedComponentsWithStats` (เชื่อมติดแบบ 8-connectivity คืน `(num_labels, labels, stats, centroids)` โดย label `0` คือพื้นหลัง และแต่ละแถว `stats[i]` ให้ `[x, y, w, h, area]`) บน `th_fixed` (`T=215`) ซึ่งมี component สีขาวทั้งหมด `{{hw4.raw_white_components:d}}` ชิ้น เมื่อกรองด้วยเงื่อนไขทั้งหมด `25 <= area <= 2500`, `h <= 75`, `w <= 80` และมุมบน `y > 0.65H` จะตัดบริเวณสว่างบนแขนเสื้อ เส้นขอบขวา และจุดรบกวนออก เหลือเฉพาะข้อความหลัก `{{hw4.filtered_text_components:d}}` ชิ้น สำหรับข้อความรองในแถบล่าง ใช้ NumPy slicing (บทที่ 3) ตัดทุกคอลัมน์ตั้งแต่แถวเริ่มต้น `sub_y0 = int(0.87H)` (`gray[sub_y0:, :]`) แล้วใช้ `adaptiveThreshold(..., THRESH_BINARY_INV, 15, 8)` ($T = \mu_{\text{loc}} - 8$, กลับขั้วให้ตัวอักษรมืดเป็น `255`) ได้ `{{hw4.subtitle_raw_components:d}}` ชิ้น หลัง `MORPH_OPEN` (erosion แล้ว dilation ด้วย `2x2` เพื่อลบจุดเม็ดสีและแยกสะพานเชื่อมบาง ๆ ซึ่งด้วย anchor เริ่มต้นของ kernel ขนาดเลขคู่ $2 \times 2$ จะเลื่อนพิกัดผลลัพธ์ใน ROI ไปทางขวาและลงล่าง `(+1, +1)` พิกเซล) แยกชิ้นเป็น `{{hw4.subtitle_open_components:d}}` ชิ้น และหลังกรอง `10 <= area <= 800`, `h <= 45`, `w <= 60` เหลือข้อความรองสะอาด `{{hw4.subtitle_components:d}}` ชิ้น จากนั้นนำหน้ากากแถบล่างไปวางรวมกับข้อความหลักในช่วงแถวเดิม `full_mask[sub_y0:, :]` ด้วย `cv2.bitwise_or` ตามกฎ OR (พิกเซลที่เป็น foreground `255` ใน mask ใด mask หนึ่งจะยังเป็น foreground `255` หลังรวม เช่น `255 | 0 = 255` และ `0 | 0 = 0`) แล้วกลับสีด้วย `cv2.bitwise_not` ($255 - x$) ได้ข้อความสีดำบนพื้นขาวครอบคลุมพื้นที่ `{{hw4.text_pixel_pct:.2f}}`%
+ช่องซ้ายสุดคือผลจากข้อ 1.3 ถัดมาเป็นผลผสมภาพขอบ และสองช่องขวาแสดงการบวกส่วนต่างที่จัดการค่าติดลบต่างกัน
 
-![ภาพขยายขั้นตอนการสกัดข้อความรองและผลรวมสองบรรทัด](images/results/hw4_subtitle_zoom.png)
+ช่องผสมกับขอบทั้งสองช่องมืดลง ได้ PSNR {{hw1.psnr_blend_gray_edge}} และ {{hw1.psnr_blend_blur_edge}} dB ตามลำดับ ช่องบวกส่วนต่างด้านบวกได้ {{hw1.psnr_unsharp_add}} dB ส่วนช่องที่เก็บเครื่องหมายของส่วนต่างจนถึงการบวกครั้งสุดท้ายได้ {{hw1.psnr_unsharp_signed}} dB
 
-![ผลลัพธ์การดึงข้อความไทยเป็นตัวอักษรสีดำบนพื้นสีขาว](images/results/hw4_extracted_text.png)
+#### 1.5 อธิบายผลจากภาพและตัวเลข
 
----
+เลือกผลจากแต่ละส่วนมาอธิบายว่าขนาดภาพ น้ำหนักของ kernel และจังหวะที่ตัดค่าเป็น uint8 มีผลต่อขอบและ PSNR อย่างไร
 
-### ข้อที่ 5 — ตรวจหารอยร้าวของไข่และวาดเส้นรอยร้าวทับบนภาพต้นฉบับ
+ใช้ขอบโดมจากข้อ 1.1 และแถว Sharpen จากข้อ 1.2 ประกอบคำตอบว่าความคมกับความใกล้ภาพอ้างอิงวัดคนละด้าน ในข้อ 1.4 การลบด้วยภาพจำนวนเต็ม 8 บิตตัดส่วนต่างที่ติดลบเป็นศูนย์ การผสมแบบเก็บเครื่องหมายจึงให้ผลต่างออกไปแม้เริ่มจากภาพเดิม
 
-- **โจทย์:** แยกตัวไข่ออกจากพื้นหลังและเงาใต้ฟองไข่ กร่อนขอบนอกของหน้ากากไข่ด้วย `cv2.erode` ตรวจจับรอยร้าวภายในเปลือกไข่ด้วย black-hat morphology ร่วมกับ `cv2.Canny` กรองจุดกระเล็ก ๆ ออกด้วยเส้นรอบรูปปิด `cv2.arcLength(..., True)` แล้ววาดเส้นรอยร้าวทับบนภาพต้นฉบับ
-- **ภาพที่ใช้:** `cegg.jpg`
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 2 (อ่าน/แสดงภาพ), บทที่ 3 (ตัด ROI ขยายบริเวณฟองไข่ด้วย NumPy slicing), บทที่ 4 (Grayscale และ LAB), บทที่ 7 (`cv2.rectangle`), บทที่ 8 (`cv2.bitwise_and`, `cv2.bitwise_or`), บทที่ 9 (`cv2.threshold` + `THRESH_OTSU`), บทที่ 10 (`cv2.GaussianBlur`), บทที่ 11 (`cv2.Canny`), บทที่ 12 (`cv2.getStructuringElement`, `cv2.morphologyEx`, `cv2.erode`) และบทที่ 13 (`cv2.findContours`, `cv2.arcLength`, `cv2.drawContours`, `cv2.boundingRect`)
-- **แบบฝึกหัด:** [exercises/hw5_egg_crack.ipynb](exercises/hw5_egg_crack.ipynb)
-- **เฉลย:** [solutions/hw5_egg_crack_solution.ipynb](solutions/hw5_egg_crack_solution.ipynb)
+### ข้อที่ 2 — กู้คืนภาพข้อความที่มีสัญญาณรบกวนและภาพเบลอ
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+[เปิดโจทย์](exercises/hw2_denoise_deblur.ipynb) · [เปิดเฉลย](solutions/hw2_denoise_deblur_solution.ipynb)
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพ (`cv2.imread`), สลับสี (`BGR2RGB`) และ Grayscale (`BGR2GRAY`) | บทที่ 2, 4 | อ่านภาพ BGR สลับเป็น RGB เพื่อแสดงผลใน `matplotlib` และแปลงเป็นระดับเทาด้วย $Y = 0.299R + 0.587G + 0.114B$ |
-| ปริภูมิสี LAB ช่อง `a` (`BGR2LAB`) และ Otsu Threshold (`cv2.threshold`) | บทที่ 4, 9 | ช่อง `a` แบบ `uint8` เข้ารหัสเป็น $a_{\text{uint8}} = a^* + 128$ (เทากลางอยู่ที่ `128` เปลือกไข่น้ำตาลแดงมีค่าสูงกว่า) แล้วใช้ Otsu หาค่า $T$ ที่ลด $\sigma_w^2(T)$ แยกไข่จากเงา |
-| Closing (`MORPH_CLOSE`) และกร่อนขอบ (`cv2.erode`) | บทที่ 12 | ใช้โครงสร้างวงรี `15x15` ทำ `MORPH_CLOSE` (dilation ค่าสูงสุด แล้ว erosion ค่าต่ำสุด) อุดรูในหน้ากาก จากนั้น `erode` เก็บค่าต่ำสุดในหน้าต่างรัศมี ~7 พิกเซลเพื่อหดขอบเข้าด้านใน |
-| กรอบล้อมขั้นต่ำ (`cv2.boundingRect`) และตัด ROI (`img[y0:y1, x0:x1]`) | บทที่ 13, 3 | `boundingRect` คืนพิกัด `(x, y, w, h)` ของกรอบสี่เหลี่ยมเล็กที่สุดที่ล้อมบริเวณเป้าหมาย (ครอบคลุม `(x, y)` ถึง `(x+w-1, y+h-1)`) และใช้ NumPy slicing `[y0:y1, x0:x1]` ตัดภาพขยายบริเวณฟองไข่ |
-| Black-Hat (`MORPH_BLACKHAT`) และ Threshold | บทที่ 12, 9 | คำนวณ $\mathrm{close}(I) - I$ ด้วยหน้าต่างสี่เหลี่ยม `11x11` เพื่อดึงร่องมืดแคบให้สว่างขึ้นเป็นค่าบวก แล้วตัดเกณฑ์ `> 12` เพื่อแยกจากพื้นผิวเปลือกไข่ |
-| เบลอ (`cv2.GaussianBlur`) และหาขอบ 4 ขั้น (`cv2.Canny`) | บทที่ 10, 11 | กระบวนการ Canny 4 ขั้นตามบทที่ 11: (1) Gaussian smoothing เบลอ $3\times 3$ ลด grain, (2) Sobel gradient ขนาด `apertureSize=3` คำนวณทิศ $\theta=\operatorname{atan2}(G_y,G_x)$ และขนาดเกรเดียนต์ค่าเริ่มต้น (`L2gradient=False`) $G = \lvert G_x\rvert + \lvert G_y\rvert$, (3) non-maximum suppression (NMS) ปัด $\theta$ เป็น 4 ทิศหลักแล้วเทียบ $G$ กับเพื่อนบ้าน 2 ตัวตามแนวเกรเดียนต์เพื่อคงเฉพาะจุดสูงสุดเฉพาะถิ่น, (4) hysteresis ด้วยสองเกณฑ์หลัง NMS ($G > 80$ ขอบแข็งเก็บเสมอ, $G \le 25$ ตัดทิ้ง, $25 < G \le 80$ ขอบอ่อนเก็บเมื่อเชื่อม 8 ทิศกับขอบแข็ง) |
-| จำกัดพื้นที่และรวม Mask (`bitwise_and`, `bitwise_or`, `MORPH_CLOSE`) | บทที่ 8, 12 | `bitwise_and(src, src, mask=egg_eroded)` คำนวณ `src & src = src` เฉพาะจุดที่ `mask != 0` (นอก mask ได้ `0` ในอาเรย์ผลลัพธ์ใหม่), `bitwise_or` รวมร่องมืดกับขอบ Canny (`255 \| 0 = 255`), แล้ว `MORPH_CLOSE(3x3)` เชื่อมช่วงขาดสั้น 1–2 พิกเซล |
-| กรอง Contour (`findContours`, `arcLength`) และวาดผล (`drawContours`, `rectangle`) | บทที่ 13, 7 | ดึงขอบนอก (`RETR_EXTERNAL`, `CHAIN_APPROX_SIMPLE`), กรองด้วยเส้นรอบรูปปิด `arcLength(c, True) > 25`, ระบาย mask กับวาดเส้นเขียว และวาดกรอบสีส้มขยายออกด้านละ 4 พิกเซลจาก `(rx, ry)` ถึง `(rx+rw-1, ry+rh-1)` คือ `(rx-4, ry-4)` ถึง `(rx+rw-1+4, ry+rh-1+4)` ด้วย `cv2.rectangle` |
+**โจทย์** เลือกฟิลเตอร์ให้เหมาะกับลักษณะสัญญาณรบกวน แล้วทดสอบว่าการเบลอซ้ำกระทบการกู้คืนเส้นตัวอักษรอย่างไร
 
-1. **แยกตัวไข่ด้วยช่อง `a` ของ LAB (แบบ `uint8`):** Otsu บน grayscale (`THRESH_BINARY_INV + THRESH_OTSU` ซึ่งหา $T$ ที่ลด $\sigma_w^2$) ล้มเหลวเพราะดึงเงาเข้มใต้ไข่เข้ามาและทำผิวไข่สว่างด้านบนขาดหาย ในทางกลับกัน เมื่อแปลงด้วย `cv2.cvtColor(..., cv2.COLOR_BGR2LAB)` ช่อง `a` แบบ `uint8` ($a_{\text{uint8}} = a^* + 128$ ให้สีเทากลางอยู่ใกล้ `128` และเปลือกไข่สีน้ำตาลอมแดงมีค่าสูงกว่า) Otsu บนช่อง `a` เลือกค่า threshold ได้ `{{hw5.egg_otsu_a_thresh:d}}` แยกฟองไข่ (พื้นที่ก่อน erode `{{hw5.egg_area_px:d}}` พิกเซล) ออกจากเงาได้สะอาด จากนั้นใช้ `MORPH_CLOSE` (dilation แล้ว erosion) อุดรู และ `cv2.erode` (เก็บค่าต่ำสุดในหน้าต่างวงรี `15x15` รัศมี ~7 พิกเซล) หดขอบไข่เข้าด้านในเหลือบริเวณตรวจสอบภายใน `{{hw5.eroded_mask_area_px:d}}` พิกเซล
+**ภาพที่ใช้** `word.jpg` เป็นภาพสะอาดอ้างอิง และ `test_noise.jpg` เป็นภาพจริงที่มีสัญญาณรบกวน
 
-![เปรียบเทียบ Otsu บน Grayscale กับการแยกตัวไข่ด้วย LAB ช่อง a และหน้ากากหลัง erode](images/results/hw5_egg_segmentation.png)
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อมตาราง PSNR (Peak Signal-to-Noise Ratio ค่ายิ่งสูงเมื่อภาพยิ่งใกล้ต้นฉบับ หน่วยเดซิเบล หรือ dB) และส่วนต่างจากก่อนแก้ ภาพเปรียบเทียบแต่ละขั้น คำตอบเชิงวิเคราะห์ และภาพข้อความจริงพร้อมตัวชี้วัด
 
-2. **ตรวจรอยร้าวภายในด้วย Black-Hat + Canny และวัดผล:** ใช้ `MORPH_BLACKHAT` ($\mathrm{close}(I) - I$ ด้วยหน้าต่าง `11x11`) ดึงร่องมืดแคบแล้วตัดเกณฑ์ `> 12` ร่วมกับการหาขอบ 4 ขั้นของ Canny ตามบทที่ 11 คือ (1) ลดสัญญาณรบกวนด้วย `GaussianBlur(3x3)` แล้วส่งเข้า `cv2.Canny(blur3, 25, 80)` ซึ่งทำขั้น (2) คำนวณอนุพันธ์ Sobel (`apertureSize=3`) ได้ทิศทาง $\theta = \operatorname{atan2}(G_y, G_x)$ และขนาดเกรเดียนต์แบบ L1 ($G = |G_x| + |G_y|$ เมื่อ `L2gradient=False`), (3) **non-maximum suppression (NMS)** ปัดทิศ $\theta$ เป็น 4 ทิศหลักแล้วเปรียบเทียบ $G$ กับเพื่อนบ้าน 2 ตัวตามแนวเกรเดียนต์เพื่อเก็บเฉพาะจุดสูงสุดเฉพาะถิ่นให้ขอบเหลือเส้นบาง 1 พิกเซล, และ (4) **hysteresis thresholding** หลัง NMS ที่เก็บพิกเซลซึ่งมีขนาดเกรเดียนต์ $G > 80$ เป็น **ขอบแข็ง**, ตัด $G \le 25$ ทิ้ง (`0`), และเก็บ **ขอบอ่อน** ช่วง $25 < G \le 80$ เฉพาะเมื่อเชื่อมติด 8 ทิศกับขอบแข็ง จำกัดขอบเขตด้วย `cv2.bitwise_and(src, src, mask=egg_eroded)` (ซึ่งคำนวณ `src & src = src` เฉพาะตำแหน่งที่ `mask != 0` และเป็น `0` นอก mask เมื่อสร้างอาเรย์ผลลัพธ์ใหม่) และรวมผลด้วย `cv2.bitwise_or` พบแนวขอบที่อาจเป็นรอยร้าวจาก `cv2.findContours` (`RETR_EXTERNAL`, `CHAIN_APPROX_SIMPLE`) ทั้งหมด `{{hw5.raw_crack_contours:d}}` ชิ้น เมื่อกรองจุดกระสั้น ๆ ออกด้วยเกณฑ์เส้นรอบรูปปิด `cv2.arcLength(c, True) > 25` พิกเซล จะเหลือบริเวณรอยร้าวที่เชื่อมติดกัน `{{hw5.filtered_crack_regions:d}}` บริเวณ จากนั้นวาดเส้นขอบสีเขียวทับบนภาพด้วย `cv2.drawContours` และหาตำแหน่งกรอบล้อม `(rx, ry, rw, rh)` ด้วย `cv2.boundingRect` (ซึ่งครอบคลุมพิกเซล `(rx, ry)` ถึง `(rx+rw-1, ry+rh-1)`) เพื่อส่งให้ `cv2.rectangle` (ที่วาดรวมพิกเซลปลายทาง) วาดกรอบสีส้มขยายขอบออกด้านละ 4 พิกเซลเท่ากันทั้ง 4 ด้าน คือตั้งแต่ `(rx-4, ry-4)` ถึง `(rx+rw-1+4, ry+rh-1+4)` ได้ความยาวเส้นรอบรูปปิด `{{hw5.crack_contour_perimeter_px:.1f}}` พิกเซล และพื้นที่หน้ากากรอยร้าว `{{hw5.crack_mask_area_px:d}}` พิกเซล หรือคิดเป็น `{{hw5.crack_mask_pct_of_egg:.2f}}`% ของพื้นที่ไข่ก่อน erode (หมายเหตุ: `erode` ตัดบริเวณริมขอบไข่ ~7 พิกเซลออกเพื่อกันแนวขอบไข่ ส่วนปลายรอยร้าวบาง ๆ ที่ยื่นเลยเส้นสีเขียวไปทางซ้ายภายใน `egg_eroded` ไม่ถูกตรวจจับเพราะความต่างความเข้มจาก `black-hat` ต่ำกว่า threshold `12` และแม้เกรเดียนต์ของจุดปลายบางจุดสูงกว่า `threshold1=25` แต่ถูกตัดทิ้งในขั้น **non-maximum suppression** ของ `cv2.Canny` ก่อนเข้าขั้น hysteresis เนื่องจากพิกเซลข้างเคียงตามแนวเกรเดียนต์มีค่าสูงกว่า)
+**เกณฑ์ที่ถือว่าทำถูก** เทียบทุกวิธีกับภาพสะอาดเดียวกัน คำนวณส่วนต่างจากภาพเสื่อมของกรณีนั้นก่อนปัดเศษ สำหรับภาพจริงให้วัดพื้นหลัง นับชิ้นส่วนเล็ก และตรวจตัวอักษรรวมถึงเครื่องหมายกำกับเสียง
 
-![ขั้นตอนการตรวจหารอยร้าวด้วย Black-Hat และ Canny (ภาพขยายบริเวณฟองไข่)](images/results/hw5_crack_detection.png)
+**ต้องเรียนบทและหัวข้อใดก่อน**
 
-![ผลลัพธ์การตรวจหารอยร้าวและภาพขยายที่วาดเส้นทับบนภาพไข่ต้นฉบับ](images/results/hw5_crack_overlay.png)
+- บทที่ 1 หัวข้อ 1.6 วัดความต่างของสองภาพด้วย PSNR
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.9 ผสมภาพด้วยน้ำหนัก
+- บทที่ 9 หัวข้อ 9.3 วิธี Otsu และผลของการเลือก ROI · 9.6 Adaptive threshold สำหรับหน้ากระดาษที่มีเงา
+- บทที่ 10 หัวข้อ 10.3 อ่านน้ำหนักของ kernel จากภาพที่ได้ · 10.4 สร้างสัญญาณรบกวนและวัดความต่างจากภาพสะอาด · 10.5 เลือกฟิลเตอร์ลดสัญญาณรบกวน
+- บทที่ 12 หัวข้อ 12.3 Opening และ closing
+- บทที่ 13 หัวข้อ 13.7 นับวัตถุด้วย connected components
 
----
+#### 2.0 เตรียมเครื่องมือ
 
-### ข้อที่ 6 — สแกนใบงานคณิตศาสตร์ให้ตรงแล้วตัดออกเป็นช่องคำตอบรายข้อ
+อ่านภาพทั้งคู่เป็นระดับเทา ใช้ word.jpg เป็นภาพสะอาด ตั้ง seed เป็น 0 สร้างจุดขาวดำด้วยโอกาสรวม 5% และ Gaussian noise ที่ส่วนเบี่ยงเบนมาตรฐาน 25 แล้วเบลอสำเนาของแต่ละภาพด้วย Gaussian 5 × 5 วัด PSNR ของภาพเสื่อมแต่ละแบบก่อนเลือกฟิลเตอร์
 
-- **โจทย์:** ค้นหาขอบกระดาษใบงาน 4 มุมจากภาพถ่ายเอียงด้วย `Canny` และ `approxPolyDP` เรียงลำดับจุดมุมให้ไม่ซ้ำและปรับภาพให้ตรงเป็นขนาด $600 \times 800$ ด้วย perspective transform ใช้ `adaptiveThreshold` ร่วมกับ morphology และ `HoughLinesP` ตรวจจับเส้นตาราง จัดกลุ่มตำแหน่งเส้น แล้วตัดแบ่งใบงานออกเป็นช่องคำตอบรายข้อทั้ง 8 ข้อ
-- **ภาพที่ใช้:** `scan1.jpg` (`{{hw6.orig_w:d}}` × `{{hw6.orig_h:d}}` พิกเซล)
-- **บทที่ใช้ (แยกตามขั้นตอน):** บทที่ 1 และ 3 (ระบบพิกัด `(x, y)` และการตัด ROI ด้วย NumPy slicing), บทที่ 2 (อ่าน/แสดงภาพ), บทที่ 4 (grayscale), บทที่ 6 (`getPerspectiveTransform`, `warpPerspective`), บทที่ 7 (`circle`, `line`, `putText`), บทที่ 8 (`bitwise_or`), บทที่ 9 (`adaptiveThreshold`), บทที่ 10 (`GaussianBlur`), บทที่ 11 (การหาขอบ 4 ขั้นตอนด้วย `Canny`), บทที่ 12 (`dilate`, `MORPH_OPEN`), บทที่ 13 (`findContours`, `contourArea`, `arcLength`, `approxPolyDP`, `drawContours`) และบทที่ 14 (`HoughLinesP`); ส่วนอัลกอริทึมเรียงลำดับจุดมุม 4 จุดและการจัดกลุ่มพิกัดกึ่งกลางของเส้นตารางเป็นเรขาคณิต 2 มิติและการคำนวณด้วย NumPy พื้นฐาน (ไม่ใช่เทคนิคหรือฟังก์ชันของ OpenCV จึงอธิบายอัลกอริทึมไว้ครบถ้วนก่อนโค้ดในโจทย์และเฉลย)
-- **แบบฝึกหัด:** [exercises/hw6_worksheet_scanner.ipynb](exercises/hw6_worksheet_scanner.ipynb)
-- **เฉลย:** [solutions/hw6_worksheet_scanner_solution.ipynb](solutions/hw6_worksheet_scanner_solution.ipynb)
+![ภาพข้อความอ้างอิงและภาพที่เติมสัญญาณรบกวนก่อนและหลังเบลอ](images/results/hw2_degradations.png)
 
-#### ทฤษฎีที่ใช้ (อ่านก่อนทำ)
+ดูขนาดของจุดดำรอบบรรทัดกลางในภาพจุดดำขาวก่อนและหลังเบลอ
 
-| เทคนิค | บทที่สอน | กลไกโดยย่อ |
-|---|---|---|
-| อ่านภาพ (`cv2.imread`), สลับสี (`BGR2RGB`) และ Grayscale (`BGR2GRAY`) | บทที่ 2, 4 | อ่านภาพ BGR สลับเป็น RGB เพื่อแสดงผลใน `matplotlib` และแปลงเป็นระดับเทาด้วย $Y = 0.299R + 0.587G + 0.114B$ |
-| เตรียมขอบกระดาษ (`GaussianBlur`, `Canny` 4 ขั้น, `dilate`) | บทที่ 10, 11, 12 | Canny 4 ขั้นตามบทที่ 11: (1) Gaussian smoothing เบลอ $5\times 5$ ลดลายพื้นหลัง, (2) Sobel gradient (`apertureSize=3`, `L2gradient=False`) คำนวณทิศ $\theta=\operatorname{atan2}(G_y,G_x)$ และขนาด $G = \lvert G_x\rvert + \lvert G_y\rvert$, (3) non-maximum suppression (NMS) เทียบ $G$ กับเพื่อนบ้าน 2 ตัวตามแนวเกรเดียนต์เพื่อคงจุดสูงสุดเฉพาะถิ่น, (4) hysteresis หลัง NMS ($G > 150$ ขอบแข็งเก็บเสมอ, $G \le 50$ ตัดทิ้ง, $50 < G \le 150$ ขอบอ่อนเก็บเมื่อเชื่อม 8 ทิศกับขอบแข็ง); แล้ว `dilate` แทนจุดกลางด้วยค่าสูงสุดในหน้าต่าง $3\times 3$ ปิดรอยขาด |
-| หา 4 มุมกระดาษ (`findContours`, `contourArea`, `arcLength`, `approxPolyDP`) | บทที่ 13 | ดึงขอบนอกสุด เรียงตามพื้นที่ shoelace (หน่วย `px²`) จากมากไปน้อย แล้วลดรูปหลายเหลี่ยมด้วยความคลาดเคลื่อน `epsilon = 0.02 * peri` เพื่อเลือก contour ใหญ่สุดที่ได้ 4 มุม |
-| เรียงมุม 4 จุด (`arctan2` รอบจุดศูนย์กลางและค่า `u_x` สูงสุด) | เรขาคณิต / NumPy พื้นฐาน (ไม่ใช่เทคนิค OpenCV; ลำดับมุมใช้กับบทที่ 6) | หาจุดศูนย์กลาง `c = pts.mean(axis=0)` เรียงมุม `np.arctan2(y - c[1], x - c[0])` จากน้อยไปมากเพื่อให้ได้ลำดับวนตามเข็มนาฬิกาบนหน้าจอ (แกน $y$ ชี้ลง) แล้วเลือกขอบบน `TL -> TR` ที่มีองค์ประกอบแกน $x$ ของเวกเตอร์หนึ่งหน่วย `u_x` สูงที่สุด (สำหรับสี่เหลี่ยมผืนผ้าที่เอียง $\theta$ ขอบทั้ง 4 มีค่า $\cos\theta, -\sin\theta, -\cos\theta, \sin\theta$ โดย $\cos\theta$ สูงสุดเมื่อ $\lvert\theta\rvert < 45^\circ$) และหมุนด้วย `np.roll` เป็น `TL, TR, BR, BL` (ถูกต้องสำหรับสี่เหลี่ยมผืนผ้าที่เอียงน้อยกว่า $45^\circ$ รูปอื่นถูกต้องเฉพาะเมื่อขอบบนชี้ไปทางขวามากกว่าขอบอีกสามด้าน; รูปที่เกือบแบนหรือมีด้านสั้นไม่กี่พิกเซลอาจเรียงผิดได้) |
-| แปลงมุมมอง (`getPerspectiveTransform`, `warpPerspective`) | บทที่ 6 | คำนวณเมทริกซ์โฮโมกราฟี $3\times 3$ จับคู่ 4 มุมต้นทางกับมุมฉากของขนาด `(600, 800)` แล้วแปลงพิกัดด้วยสมการเชิงโปรเจกทีฟให้กระดาษตั้งตรง |
-| วาดมุมและป้าย (`drawContours`, `circle`, `putText`) | บทที่ 13, 7 | วาดกรอบกระดาษสีเขียว จุดมุมสีแดงทึบ (`thickness=-1`) และป้าย `P0..P3` โดยเลื่อนพิกัดข้อความให้อยู่ภายในกรอบภาพ |
-| Adaptive Threshold (`cv2.adaptiveThreshold`) | บทที่ 9 | ตั้งเกณฑ์ท้องถิ่น $T(x,y) = \mu_{\text{Gaussian}}(x,y) - 12$ ในหน้าต่าง $25\times 25$ และกลับขั้ว (`THRESH_BINARY_INV`) ให้เส้นตารางเข้มเป็น `255` ส่วนเงารอยพับสว่างเป็น `0` |
-| แยกเส้นตาราง (`getStructuringElement`, `MORPH_OPEN`, `bitwise_or`) | บทที่ 12, 8 | ใช้ `MORPH_OPEN` (erosion แล้ว dilation) ด้วย kernel `(40,1)` และ `(1,40)` ลบตัวเลขและเส้นสั้นกว่า 40 พิกเซลออก คงเหลือเส้นตารางหลัก เส้นใต้ `Name` และเส้นขอบกระดาษด้านนอก แล้วรวมภาพด้วย `bitwise_or` |
-| ตรวจจับเส้น (`cv2.HoughLinesP`) และวาดเส้น (`cv2.line`) | บทที่ 14, 7 | โหวตจุดขอบขาวในปริภูมิ $\rho = x\cos\theta + y\sin\theta$ (`rho=1, theta=1°`, `threshold=100`, เชื่อมช่องว่างตามแกนหลักไม่เกิน `maxLineGap=25` และคัดระยะตามแกนหลักที่มีระยะมากกว่า $\max(\lvert x_2-x_1\rvert, \lvert y_2-y_1\rvert) \ge \text{minLineLength}=150$) เพื่อคืนจุดปลาย `[x1, y1, x2, y2]` และวาดด้วย `cv2.line` |
-| จัดกลุ่มพิกัดเส้นตาราง (`cluster_positions`) | เรขาคณิต / NumPy พื้นฐาน (ไม่ใช่เทคนิค OpenCV) | คำนวณพิกัดกึ่งกลางของแต่ละท่อนเส้น `(y1+y2)/2` และ `(x1+x2)/2` กรองเส้นขอบกระดาษที่อยู่ในระยะ 25 พิกเซลจากขอบภาพออก เรียงค่าจากน้อยไปมาก แล้วจัดเข้ากลุ่มเดียวกันเมื่อห่างจากสมาชิกตัวแรกของกลุ่มไม่เกิน `tol=25` พิกเซล (`v - groups[-1][0] <= 25`) ก่อนหาค่าเฉลี่ยปัดเศษของแต่ละกลุ่มจนได้ 5 เส้นแนวนอน × 3 เส้นแนวตั้ง |
-| ตัดช่องคำตอบ (`warped[y0:y1, x0:x1]`) | บทที่ 3 | ใช้ NumPy array slicing ตัด ROI ของแต่ละช่องคำตอบ `[y0+pad : y1-pad, x0+pad : x1-pad]` ทั้ง 8 ช่อง โดยเว้นขอบใน `pad=4` พิกเซล |
+แถวบนให้เทียบข้อความสะอาดกับจุดดำขาวและเม็ดรบกวนแบบ Gaussian แถวล่างให้ดูจุดเดิมหลังเบลอซ้ำ โดยเฉพาะใกล้สระและขอบตัวอักษร เก็บภาพสะอาดเป็นตัวอ้างอิงตลอดข้อ
 
-1. **ตรวจหามุมกระดาษ 4 มุมและสแกนให้ตรง:** แปลงเป็น grayscale แล้วหาขอบตามกระบวนการ Canny 4 ขั้นตอน (บทที่ 10 และ 11) ได้แก่ (1) ลดสัญญาณรบกวนลายพื้นหลังเก้าอี้ด้วย `GaussianBlur(5x5)` (เฉลี่ยถ่วงน้ำหนักแบบ Gaussian), (2) คำนวณอนุพันธ์ Sobel ขนาดเริ่มต้น `apertureSize=3` ใน `Canny(50, 150)` ได้ทิศทางเกรเดียนต์ $\theta = \operatorname{atan2}(G_y, G_x)$ และขนาดเกรเดียนต์แบบ L1 ($G = \lvert G_x\rvert + \lvert G_y\rvert$ สำหรับ `L2gradient=False`), (3) **non-maximum suppression (NMS)** เปรียบเทียบ $G$ กับเพื่อนบ้าน 2 ตัวตามแนวเกรเดียนต์เพื่อคงไว้เฉพาะจุดสูงสุดเฉพาะถิ่น, และ (4) **hysteresis thresholding** หลัง NMS ที่เก็บพิกเซลซึ่งมี $G > 150$ เป็นขอบแข็ง (`255`), ตัด $G \le 50$ ทิ้งเป็น `0`, และเก็บขอบอ่อนช่วง $50 < G \le 150$ เฉพาะเมื่อเชื่อมติด 8 ทิศกับขอบแข็ง จากนั้นขยายขอบที่ขาดด้วย `dilate(3x3)` (แทนแต่ละพิกเซลด้วยค่าสูงสุดในหน้าต่าง $3 \times 3$ เพื่อปิดช่องขาดเล็ก ๆ) หา contour (`RETR_EXTERNAL`) และเลือก contour ที่มีพื้นที่มากที่สุดในกลุ่มที่ `approxPolyDP` (`epsilon = 0.02 * perimeter`) แล้วได้ 4 มุม พบพื้นที่กระดาษ `{{hw6.doc_contour_area_px:d}}` ตารางพิกเซล (px²) จากนั้นเรียงมุม `TL, TR, BR, BL` ด้วยเรขาคณิตและ NumPy พื้นฐาน (ไม่ใช่เทคนิคของ OpenCV): เรียงมุมรอบจุดศูนย์กลางด้วย `np.arctan2` ให้ได้ลำดับวนตามเข็มนาฬิกาบนหน้าจอ (แกน $y$ ชี้ลง) แล้วเลือกจุดเริ่มจากขอบที่เวกเตอร์หนึ่งหน่วยมีองค์ประกอบแกน $x$ (`u_x`) สูงที่สุด (สำหรับสี่เหลี่ยมผืนผ้าที่เอียง $\theta$ ขอบทั้ง 4 มีค่า $u_x$ เป็น $\cos\theta, -\sin\theta, -\cos\theta, \sin\theta$ ซึ่ง $\cos\theta$ สูงสุดเมื่อ $\lvert\theta\rvert < 45^\circ$) วิธีนี้ถูกต้องสำหรับสี่เหลี่ยมผืนผ้าที่เอียงน้อยกว่า $45^\circ$ ส่วนสี่เหลี่ยมรูปอื่น ทั้งคางหมูและสี่เหลี่ยมนูนทั่วไป ถูกต้องเฉพาะเมื่อขอบบนยังชี้ไปทางขวามากกว่าขอบอีกสามด้าน ซึ่งไม่จริงเสมอไปแม้รูปจะเอียงน้อยกว่า $45^\circ$ ตรวจสอบผลจากเซลล์ทดสอบในเฉลย ไม่ได้พิสูจน์สำหรับทุกรูป รูปที่เกือบแบนหรือรูปขนาดเล็กมาก (ขอบยาวไม่กี่พิกเซล) อาจเรียงผิดได้ แล้วคำนวณเมทริกซ์โฮโมกราฟี $3 \times 3$ ด้วย `getPerspectiveTransform` จับคู่ 4 มุมต้นทางกับมุมปลายทาง `[(0,0), (599,0), (599,799), (0,799)]` และแปลงทุกพิกเซลด้วย `warpPerspective` เป็นภาพตรงขนาด `{{hw6.warped_w:d}}` × `{{hw6.warped_h:d}}` พิกเซล
+#### 2.1 เลือกฟิลเตอร์เมื่อมีสัญญาณรบกวนอย่างเดียว
 
-![การตรวจจับขอบและมุมกระดาษ 4 มุมพร้อมภาพหลังแปลง perspective](images/results/hw6_perspective_scan.png)
+ใช้ median ขนาด 3 และ 5, Gaussian ขนาด 3 และ bilateral (d=5 และ sigma ทั้งสองค่าเท่ากับ 50) กับภาพสัญญาณรบกวนทั้งสองชนิด พิมพ์ PSNR สุดท้ายและส่วนต่างจากภาพเสื่อมแยกตามชนิด
 
-2. **ตรวจเส้นตารางด้วย HoughLinesP และตัดแบ่งรายข้อ:** ใช้ `adaptiveThreshold` ($T = \mu_{\text{Gaussian}} - 12$ ในหน้าต่าง $25 \times 25$ แบบ `THRESH_BINARY_INV`) ร่วมกับ `MORPH_OPEN` (erosion แล้ว dilation) แนวนอน (`40x1`) และแนวตั้ง (`1x40`) เพื่อลบตัวเลขและเส้นสั้นกว่า 40 พิกเซลออก โดยในแผง `Morph Grid Lines` ของ `hw6_grid_hough.png` จะยังคงเห็นเส้นตารางหลัก เส้นขีดใต้ `Name` และเส้นขอบกระดาษด้านนอกที่ยาวตามทิศทาง ซึ่งไม่กระทบขั้นตอนถัดไปเพราะเส้นใต้ `Name` ที่สั้นกว่า 150 พิกเซลจะถูกตัดออกด้วยเกณฑ์ `minLineLength=150` ใน `HoughLinesP` (ที่โหวตในปริภูมิ $(\rho, \theta)$ ด้วย `rho=1, theta=1°` และวัดความยาวขั้นต่ำจากระยะระหว่างจุดปลายตามแกนหลักที่มีระยะมากกว่า $\max(\lvert x_2-x_1\rvert, \lvert y_2-y_1\rvert) \ge 150$ ซึ่งเท่ากับความยาวตามแนวเส้นสำหรับเส้นแนวนอนและแนวตั้ง) ส่วนท่อนเส้นขอบกระดาษด้านนอกที่ยาวเกิน 150 พิกเซลและยังถูก `HoughLinesP` ตรวจพบในแผง `Raw HoughLinesP` (เช่น ขอบล่าง `(0,799) -> (595,799)` และขอบซ้าย `(0,799) -> (0,0)`) จะถูกตัดออกด้วยเกณฑ์กรองระยะขอบกระดาษ 25 พิกเซล (`25 < mid < H - 25` และ `25 < mid < W - 25`) ก่อนนำพิกัดเข้าอัลกอริทึมจัดกลุ่ม `cluster_positions` โดย `HoughLinesP` พบส่วนเส้นแนวนอนดิบ `{{hw6.hough_horiz_segments:d}}` ท่อน และแนวตั้งดิบ `{{hw6.hough_vert_segments:d}}` ท่อน เมื่อจัดกลุ่มพิกัดกึ่งกลางด้วยพีชคณิต/NumPy พื้นฐาน (ตรวจลิสต์ว่าง เรียงลำดับจากน้อยไปมาก และรวมค่าที่ห่างจากสมาชิกตัวแรกของกลุ่มไม่เกิน `tol=25` แล้วหาค่าเฉลี่ยปัดเศษ) ได้ตารางขนาด `{{hw6.grid_rows:d}}` แถว × `{{hw6.grid_cols:d}}` คอลัมน์ จึงตัดช่องคำตอบด้วย NumPy slicing (`pad=4`) ได้ครบ `{{hw6.n_cells_cropped:d}}` ข้อ ขนาดเฉลี่ย `{{hw6.cell_mean_w:.1f}}` × `{{hw6.cell_mean_h:.1f}}` พิกเซล (ในช่อง Q5–Q6 มีเงารอยพับกลางกระดาษซึ่ง homography แก้ความโก่งงอไม่ได้ แต่โจทย์และลายมืออยู่ครบทุกช่อง)
+ทบทวนบทที่ 1 หัวข้อ 1.6 · บทที่ 10 หัวข้อ 10.4, 10.5
 
-![ขั้นตอน Adaptive Threshold, Morph Grid Lines, ส่วนเส้น HoughLinesP ดิบ และตารางหลังจัดกลุ่ม](images/results/hw6_grid_hough.png)
+```python
+def evaluate_filters(degraded_image):
+    median_3 = cv2.medianBlur(degraded_image, 3)
+    median_5 = cv2.medianBlur(degraded_image, 5)
+    gaussian_3 = cv2.GaussianBlur(degraded_image, (3, 3), 0)
+    bilateral_5 = cv2.bilateralFilter(degraded_image, 5, 50, 50)
+    return {
+        "median3": (median_3, cv2.PSNR(word_gray, median_3)),
+        "median5": (median_5, cv2.PSNR(word_gray, median_5)),
+        "gauss3": (gaussian_3, cv2.PSNR(word_gray, gaussian_3)),
+        "bilateral": (bilateral_5, cv2.PSNR(word_gray, bilateral_5)),
+    }
+```
 
-![ผลลัพธ์การตัดแบ่งช่องคำตอบคณิตศาสตร์ทั้ง {{hw6.n_cells_cropped:d}} ข้อหลังสแกนตรง](images/results/hw6_cropped_cells.png)
+| วิธี | จุดดำขาว (dB) | Gaussian noise (dB) |
+|---|---:|---:|
+| ก่อนกรอง | {{hw2.psnr_sp_raw:.4f}} | {{hw2.psnr_gauss_raw:.4f}} |
+| Median 3 | {{hw2.psnr_sp_median3:.4f}} | {{hw2.psnr_gauss_median3:.4f}} |
+| Median 5 | {{hw2.psnr_sp_median5:.4f}} | {{hw2.psnr_gauss_median5:.4f}} |
+| Gaussian 3 | {{hw2.psnr_sp_gauss3:.4f}} | {{hw2.psnr_gauss_gauss3:.4f}} |
+| Bilateral | {{hw2.psnr_sp_bilateral:.4f}} | {{hw2.psnr_gauss_bilateral:.4f}} |
+
+สำหรับจุดดำขาว การแทนจุดด้วยมัธยฐานของหน้าต่างเล็กช่วยได้มากที่สุด ส่วนภาพที่มี Gaussian noise ได้คะแนนสูงสุดจาก bilateral ซึ่งเฉลี่ยพิกเซลโดยคำนึงถึงความต่างของความสว่างด้วย
+
+#### 2.2 กู้คืนภาพที่เบลอทับสัญญาณรบกวน
+
+ลอง median 3 และ bilateral ตามด้วย unsharp masking ทดลองแบ่งดำขาวด้วย Otsu บนผล bilateral ที่เสริมความคมแล้ว แสดงต้นฉบับ ภาพเสื่อม ภาพเบลอ ผลกู้คืน และผล Otsu ของแต่ละชนิด พร้อมตาราง PSNR และส่วนต่าง
+
+ทบทวนบทที่ 10 หัวข้อ 10.3, 10.5 · บทที่ 3 หัวข้อ 3.9 · บทที่ 9 หัวข้อ 9.3 · บทที่ 1 หัวข้อ 1.6
+
+ให้ $I$ เป็นภาพที่ลดสัญญาณรบกวนแล้ว และ $B$ เป็นภาพเบลอจาก $I$ เฉลยเสริมรายละเอียดด้วย $I+1.5(I-B)$ ตามสูตร (2.1)
+
+```python
+def unsharp(image, sigma=1.2, strength=1.5):
+    blur = cv2.GaussianBlur(image, (0, 0), sigma)
+    return cv2.addWeighted(image, 1.0 + strength, blur, -strength, 0)  # (2.1)
+```
+
+![ข้อความต้นฉบับ ภาพเสื่อม และผลกู้คืนแยกตามชนิดสัญญาณรบกวน](images/results/hw2_restoration_word.png)
+
+แต่ละแถวมีสี่คอลัมน์ เริ่มจากข้อความต้นฉบับ ตามด้วยภาพที่เบลอทับสัญญาณรบกวน ผล bilateral และ unsharp และผล Otsu แถวบนใช้จุดขาวดำ (salt-and-pepper) แถวล่างใช้ Gaussian noise ส่วนภาพที่เติมสัญญาณรบกวนก่อนเบลออยู่ในข้อ 2.1
+
+| วิธีบนภาพที่เบลอทับ | จุดดำขาว (dB) | Gaussian noise (dB) |
+|---|---:|---:|
+| ก่อนกู้คืน | {{hw2.psnr_sp_blur_raw:.4f}} | {{hw2.psnr_gauss_blur_raw:.4f}} |
+| Median แล้วเสริมความคม | {{hw2.psnr_sp_blur_median3_unsharp:.4f}} | {{hw2.psnr_gauss_blur_median3_unsharp:.4f}} |
+| Bilateral แล้วเสริมความคม | {{hw2.psnr_sp_blur_bilat_unsharp:.4f}} | {{hw2.psnr_gauss_blur_bilat_unsharp:.4f}} |
+| แบ่งดำขาวด้วย Otsu ต่อจาก bilateral และการเสริมความคม | {{hw2.psnr_sp_blur_otsu:.4f}} | {{hw2.psnr_gauss_blur_otsu:.4f}} |
+
+ในช่องขวาสุดของทั้งสองแถว ข้อความเข้มขึ้นหลังแบ่งดำขาว แต่คะแนนความใกล้เคียงกับต้นฉบับระดับเทาลดลง
+
+#### 2.3 ตีความ PSNR สุดท้ายกับส่วนต่าง
+
+ตอบว่ากรณีใดกู้คืนยากกว่าเมื่อวัดจาก PSNR สุดท้ายและเมื่อวัดจากส่วนต่าง แยกกรณีมีสัญญาณรบกวนอย่างเดียวกับมีการเบลอร่วมด้วย อ้างค่าจากตารางพร้อมอธิบายกลไกของฟิลเตอร์
+
+ทบทวนบทที่ 1 หัวข้อ 1.6 · บทที่ 10 หัวข้อ 10.4, 10.5
+
+ส่วนต่างจากฐานของวิธีที่ได้คะแนนสูงสุด เมื่อมีแต่สัญญาณรบกวนคือ +{{hw2.delta_psnr_sp_median3}} dB สำหรับจุดดำขาว และ +{{hw2.delta_psnr_gauss_bilateral}} dB สำหรับ Gaussian noise เมื่อเบลอทับ ส่วนต่างเป็น +{{hw2.delta_psnr_sp_blur_bilat_unsharp}} และ +{{hw2.delta_psnr_gauss_blur_bilat_unsharp}} dB ตามลำดับ กรณีจุดดำขาวมีคะแนนสุดท้ายต่ำกว่าทั้งสองการทดลอง แต่ก่อนเบลอมีส่วนต่างจากฐานมากกว่า หลังเบลอจุดแผ่ออกเป็นปื้นและกำจัดยากขึ้น
+
+#### 2.4 ประเมินภาพข้อความจริง
+
+วัดส่วนเบี่ยงเบนมาตรฐานบน 12 แถวบนก่อนและหลัง bilateral ทำ adaptive threshold ก่อนและหลังกรอง แล้วทำ opening ขนาด 2 × 2 โดยให้หมึกเป็นสีขาว นับชิ้นส่วนพื้นที่ต่ำกว่า 15 พิกเซลทั้งสามขั้น ตรวจเส้นใต้และความอ่านได้ของ REVOLUÇÃO CIENTÍFICA 59 จากภาพ
+
+ทบทวนบทที่ 9 หัวข้อ 9.6 · บทที่ 10 หัวข้อ 10.5 · บทที่ 12 หัวข้อ 12.3 · บทที่ 13 หัวข้อ 13.7
+
+```python
+ink_mask = 255 - filtered_binary
+clean_ink_mask = cv2.morphologyEx(ink_mask, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+```
+
+![ข้อความจริงก่อนกรองและหลังจัดการจุดรบกวนแต่ละขั้น](images/results/hw2_test_noise_cleanup.png)
+
+ดูจุดดำในช่องขวาบน แล้วเทียบเส้นใต้กับเครื่องหมายกำกับเสียงระหว่างช่องล่าง
+
+ส่วนเบี่ยงเบนมาตรฐานของพื้นหลังเปลี่ยนจาก {{hw2.test_noise_bg_std_raw}} เป็น {{hw2.test_noise_bg_std_bilat}} จำนวนชิ้นเล็กหลังแยกหมึกจากภาพดิบ หลังกรอง และหลัง opening เป็น {{hw2.test_noise_specks_raw_adap}}, {{hw2.test_noise_specks_bilat_adap}} และ {{hw2.test_noise_specks_clean}} ตามลำดับ ช่องล่างขวายังอ่านเครื่องหมายใต้ Ç และเหนือ Ã กับ Í ได้ แต่เส้นใต้ขาดเป็นท่อน ชิ้นเล็กที่นับจึงอาจเป็นส่วนหนึ่งของข้อความหรือเส้นใต้ด้วย
+
+### ข้อที่ 3 — แยกลูกโป่งออกจากพื้นหลังและนับตามสี
+
+[เปิดโจทย์](exercises/hw3_balloon_count.ipynb) · [เปิดเฉลย](solutions/hw3_balloon_count_solution.ipynb)
+
+**โจทย์** สร้าง mask หรือภาพที่ระบุพิกเซลที่เลือก แยกสีของลูกโป่ง แล้วแยกลูกที่ติดกันก่อนนับ
+
+**ภาพที่ใช้** `balloon.jpg`
+
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อมภาพช่องสีและ mask ภาพตัดพื้นหลังก่อนและหลังแยกสีแดง ภาพติดป้ายรายลูก และตารางจำนวนกับพื้นที่รายสี
+
+**เกณฑ์ที่ถือว่าทำถูก** ทุกลูกที่มองเห็นมีป้ายเดียว สีและยอดรวมตรงกับการนับด้วยตา เปรียบเทียบจำนวนพิกเซลของ mask กับพื้นที่ภายใน contour ซึ่งเป็นเส้นขอบของบริเวณ
+
+**ต้องเรียนบทและหัวข้อใดก่อน**
+
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.4 แยกและรวมช่องสี
+- บทที่ 4 หัวข้อ 4.2 ระบบสีและช่วงค่าใน OpenCV · 4.3 คำนวณ HSV และอ่านภาพทีละช่อง · 4.4 เลือกพิกเซลในช่วงสีด้วย cv2.inRange · 4.5 รวมสีแดงที่คร่อมสองปลายของช่วง H
+- บทที่ 7 หัวข้อ 7.2 รูปทรงพื้นฐาน · 7.4 วัดขนาดข้อความและวางเส้นฐาน
+- บทที่ 8 หัวข้อ 8.2 Mask และพื้นที่ซ้อนของสี่เหลี่ยม · 8.3 ใช้พารามิเตอร์ `mask` ตัดภาพ
+- บทที่ 12 หัวข้อ 12.3 Opening และ closing
+- บทที่ 13 หัวข้อ 13.1 หา contour จาก mask · 13.3 วัดพื้นที่ เส้นรอบรูป จุดศูนย์กลาง และกรอบล้อม
+- บทที่ 15 หัวข้อ 15.1 Distance Transform และ Watershed
+
+#### 3.0 เตรียมเครื่องมือ
+
+อ่านภาพสี ตรวจขนาดและลำดับช่องสี แล้วเทียบลูกที่เห็นแต่ละลูกกับพื้นหลัง
+
+ดูภาพสีก่อนแยกช่อง จดจำนวนลูกที่มองเห็นแยกตามสี และสังเกตว่าลูกสีแดงด้านหน้าบังลูกด้านหลังตรงไหน ใช้ภาพนี้ตรวจตำแหน่งป้ายตอนท้าย
+
+#### 3.1 ตรวจช่องสีของลูกโป่ง
+
+แปลงเป็น HSV ซึ่งแยกเฉดสี (H) ความอิ่มสี (S) และความสว่าง (V) แสดงแต่ละช่องโดยใช้ช่วง 0–179 สำหรับ H และ 0–255 สำหรับ S กับ V แล้วเลือกบริเวณตัวอย่างสำหรับกำหนดช่วงสี
+
+ทบทวนบทที่ 3 หัวข้อ 3.4 · บทที่ 4 หัวข้อ 4.2, 4.3
+
+```python
+hsv = cv2.cvtColor(balloon, cv2.COLOR_BGR2HSV)
+hue, saturation, value = cv2.split(hsv)
+```
+
+![ช่องเฉดสี ความอิ่มสี และความสว่างของลูกโป่ง](images/results/hw3_hsv_channels.png)
+
+บริเวณสว่างบนลูกสีแดงด้านขวาเด่นในภาพช่อง V ขณะที่ภาพช่อง H แยกพื้นที่ที่มีสีต่างกัน
+
+เทียบเงาสะท้อนบนลูกด้านขวาระหว่างช่องเฉดสี (H) กับช่องความสว่าง (V) เงาสะท้อนเด่นใน V จึงต้องดูทั้งสีและความอิ่มสีเมื่อตั้งช่วง
+
+#### 3.2 สร้าง mask รายสีและนับก่อนแยกลูกที่ติดกัน
+
+กำหนดช่วง HSV สำหรับแดง เหลือง เขียว ฟ้า และม่วง รวมสองช่วงสำหรับสีแดง ใช้ opening และ closing ทำความสะอาด หา contour ภายนอก คัดพื้นที่มากกว่า 4000 px² แล้วเติมบริเวณภายใน แสดง mask ดิบเทียบกับผลรายสีและนับจำนวนตั้งต้น
+
+ทบทวนบทที่ 4 หัวข้อ 4.4, 4.5 · บทที่ 8 หัวข้อ 8.2 · บทที่ 12 หัวข้อ 12.3 · บทที่ 13 หัวข้อ 13.1, 13.3
+
+```python
+opening_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+closing_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
+```
+
+![บริเวณที่เลือกจากเกณฑ์สีดิบและ mask รายสีหลังทำความสะอาด](images/results/hw3_hsv_and_masks.png)
+
+เทียบเงาทึบที่เชื่อมกันในช่อง Red กับชิ้นที่แยกออกจากกันในช่อง Yellow
+
+เฉลยนับสีแดงได้ {{hw3.count_red_baseline}} บริเวณ รวมทุกสี {{hw3.count_total_baseline}} บริเวณก่อนแบ่งลูกสีแดง ให้สังเกตว่าบริเวณสีแดงใน mask เชื่อมต่อกัน ส่วนสีเหลืองแยกออกจากกันตั้งแต่ขั้นนี้
+
+#### 3.3 แยกลูกโป่งแดงด้วย watershed
+
+ระบุตำแหน่งตั้งต้น (marker) ภายในลูกโป่งแดงแต่ละลูกและในพื้นหลัง ใช้ watershed ซึ่งขยายป้ายจาก marker จนบริเวณชนกัน แล้วเก็บแต่ละป้ายเฉพาะใน mask แดงเดิม
+
+ทบทวนบทที่ 15 หัวข้อ 15.1 · บทที่ 8 หัวข้อ 8.2 · บทที่ 13 หัวข้อ 13.1
+
+```python
+red_mask = masks["Red"]
+markers = np.zeros(red_mask.shape, dtype=np.int32)
+markers[red_mask == 0] = 1
+cv2.circle(markers, (475, 264), 10, 2, -1)  # Red round balloon (back)
+cv2.circle(markers, (601, 353), 15, 3, -1)  # Red heart balloon (front)
+ws_markers = cv2.watershed(balloon.copy(), markers)
+```
+
+ในเฉลย พิกัดตั้งต้นอยู่ภายในลูกกลมด้านหลังและลูกหัวใจด้านหน้า เมื่อตัดแต่ละป้ายกลับเข้าขอบเขตสีแดงเดิม ได้สีแดง {{hw3.count_red}} ลูก พื้นที่สีแดงที่นับเป็นพิกเซลเปลี่ยนจาก {{hw3.area_red_px}} เป็น {{hw3.area_red_post_ws_px}} เพราะบางพิกเซลอยู่บนขอบแบ่งหรือได้ป้ายพื้นหลัง
+
+#### 3.4 ตัดพื้นหลัง วาดป้าย และสรุปจำนวน
+
+รวม mask แล้วตัดพื้นหลังก่อนและหลัง watershed วาด contour และป้ายสีที่จุดศูนย์กลางแต่ละลูก ให้ป้ายอ่านได้ พิมพ์จำนวน พิกเซลใน mask และพื้นที่ contour รายสี ระบุข้อจำกัดตรงรอยสะท้อนแสง
+
+ทบทวนบทที่ 8 หัวข้อ 8.2, 8.3 · บทที่ 7 หัวข้อ 7.2, 7.4 · บทที่ 13 หัวข้อ 13.3
+
+```python
+segmented_pre_ws = cv2.bitwise_and(balloon, balloon, mask=all_mask)
+segmented_post_ws = cv2.bitwise_and(balloon, balloon, mask=final_all_mask)
+```
+
+![ป้ายสีบนลูกโป่งกับภาพตัดพื้นหลังก่อนและหลังแบ่งลูกสีแดง](images/results/hw3_balloon_counts.png)
+
+ดู Red#1 ด้านหลังหัวใจ Red#2 ในภาพซ้าย ป้าย Lime#1 คือลูกสีเขียวอมเหลืองเดียวกับแอป 1 ภาพกลางและขวาขยายตำแหน่งเดียวกันก่อนและหลัง watershed ร่องดำในภาพขวาขยายความหนาเพื่อแสดงผล การนับและวัดพื้นที่ยังใช้ mask เดิม
+
+| สี | จำนวนลูกหลังแบ่ง | พิกเซลใน mask หลังแบ่ง |
+|---|---:|---:|
+| แดง | {{hw3.count_red}} | {{hw3.area_red_post_ws_px}} |
+| เหลือง | {{hw3.count_yellow}} | {{hw3.area_yellow_total_px}} |
+| เขียว | {{hw3.count_green}} | {{hw3.area_green_px}} |
+| ฟ้า | {{hw3.count_cyan}} | {{hw3.area_cyan_px}} |
+| ม่วง | {{hw3.count_purple}} | {{hw3.area_purple_px}} |
+
+รวม {{hw3.count_total_detected}} ลูก พื้นที่ mask รวมก่อนและหลังแบ่งเป็น {{hw3.area_union_px}} และ {{hw3.area_union_post_ws_px}} พิกเซลตามลำดับ ก่อนแบ่ง พื้นที่ที่เลือกคิดเป็น {{hw3.foreground_pct}}% ของภาพ ดูตารางพื้นที่ contour ในเซลล์ประกอบ ค่านั้นคำนวณจากรูปหลายเหลี่ยมที่เส้นขอบล้อม ส่วนตารางข้างบนมาจากการนับพิกเซล
+
+#### 3.5 อธิบายผลจากภาพและตัวเลข
+
+เทียบจำนวนกับภาพต้นฉบับ ระบุตำแหน่งที่แสงสะท้อนมีผลต่อขอบ mask และอธิบายว่าเกณฑ์สีจะใช้กับพื้นหลังสีใกล้เคียงได้เพียงใด
+
+เทียบป้ายแดงบนภาพต้นฉบับกับจำนวนที่นับด้วยตา แล้วดูขอบด้านขวาของลูกสีเขียวและด้านบนของลูกสีฟ้า แม้นับลูกได้ครบ ภาพตัดพื้นหลังยังมีรอยเว้าตรงแสงสะท้อน หากฉากหลังเข้าเกณฑ์สีเดียวกัน mask อาจรวมฉากหลังเข้ากับลูกโป่ง
+
+### ข้อที่ 4 — แยกข้อความไทยเป็นตัวดำบนพื้นขาว
+
+[เปิดโจทย์](exercises/hw4_thai_text_extract.ipynb) · [เปิดเฉลย](solutions/hw4_thai_text_extract_solution.ipynb)
+
+**โจทย์** ดึงทั้งข้อความหลักสีอ่อนและข้อความรองสีเข้มด้านล่าง โดยรักษาตำแหน่งบนภาพเดิม
+
+**ภาพที่ใช้** `thai_text1.jpg`
+
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อมภาพเปรียบเทียบ threshold (เกณฑ์แบ่งค่าความสว่าง) สามวิธี ภาพขยายข้อความรอง ภาพตัวดำบนพื้นขาว และตารางจำนวนชิ้นส่วนแต่ละขั้น
+
+**เกณฑ์ที่ถือว่าทำถูก** ผลมีขนาดเท่าภาพต้นฉบับ มีเพียงระดับ 0 และ 255 ข้อความสองส่วนอยู่ถูกตำแหน่ง ตรวจสระและวรรณยุกต์จากภาพขยาย พร้อมระบุสิ่งที่ยังติดมาจากฉากหลัง
+
+**ต้องเรียนบทและหัวข้อใดก่อน**
+
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.1 อ่านและแก้พิกเซลด้วย index · 3.2 ตัดภาพด้วย slice และเปรียบเทียบ view กับ copy
+- บทที่ 4 หัวข้อ 4.1 แปลงภาพสีเป็นภาพระดับเทา
+- บทที่ 8 หัวข้อ 8.1 Bitwise ทีละบิตและตารางความจริง · 8.2 Mask และพื้นที่ซ้อนของสี่เหลี่ยม
+- บทที่ 9 หัวข้อ 9.1 Threshold ค่าเดียวทั้งห้าแบบ · 9.3 วิธี Otsu และผลของการเลือก ROI · 9.6 Adaptive threshold สำหรับหน้ากระดาษที่มีเงา
+- บทที่ 12 หัวข้อ 12.3 Opening และ closing
+- บทที่ 13 หัวข้อ 13.7 นับวัตถุด้วย connected components
+
+#### 4.0 เตรียมเครื่องมือ
+
+อ่านภาพสี แปลงเป็นระดับเทา แล้วแสดงทั้งคู่เพื่อดูว่าข้อความแต่ละแถบสว่างหรือมืดกว่าพื้นที่รอบตัว
+
+ภาพต้นทางกว้าง {{hw4.img_w}} สูง {{hw4.img_h}} พิกเซล ดูข้อความหลักสีอ่อนกับข้อความรองสีเข้มตรงแถบล่างก่อนเลือกทิศของเกณฑ์แยกความสว่าง
+
+#### 4.1 เปรียบเทียบเกณฑ์แยกความสว่าง
+
+แสดงภาพระดับเทาเทียบกับ Otsu, threshold คงที่ 215 และ adaptive Gaussian (หน้าต่าง 25 และ C = −10) พิมพ์เกณฑ์ที่ Otsu เลือก แล้วชี้บริเวณที่แต่ละวิธีเก็บติดมา
+
+ทบทวนบทที่ 4 หัวข้อ 4.1 · บทที่ 9 หัวข้อ 9.1, 9.3, 9.6
+
+```python
+otsu_threshold, otsu_binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+_, fixed_binary = cv2.threshold(gray, 215, 255, cv2.THRESH_BINARY)
+adaptive_binary = cv2.adaptiveThreshold(
+    gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 25, -10
+)
+```
+
+![ภาพระดับเทากับผล Otsu เกณฑ์คงที่ และเกณฑ์เฉพาะบริเวณ](images/results/hw4_threshold_compare.png)
+
+ไล่ดูผิวค้อน ถุงมือ และพื้นที่รอบข้อความหลักว่าบริเวณใดเปลี่ยนเป็นสีขาวในแต่ละวิธี
+
+Otsu เลือกเกณฑ์ {{hw4.otsu_threshold}} ให้สังเกตปื้นสว่างด้านซ้ายและผิวค้อนที่ยังติดมา เกณฑ์คงที่เก็บข้อความหลักบนพื้นดำได้ชัดกว่า ส่วน adaptive threshold เก็บขอบของถุงมือและค้อนมาด้วย
+
+#### 4.2 คัดชิ้นส่วนของข้อความหลัก
+
+ใช้ connected components หรือกลุ่มพิกเซลขาวที่เชื่อมถึงกันในภาพเกณฑ์คงที่ กรองตามพื้นที่ ขนาดกรอบ และตำแหน่งแถว เพื่อเก็บข้อความหลักด้านล่าง พิมพ์จำนวนก่อนและหลังคัด
+
+ทบทวนบทที่ 13 หัวข้อ 13.7 · บทที่ 3 หัวข้อ 3.1
+
+```python
+main_label_count, labels, stats, _ = cv2.connectedComponentsWithStats(fixed_binary)
+main_mask = np.zeros_like(fixed_binary)
+selected_main = 0
+for i in range(1, main_label_count):
+    x, y, width, height, area = stats[i]
+    if 25 <= area <= 2500 and height <= 75 and width <= 80 and y > image_height * 0.65:
+        main_mask[labels == i] = 255
+        selected_main += 1
+```
+
+ภาพเกณฑ์คงที่มีชิ้นสีขาว {{hw4.raw_white_components}} ชิ้น เหลือ {{hw4.filtered_text_components}} ชิ้นหลังคัด ตำแหน่งกรอบช่วยกันปื้นสว่างเหนือแถบข้อความออก ให้เทียบกับช่องข้อความหลักในผลข้อ 4.4
+
+#### 4.3 แยกข้อความรองในแถบล่าง
+
+ตัดบริเวณที่สนใจ (ROI) ตั้งแต่ 87% ของความสูงภาพ ใช้ adaptive threshold กลับขั้วเพื่อเลือกหมึกเข้ม ทำ opening ขนาด 2 × 2 แล้วคัดขนาดชิ้นส่วน รายงานจำนวนก่อน opening หลัง opening และหลังคัด
+
+ทบทวนบทที่ 3 หัวข้อ 3.2 · บทที่ 9 หัวข้อ 9.6 · บทที่ 12 หัวข้อ 12.3 · บทที่ 13 หัวข้อ 13.7
+
+```python
+subtitle_start = int(image_height * 0.87)
+subtitle_band = gray[subtitle_start:, :]
+sub_adap_raw = cv2.adaptiveThreshold(
+    subtitle_band, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 15, 8
+)
+sub_adap_open = cv2.morphologyEx(sub_adap_raw, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+```
+
+![ภาพขยายแถบข้อความรองก่อนและหลังคัดชิ้นส่วน](images/results/hw4_subtitle_zoom.png)
+
+เทียบเครื่องหมายเหนืออักษรในแถบตัวขาวก่อนและหลัง opening กับแถบตัวดำหลังคัดขนาด
+
+ในแถบล่าง จำนวนชิ้นก่อน opening หลัง opening และหลังคัดเป็น {{hw4.subtitle_raw_components}}, {{hw4.subtitle_open_components}} และ {{hw4.subtitle_components}} ตามลำดับ มองเส้นเชื่อมบาง ๆ ในภาพขยาย เมื่อเส้นขาด จำนวนชิ้นที่แยกจากกันอาจเพิ่มขึ้นได้
+
+#### 4.4 วาง ROI คืนและตรวจตัวอักษร
+
+วางผลแถบล่างกลับพิกัดเดิม รวม mask ด้วย OR แล้วกลับขั้วเป็นตัวดำบนพื้นขาว แสดงต้นฉบับ ผลเฉพาะข้อความหลัก ผลรวม และภาพขยาย รายงานร้อยละพิกเซลข้อความ
+
+ทบทวนบทที่ 3 หัวข้อ 3.2 · บทที่ 8 หัวข้อ 8.1, 8.2
+
+```python
+full_mask = main_mask.copy()
+full_mask[subtitle_start:, :] = cv2.bitwise_or(full_mask[subtitle_start:, :], sub_mask)
+
+main_black_on_white = cv2.bitwise_not(main_mask)
+full_black_on_white = cv2.bitwise_not(full_mask)
+```
+
+![ตำแหน่งของข้อความหลักและข้อความรองหลังประกอบกลับบนพื้นขาว](images/results/hw4_extracted_text.png)
+
+ทั้งสามแผงขยายช่วงเดียวกันของแถบข้อความด้านล่าง และใส่กรอบรอบภาพเพื่อให้เห็นขอบเขตบนพื้นขาว เทียบบรรทัดล่างในภาพขวากับต้นฉบับซ้าย โดยใช้บรรทัดหลักเป็นหลักสังเกตตำแหน่ง
+
+ช่องกลางแสดงเฉพาะข้อความหลัก ส่วนช่องขวาได้ข้อความรองกลับมาใต้บรรทัดเดิม ผลมีพิกเซลข้อความ {{hw4.text_pixel_pct}}% ของภาพ ให้เทียบตำแหน่งทั้งสองแถบกับต้นฉบับด้านซ้าย
+
+#### 4.5 อธิบายผลจากภาพและตัวเลข
+
+อธิบายว่าความสว่างของข้อความสองแถบมีผลต่อการเลือกขั้วอย่างไร และตำแหน่ง ROI กับเกณฑ์ขนาดส่งผลต่อวรรณยุกต์อย่างไร
+
+เปรียบเทียบคำว่า “สำเร็จ” ก่อนและหลังกรอง ปลายไม้ไต่คู้เหนือ ร ขาดไปบางส่วนแม้ยังอ่านคำได้ อธิบายว่าการตั้งพื้นที่ขั้นต่ำกับการเลือกแถบตำแหน่งมีผลต่อชิ้นส่วนเล็กอย่างไร พร้อมชี้ส่วนของฉากหลังที่ติดมาในภาพแต่ละวิธี
+
+### ข้อที่ 5 — ตรวจหารอยร้าวบนเปลือกไข่
+
+[เปิดโจทย์](exercises/hw5_egg_crack.ipynb) · [เปิดเฉลย](solutions/hw5_egg_crack_solution.ipynb)
+
+**โจทย์** แยกไข่ออกจากเงา หารอยร้าวด้านใน แล้ววาดผลทับภาพเดิมเพื่อเทียบกับรอยที่มองเห็น
+
+**ภาพที่ใช้** `cegg.jpg`
+
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อม mask หรือภาพระบุบริเวณของไข่และรอยร้าว ภาพขยายแต่ละขั้น ภาพวาดทับ และตารางจำนวนบริเวณ เส้นรอบรูป และสัดส่วนพื้นที่
+
+**เกณฑ์ที่ถือว่าทำถูก** เส้นที่วาดทับตามรอยบนเปลือก ขอบฟองและเงาถูกกันออก รายงานเส้นรอบรูปปิดเป็น px และร้อยละพื้นที่เทียบกับไข่ทั้งฟองก่อนลดขอบ
+
+**ต้องเรียนบทและหัวข้อใดก่อน**
+
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.2 ตัดภาพด้วย slice และเปรียบเทียบ view กับ copy
+- บทที่ 4 หัวข้อ 4.1 แปลงภาพสีเป็นภาพระดับเทา · 4.2 ระบบสีและช่วงค่าใน OpenCV
+- บทที่ 7 หัวข้อ 7.2 รูปทรงพื้นฐาน
+- บทที่ 8 หัวข้อ 8.2 Mask และพื้นที่ซ้อนของสี่เหลี่ยม · 8.3 ใช้พารามิเตอร์ `mask` ตัดภาพ
+- บทที่ 9 หัวข้อ 9.1 Threshold ค่าเดียวทั้งห้าแบบ · 9.3 วิธี Otsu และผลของการเลือก ROI
+- บทที่ 10 หัวข้อ 10.3 อ่านน้ำหนักของ kernel จากภาพที่ได้
+- บทที่ 11 หัวข้อ 11.5 จากความแรงของ gradient สู่เส้นขอบด้วย Canny · 11.7 วัดผลของการเบลอก่อนหาเส้นขอบ
+- บทที่ 12 หัวข้อ 12.2 Erosion และ dilation · 12.3 Opening และ closing · 12.4 Morphological gradient, top-hat และ black-hat
+- บทที่ 13 หัวข้อ 13.1 หา contour จาก mask · 13.3 วัดพื้นที่ เส้นรอบรูป จุดศูนย์กลาง และกรอบล้อม
+
+#### 5.0 เตรียมเครื่องมือ
+
+อ่านภาพสีและแสดงคู่กับภาพระดับเทาเพื่อแยกให้ออกว่าขอบใดอยู่บนเปลือกและขอบใดมาจากเงา
+
+เปิดภาพสีคู่กับภาพระดับเทา สังเกตเงาใต้ฟอง ขอบเปลือก และแนวเข้มที่แตกกิ่งอยู่ด้านใน ทั้งสามบริเวณให้ขอบได้ แต่ต้องการวัดเฉพาะบริเวณรอยด้านใน
+
+#### 5.1 แยกตัวไข่และกันขอบฟองออก
+
+เทียบ Otsu บนภาพระดับเทาแบบกลับขั้วกับ Otsu บนช่อง a ของ Lab ซึ่งบอกความต่างเขียว–แดง ใช้ closing และ erosion ด้วยรูปวงรี 15 × 15 แสดงผลและนับพิกเซลก่อนและหลัง erosion
+
+ทบทวนบทที่ 4 หัวข้อ 4.1, 4.2 · บทที่ 9 หัวข้อ 9.3 · บทที่ 12 หัวข้อ 12.2, 12.3 · บทที่ 13 หัวข้อ 13.3
+
+```python
+lab = cv2.cvtColor(egg, cv2.COLOR_BGR2LAB)
+lab_a = lab[:, :, 1]
+egg_threshold, egg_raw = cv2.threshold(lab_a, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+egg_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+egg_mask = cv2.morphologyEx(egg_raw, cv2.MORPH_CLOSE, egg_kernel)
+egg_eroded = cv2.erode(egg_mask, egg_kernel)
+```
+
+![การแบ่งเปลือกไข่จากภาพเทาและช่อง a จนได้พื้นที่ตรวจด้านใน](images/results/hw5_egg_segmentation.png)
+
+มองเงาที่ติดอยู่ใต้ฟองในช่องซ้ายสุด เทียบกับรูปไข่เต็มฟองและรูปไข่หลังหดในสองช่องขวา
+
+ภาพเกณฑ์กลับขั้วบนระดับเทาเก็บเงาด้านล่างและขาดเปลือกส่วนบน ช่อง a ให้เกณฑ์ Otsu {{hw5.egg_otsu_a_thresh}} พื้นที่ไข่ก่อนหดมี {{hw5.egg_area_px}} พิกเซล หลังหดเหลือพื้นที่ตรวจ {{hw5.eroded_mask_area_px}} พิกเซล
+
+#### 5.2 รวมรอยมืดกับขอบที่ตรวจด้วย Canny
+
+ใช้ black-hat ขนาด 11 × 11 เพื่อเน้นเส้นมืด ตั้งเกณฑ์มากกว่า 12 และเทียบกับ Canny ที่เบลอ 3 × 3 ก่อนใช้เกณฑ์ 25 กับ 80 จำกัดทั้งคู่ในฟองไข่ รวมผลและทำ closing ขนาด 3 × 3 แสดงภาพขยายทุกขั้น
+
+ทบทวนบทที่ 3 หัวข้อ 3.2 · บทที่ 8 หัวข้อ 8.2, 8.3 · บทที่ 9 หัวข้อ 9.1 · บทที่ 10 หัวข้อ 10.3 · บทที่ 11 หัวข้อ 11.5, 11.7 · บทที่ 12 หัวข้อ 12.3, 12.4
+
+```python
+combined = cv2.bitwise_or(dark_lines, interior_edges)
+combined = cv2.morphologyEx(
+    combined, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+)
+```
+
+![ภาพขยายรอยจาก black-hat เกณฑ์ความเข้ม Canny และผลรวม](images/results/hw5_crack_detection.png)
+
+กิ่งรอยที่จางในช่องซ้ายเห็นเป็นเส้นขาวในช่องกลางและเชื่อมกันในช่องขวาสุด
+
+ดูแนวสีขาวที่ทั้งภาพ black-hat หลังตั้งเกณฑ์และภาพ Canny ตรวจพบตรงกัน ภาพรวมรักษากิ่งรอยไว้ แต่ยังเห็นจุดแยกจากรอยหลักที่ต้องคัดในขั้นถัดไป
+
+#### 5.3 กรองบริเวณ วาดทับ และวัดรอย
+
+หา contour ภายนอก เก็บเฉพาะเส้นรอบรูปปิดยาวกว่า 25 px วาด contour สีเขียวและกรอบสีส้มบนต้นฉบับ นับบริเวณและพิกเซลใน mask ที่เติมแล้ว รายงานเส้นรอบรูปและร้อยละเทียบพื้นที่ไข่ก่อน erosion
+
+ทบทวนบทที่ 13 หัวข้อ 13.1, 13.3 · บทที่ 7 หัวข้อ 7.2 · บทที่ 3 หัวข้อ 3.2
+
+```python
+contours, _ = cv2.findContours(combined, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+selected_contours = [contour for contour in contours if cv2.arcLength(contour, True) > 25.0]
+
+crack_mask = np.zeros_like(combined)
+cv2.drawContours(crack_mask, selected_contours, -1, 255, thickness=cv2.FILLED)
+```
+
+![บริเวณรอยที่ผ่านเกณฑ์และเส้นที่วาดทับบนไข่](images/results/hw5_crack_overlay.png)
+
+เทียบกิ่งสีขาวใน mask กับเส้นสีเขียวภายในกรอบสีส้มในภาพขยายด้านขวา
+
+จาก contour ดิบ {{hw5.raw_crack_contours}} ชิ้น ผ่านเกณฑ์ {{hw5.filtered_crack_regions}} บริเวณ เส้นรอบรูปปิดยาว {{hw5.crack_contour_perimeter_px}} px เมื่อเติมบริเวณที่เลือกได้ {{hw5.crack_mask_area_px}} พิกเซล หรือ {{hw5.crack_mask_pct_of_egg}}% ของพื้นที่ไข่ก่อนหด เส้นสีเขียวและกรอบสีส้มในภาพขยายใช้ตรวจว่ารอยอยู่บนเปลือกด้านใน แอป 4 หัวข้อ A4.4 วัดคนละปริมาณ โดยใช้ครึ่งหนึ่งของเส้นรอบรูปรวมบน mask จาก black-hat เพื่อประมาณความยาวรอย ได้ {{app4.crack_bh_est_len_px:.2f}} px
+
+#### 5.4 อธิบายผลจากภาพและตัวเลข
+
+เทียบปลายรอยในภาพขยายกับเส้นที่วาดทับ อภิปรายผลของการหดขอบและรอยจาง พร้อมอธิบายว่าเส้นรอบรูปวัดส่วนใดของรอย
+
+ตามเส้นสีเขียวจากโคนไปปลายกิ่ง เส้นรอบรูปที่รายงานวิ่งอ้อมขอบสองด้านของบริเวณรอย การตีความความยาวต้องคำนึงถึงความหนาของรอยด้วย ตรวจปลายที่จางและใกล้ขอบฟองแยกต่างหาก เพราะการตั้งเกณฑ์และการหด mask อาจตัดส่วนนั้นออก
+
+### ข้อที่ 6 — สแกนใบงานและตัดช่องคำตอบรายข้อ
+
+[เปิดโจทย์](exercises/hw6_worksheet_scanner.ipynb) · [เปิดเฉลย](solutions/hw6_worksheet_scanner_solution.ipynb)
+
+**โจทย์** หามุมกระดาษจากภาพถ่าย ดึงกระดาษให้ตรง แล้วใช้เส้นตารางแบ่งช่องคำตอบตามลำดับการอ่าน
+
+**ภาพที่ใช้** `scan1.jpg`
+
+**ผลที่ต้องส่ง** โน้ตบุ๊กที่รันแล้ว พร้อมภาพขอบและมุมทั้งสี่ ภาพสแกนตรง ภาพท่อนเส้นดิบเทียบกับเส้นตารางหลังจัดกลุ่ม และภาพช่องคำตอบ Q1–Q8 พร้อมขนาด
+
+**เกณฑ์ที่ถือว่าทำถูก** ภาพสแกนกว้าง 600 สูง 800 พิกเซลและอ่านได้ในทิศเดิม พบเส้นตารางแนวนอน 5 เส้น แนวตั้ง 3 เส้น ตัดได้ 4 แถว × 2 คอลัมน์ โดยเห็นโจทย์และลายมือครบ
+
+**ต้องเรียนบทและหัวข้อใดก่อน**
+
+- บทที่ 1 หัวข้อ 1.3 ระบบพิกัด (แถว, คอลัมน์) เทียบกับ (x, y)
+- บทที่ 2 หัวข้อ 2.2 อ่านภาพด้วย `cv2.imread` · 2.3 แสดงภาพสีและภาพเทา
+- บทที่ 3 หัวข้อ 3.2 ตัดภาพด้วย slice และเปรียบเทียบ view กับ copy
+- บทที่ 4 หัวข้อ 4.1 แปลงภาพสีเป็นภาพระดับเทา
+- บทที่ 6 หัวข้อ 6.6 ดึงกระดาษที่ถ่ายเอียงให้ตรงด้วย perspective
+- บทที่ 7 หัวข้อ 7.2 รูปทรงพื้นฐาน · 7.4 วัดขนาดข้อความและวางเส้นฐาน
+- บทที่ 8 หัวข้อ 8.2 Mask และพื้นที่ซ้อนของสี่เหลี่ยม
+- บทที่ 9 หัวข้อ 9.6 Adaptive threshold สำหรับหน้ากระดาษที่มีเงา
+- บทที่ 10 หัวข้อ 10.3 อ่านน้ำหนักของ kernel จากภาพที่ได้
+- บทที่ 11 หัวข้อ 11.5 จากความแรงของ gradient สู่เส้นขอบด้วย Canny
+- บทที่ 12 หัวข้อ 12.2 Erosion และ dilation · 12.3 Opening และ closing
+- บทที่ 13 หัวข้อ 13.1 หา contour จาก mask · 13.3 วัดพื้นที่ เส้นรอบรูป จุดศูนย์กลาง และกรอบล้อม · 13.4 ประมาณ contour เป็นรูปหลายเหลี่ยม
+- บทที่ 14 หัวข้อ 14.3 หาท่อนเส้นที่มีจุดปลายด้วย HoughLinesP
+- [แอป 2 หัวข้อ A2.2](notebooks/app2_document_scanner.ipynb) เลือกกรอบกระดาษและเรียงมุมด้วยผลรวมและผลต่างของพิกัด
+
+#### 6.0 เตรียมเครื่องมือ
+
+เปิดภาพใบงานสีแล้วตรวจขนาดจากจำนวนแถวและคอลัมน์ สังเกตขอบกระดาษและหัวใบงานก่อนวางจุดมุม
+
+ภาพถ่ายกว้าง {{hw6.orig_w}} สูง {{hw6.orig_h}} พิกเซล ให้ดูทิศของหัวกระดาษและไล่ตำแหน่งช่องคำตอบในภาพเอียงไว้ใช้ตรวจลำดับหลังดึงภาพ
+
+#### 6.1 ตรวจหาสี่มุมของกระดาษ
+
+แปลงเป็นภาพระดับเทา เบลอ 5 × 5 แล้วใช้ Canny ที่ 50 และ 150 ขยายขอบด้วย dilation 3 × 3 หา contour ภายนอก เลือก contour พื้นที่มากที่สุดที่ประมาณด้วยระยะคลาดเคลื่อน 2% ของเส้นรอบรูปแล้วได้สี่มุม
+
+ทบทวนบทที่ 4 หัวข้อ 4.1 · บทที่ 10 หัวข้อ 10.3 · บทที่ 11 หัวข้อ 11.5 · บทที่ 12 หัวข้อ 12.2 · บทที่ 13 หัวข้อ 13.1, 13.3, 13.4
+
+```python
+gray = cv2.cvtColor(scan, cv2.COLOR_BGR2GRAY)
+blur = cv2.GaussianBlur(gray, (5, 5), 0)
+edges = cv2.Canny(blur, 50, 150)
+expanded_edges = cv2.dilate(edges, np.ones((3, 3), np.uint8), iterations=1)
+```
+
+เฉลยได้ contour ของเอกสารที่มีพื้นที่ {{hw6.doc_contour_area_px}} px² ตรวจจากภาพขอบกับตำแหน่งมุมในข้อ 6.2 ว่าด้านทั้งสี่ล้อมแผ่นกระดาษจริง
+
+#### 6.2 เรียงมุมและดึงกระดาษให้ตรง
+
+เรียงมุมเป็นบนซ้าย บนขวา ล่างขวา ล่างซ้าย วาดมุมและป้าย P0–P3 ให้เห็นในภาพ แล้วจับคู่กับมุมปลายทางของภาพกว้าง 600 สูง 800 พิกเซล ทดสอบลำดับจุดเมื่อสลับข้อมูลเข้า
+
+ทบทวนบทที่ 1 หัวข้อ 1.3 · บทที่ 6 หัวข้อ 6.6 · บทที่ 7 หัวข้อ 7.2, 7.4 · แอป 2 หัวข้อ A2.2 อธิบายวิธีเรียงมุมด้วยผลรวมและผลต่างของพิกัด
+
+```python
+transform = cv2.getPerspectiveTransform(ordered, destination)
+warped = cv2.warpPerspective(scan, transform, (scan_width, scan_height))
+```
+
+![ขอบใบงาน ตำแหน่งสี่มุม และภาพกระดาษที่ดึงให้ตรง](images/results/hw6_perspective_scan.png)
+
+ตามกรอบสีเขียวในช่องกลางไปรอบกระดาษ แล้วดูว่าหัวใบงานและแถวคำตอบยังอ่านในทิศเดิมทางขวา
+
+แผงกลางแสดง P0–P3 รอบแผ่น แผงขวาได้ใบงานกว้าง {{hw6.warped_w}} สูง {{hw6.warped_h}} พิกเซล โดยหัวกระดาษอยู่ด้านบน เฉลยเรียงจุดรอบจุดศูนย์กลาง แล้วทดสอบด้วยการสลับลำดับจุดเข้า การเลือกด้านบนจากทิศของขอบยังสลับผิดได้ในรูปคางหมูที่เอียงมาก จึงต้องตรวจป้ายบนภาพ
+
+#### 6.3 หาเส้นตารางและรวมท่อนเส้น
+
+แบ่งเส้นหมึกด้วย adaptive threshold กลับขั้ว (หน้าต่าง 25 และ C = 12) ใช้ opening แนวนอน 40 × 1 และแนวตั้ง 1 × 40 หาเส้นด้วย HoughLinesP แล้ววาดท่อนเส้นดิบ คัดเส้นขอบกระดาษภายในระยะ 25 พิกเซลออก จัดกลุ่มพิกัดกลางที่อยู่ห่างสมาชิกตัวแรกไม่เกิน 25 พิกเซลและรองรับกรณีลิสต์ว่าง
+
+ทบทวนบทที่ 9 หัวข้อ 9.6 · บทที่ 12 หัวข้อ 12.3 · บทที่ 8 หัวข้อ 8.2 · บทที่ 14 หัวข้อ 14.3 · บทที่ 7 หัวข้อ 7.2
+
+```python
+horizontal_lines = cv2.HoughLinesP(
+    horizontal_mask, 1, np.pi / 180, 100, minLineLength=150, maxLineGap=25
+)
+vertical_lines = cv2.HoughLinesP(
+    vertical_mask, 1, np.pi / 180, 100, minLineLength=150, maxLineGap=25
+)
+```
+
+![เส้นหมึก เส้นหลัง opening ท่อนเส้นดิบ และตารางหลังรวมท่อน](images/results/hw6_grid_hough.png)
+
+เทียบเส้นยาวที่เกาะขอบกระดาษในช่องท่อนดิบกับเส้นสีที่จำกัดอยู่บนตารางในช่องขวาสุด
+
+เฉลยได้ท่อนแนวนอน {{hw6.hough_horiz_segments}} ท่อนและแนวตั้ง {{hw6.hough_vert_segments}} ท่อน แผงท่อนดิบมีทั้งเส้นซ้ำและขอบนอกกระดาษ หลังคัดและรวมตำแหน่ง เส้นในแผงขวาจึงแบ่งเป็น {{hw6.grid_rows}} แถว × {{hw6.grid_cols}} คอลัมน์
+
+#### 6.4 ตัดช่องคำตอบตามลำดับการอ่าน
+
+ตรวจจำนวนเส้นก่อนตัด ใช้คู่พิกัดติดกันกำหนดขอบแต่ละช่อง เว้นขอบเข้าไป 4 พิกเซล แสดง Q1–Q8 พร้อมขนาด แล้วดูว่ารอยพับมีผลต่อกรอบใด
+
+ทบทวนบทที่ 3 หัวข้อ 3.2 · บทที่ 6 หัวข้อ 6.6
+
+```python
+for row in range(len(grid_y) - 1):
+    for column in range(len(grid_x) - 1):
+        y0, y1 = grid_y[row] + padding, grid_y[row + 1] - padding
+        x0, x1 = grid_x[column] + padding, grid_x[column + 1] - padding
+        crop = warped[y0:y1, x0:x1]
+```
+
+![ช่องโจทย์และลายมือหลังตัดจากตารางตามลำดับการอ่าน](images/results/hw6_cropped_cells.png)
+
+ดูขอบตัวเลขทางซ้ายของแต่ละช่องและแถบเงาที่พาดผ่านแถวของ Q5–Q6
+
+อ่านจากซ้ายไปขวาทีละแถว ได้ {{hw6.n_cells_cropped}} ช่อง กว้างเฉลี่ย {{hw6.cell_mean_w}} สูงเฉลี่ย {{hw6.cell_mean_h}} พิกเซล แถบเงาใน Q5 และ Q6 ยังเห็นชัด แต่โจทย์และลายมืออยู่ภายในกรอบ
+
+#### 6.5 อธิบายผลจากภาพและตัวเลข
+
+เลือกช่องที่เห็นรอยพับ อธิบายข้อจำกัดของการดึงภาพจากสี่มุม และเหตุใดการตรวจจำนวนเส้นก่อนตัดจึงจำเป็น
+
+ใช้รอยพับที่พาดผ่าน Q5–Q6 อธิบายว่าการจับคู่มุมกระดาษแก้การเอียงของระนาบได้ แต่ความโก่งตรงกลางยังอยู่ หากเส้นแบ่งขาด สองข้ออาจถูกรวมกัน หากได้เส้นเกิน ช่องจะถูกแบ่งผิดและลำดับข้อจะเลื่อน จึงต้องตรวจจำนวนเส้นและภาพวาดทับก่อนตัด

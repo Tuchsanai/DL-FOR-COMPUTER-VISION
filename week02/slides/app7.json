@@ -1,90 +1,73 @@
 [
- {
-  "type": "explain",
-  "title": "ตัดแนวต้นไม้ออกก่อนทำ closing เพื่อให้หน้ากากครอบเฉพาะสนาม",
-  "img": "app7_pitch_segmentation",
-  "steps": [
-   "**เลือกสีเขียว** HSV จาก [32, 45, 35] ถึง [85, 255, 255]",
-   "**ตัดแถวบน** ให้ $y < {{app7.pitch_y_cut}}$ เป็นศูนย์ แล้วทำ closing วงรี 19×19",
-   "**ถมขอบใหญ่สุด** ได้หน้ากากสนาม {{app7.pitch_pct}}% ของพื้นที่ภาพ"
-  ],
-  "src": "App7 C02,C03",
-  "post": "ใช้ `cv2.inRange` เลือกสีเขียว ส่วนการตัดแถว ปิดช่องว่าง และถมสนาม ใช้เวลาเฉลี่ย {{app7.pitch_time_ms}} มิลลิวินาที"
- },
- {
-  "type": "explain",
-  "title": "ในแถบสนามพบ {{app7.ball_roi_hough_p32}} วง แต่มีเพียง {{app7.ball_verified_count}} วงที่ผ่านเกณฑ์สีของลูกบอล",
-  "img": "app7_ball_detection",
-  "steps": [
-   "**ค้นหาวงกลม** ทั้งภาพพบ {{app7.ball_full_hough_p32}} วง เฉพาะแถบสนามพบ {{app7.ball_roi_hough_p32}} วง",
-   "**วัดสีในวง** รับสัดส่วนขาว > 0.20 และน้ำเงิน > 0.05",
-   "**ตรวจวงที่ผ่าน** ศูนย์กลาง ({{app7.ball_x}}, {{app7.ball_y}}) รัศมี {{app7.ball_r}} พิกเซล"
-  ],
-  "src": "App7 C05,C06",
-  "post": "วงที่ `cv2.HoughCircles` ตรวจพบและผ่านเกณฑ์ มีสัดส่วนพิกเซลขาว {{app7.ball_white_frac}} และน้ำเงิน {{app7.ball_blue_frac}}"
- },
- {
-  "type": "code",
-  "title": "แยกพื้นสนาม แล้วหาลูกบอลด้วยวงกลมและสัดส่วนสี",
-  "code": "green_raw = cv2.inRange(hsv, np.array([32, 45, 35]), np.array([85, 255, 255]))\nk_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))\ngreen_closed_all = cv2.morphologyEx(green_raw, cv2.MORPH_CLOSE, k_close)\n_, _, stats_closed_all, _ = cv2.connectedComponentsWithStats(green_closed_all)\npitch_no_roi_closed_px = int(stats_closed_all[1:, cv2.CC_STAT_AREA].max())\npitch_y_cut = 380\ng_roi = green_raw.copy()\ng_roi[:pitch_y_cut, :] = 0\ng_roi = cv2.morphologyEx(g_roi, cv2.MORPH_CLOSE, k_close)\ncnts_pitch, _ = cv2.findContours(g_roi, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\npitch_mask = np.zeros_like(g_roi)\ncv2.drawContours(pitch_mask, [max(cnts_pitch, key=cv2.contourArea)], -1, 255, -1)\nblur = cv2.GaussianBlur(gray, (5, 5), 1.5)\nc_roi = cv2.HoughCircles(blur[pitch_y_cut:, :], cv2.HOUGH_GRADIENT, dp=1.2, minDist=30,\n                         param1=90, param2=32, minRadius=20, maxRadius=40)\nfor (x, y, r) in cand_roi:\n    frac_w = float(((px[:, 1] < 50) & (px[:, 2] > 140)).mean())\n    frac_b = float(((px[:, 0] >= 95) & (px[:, 0] <= 125) & (px[:, 1] > 80)).mean())\n    if frac_w > 0.20 and frac_b > 0.05:\n        verified_balls.append((int(x), int(y), int(r), frac_w, frac_b))",
-  "copy_code": "import cv2\nimport numpy as np\nimport time\n\nimg = cv2.imread(\"../../images/football_teamplay.jpeg\")\n\nh_img, w_img = img.shape[:2]\ntotal_px = h_img * w_img\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n\n# 1A. HSV สีเขียวแบบไม่มีขอบเขต y (วัดทั้งผลหลัง MORPH_CLOSE 19x19 อย่างเดียว และผลหลังระบาย contour ใหญ่สุดทึบ)\ngreen_raw = cv2.inRange(hsv, np.array([32, 45, 35]), np.array([85, 255, 255]))\nk_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))\ngreen_closed_all = cv2.morphologyEx(green_raw, cv2.MORPH_CLOSE, k_close)\n_, _, stats_closed_all, _ = cv2.connectedComponentsWithStats(green_closed_all)\npitch_no_roi_closed_px = int(stats_closed_all[1:, cv2.CC_STAT_AREA].max())\npitch_no_roi_closed_pct = 100.0 * pitch_no_roi_closed_px / total_px\n\n# หา contour ใหญ่สุดหลัง MORPH_CLOSE โดยไม่จำกัด y แล้วระบายทึบ (เติมรูภายในให้เต็ม)\ncnts_all, _ = cv2.findContours(green_closed_all, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\npitch_no_roi = np.zeros_like(green_closed_all)\ncv2.drawContours(pitch_no_roi, [max(cnts_all, key=cv2.contourArea)], -1, 255, -1)\npitch_no_roi_px = int((pitch_no_roi > 0).sum())\npitch_no_roi_pct = 100.0 * pitch_no_roi_px / total_px\n\n# 1B. จำกัด y >= 380 (ใต้แนวต้นไม้) แล้วปิดช่องและเติมทึบ\npitch_y_cut = 380\nt0 = time.perf_counter()\nfor _ in range(20):\n    g_roi = green_raw.copy()\n    g_roi[:pitch_y_cut, :] = 0\n    g_roi = cv2.morphologyEx(g_roi, cv2.MORPH_CLOSE, k_close)\n    cnts_pitch, _ = cv2.findContours(g_roi, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    pitch_mask = np.zeros_like(g_roi)\n    cv2.drawContours(pitch_mask, [max(cnts_pitch, key=cv2.contourArea)], -1, 255, -1)\npitch_ms = (time.perf_counter() - t0) * 1000.0 / 20.0\n\npitch_px = int((pitch_mask > 0).sum())\npitch_pct = 100.0 * pitch_px / total_px\npitch_only = cv2.bitwise_and(img, img, mask=pitch_mask)\n\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\nblur = cv2.GaussianBlur(gray, (5, 5), 1.5)\n\n# เปรียบเทียบ full image vs pitch ROI (y >= 380) ที่ param2=32\nc_full = cv2.HoughCircles(blur, cv2.HOUGH_GRADIENT, dp=1.2, minDist=30,\n                          param1=90, param2=32, minRadius=20, maxRadius=40)\nn_ball_full_p32 = 0 if c_full is None else int(c_full.shape[1])\n\nt0 = time.perf_counter()\nfor _ in range(20):\n    c_roi = cv2.HoughCircles(blur[pitch_y_cut:, :], cv2.HOUGH_GRADIENT, dp=1.2, minDist=30,\n                             param1=90, param2=32, minRadius=20, maxRadius=40)\nball_hough_ms = (time.perf_counter() - t0) * 1000.0 / 20.0\n\ncand_roi = np.zeros((0, 3), dtype=int) if c_roi is None else (np.round(c_roi[0]).astype(int) + np.array([0, pitch_y_cut, 0]))\nn_ball_roi_p32 = len(cand_roi)\n\nverified_balls = []\nfor (x, y, r) in cand_roi:\n    cmask = np.zeros(gray.shape, dtype=np.uint8)\n    cv2.circle(cmask, (int(x), int(y)), int(r), 255, -1)\n    px = hsv[cmask == 255]\n    frac_w = float(((px[:, 1] < 50) & (px[:, 2] > 140)).mean())\n    frac_b = float(((px[:, 0] >= 95) & (px[:, 0] <= 125) & (px[:, 1] > 80)).mean())\n    if frac_w > 0.20 and frac_b > 0.05:\n        verified_balls.append((int(x), int(y), int(r), frac_w, frac_b))\n\nprint(f\"Pitch {pitch_pct:.1f}% | Full-image closing {pitch_no_roi_closed_pct:.1f}%\")\nprint(f\"Candidates: full {n_ball_full_p32}, cropped {n_ball_roi_p32} | Verified: {len(verified_balls)}\")\nfor x, y, r, frac_w, frac_b in verified_balls:\n    print(f\"Ball ({x}, {y}), radius {r} px, white {frac_w:.2f}, blue {frac_b:.2f}\")",
-  "post": "Connected Components วัดก้อนเขียวก่อนตัดแถวบน ส่วนการค้นวงใช้ภาพเทาใต้แนวสนาม พบ {{app7.ball_roi_hough_p32}} วง ผ่านเกณฑ์สี {{app7.ball_verified_count}} วง",
-  "src": "App7 C01,C03,C06"
- },
- {
-  "type": "explain",
-  "title": "การนับเสื้อต้องจำกัดแถบลำตัวและตั้งพื้นที่ขั้นต่ำให้เหมาะกับสี",
-  "img": "app7_shirt_masks",
-  "steps": [
-   "**จำกัดแถบลำตัว** เก็บแถว $190 \\le y < 370$",
-   "**นับเสื้อขาว** ที่พื้นที่ ≥ 900 พิกเซล² ได้ {{app7.n_white_torso_900}} กล่องจากเสื้อจริง {{app7.n_white_true}} ตัว",
-   "**นับสีส้มอมชมพู** ที่พื้นที่ ≥ 600 พิกเซล² ได้ {{app7.n_coral_torso_600}} กล่องจากเสื้อจริง {{app7.n_coral_true}} ตัว",
-   "**ดูสีเขียวมะนาว** ที่เกณฑ์ 600 ได้ {{app7.n_lime_torso_600}} กล่องจากเสื้อจริง {{app7.n_lime_true}} ตัว"
-  ],
-  "src": "App7 C08,C09,C11",
-  "post": "ทำ opening ด้วยวงรี 5×5 แล้ว closing ด้วยวงรี 9×9 ก่อนวัดพื้นที่"
- },
- {
-  "type": "code",
-  "title": "กรองหน้ากากสีเสื้อ แล้วตีกรอบเฉพาะก้อนที่มีพื้นที่ถึงเกณฑ์",
-  "code": "def clean_shirt_mask(mask, y_min=None, y_max=None):\n    k_open_s = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\n    k_close_s = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\n    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k_open_s)\n    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k_close_s)\ndef extract_boxes(mask, min_area=600):\n    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    for c in cnts:\n        a = float(cv2.contourArea(c))\n        if a >= min_area:\n            x, y, w, h = cv2.boundingRect(c)\nraw_white = cv2.inRange(hsv, np.array([0, 0, 185]), np.array([179, 45, 255]))\nraw_coral = cv2.bitwise_or(\n    cv2.inRange(hsv, np.array([0, 75, 130]), np.array([18, 255, 255])),\n    cv2.inRange(hsv, np.array([165, 75, 130]), np.array([179, 255, 255])),\n)\nraw_lime = cv2.inRange(hsv, np.array([30, 40, 110]), np.array([42, 120, 230]))\nwhite_boxes_torso_900 = extract_boxes(white_torso_clean, min_area=900)\ncoral_boxes_torso = extract_boxes(coral_torso_clean, min_area=600)\nlime_boxes_torso = extract_boxes(lime_torso_clean, min_area=600)",
-  "copy_code": "import cv2\nimport numpy as np\n\nimg = cv2.imread(\"../../images/football_teamplay.jpeg\")\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n\ndef clean_shirt_mask(mask, y_min=None, y_max=None):\n    m = mask.copy()\n    if y_min is not None:\n        m[:y_min, :] = 0\n    if y_max is not None:\n        m[y_max:, :] = 0\n    k_open_s = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\n    k_close_s = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\n    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k_open_s)\n    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k_close_s)\n    return m\n\ndef extract_boxes(mask, min_area=600):\n    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    boxes = []\n    for c in cnts:\n        a = float(cv2.contourArea(c))\n        if a >= min_area:\n            x, y, w, h = cv2.boundingRect(c)\n            boxes.append((x, y, w, h, a))\n    boxes.sort(key=lambda b: b[0])\n    return boxes\n\n# 1) เสื้อสีขาว: S <= 45, V >= 185\nraw_white = cv2.inRange(hsv, np.array([0, 0, 185]), np.array([179, 45, 255]))\nwhite_full_clean = clean_shirt_mask(raw_white)\nwhite_torso_clean = clean_shirt_mask(raw_white, y_min=190, y_max=370)\n\nwhite_boxes_full = extract_boxes(white_full_clean, min_area=600)\nwhite_boxes_torso_600 = extract_boxes(white_torso_clean, min_area=600)\nwhite_boxes_torso_900 = extract_boxes(white_torso_clean, min_area=900)\nwhite_areas_600_sorted = sorted([b[4] for b in white_boxes_torso_600])\nwhite_sunlit_shoulder_area = white_areas_600_sorted[0]  # ก้อนไหล่โดนแดด\nwhite_fourth_shirt_area = white_areas_600_sorted[1]     # เสื้อขาวคนที่ 4\n\n# 2) เสื้อสีส้มอมชมพู (coral): H in [0..18] U [165..179], S >= 75, V >= 130\nraw_coral = cv2.bitwise_or(\n    cv2.inRange(hsv, np.array([0, 75, 130]), np.array([18, 255, 255])),\n    cv2.inRange(hsv, np.array([165, 75, 130]), np.array([179, 255, 255])),\n)\ncoral_full_clean = clean_shirt_mask(raw_coral)\ncoral_torso_clean = clean_shirt_mask(raw_coral, y_min=190, y_max=370)\n\ncoral_boxes_full = extract_boxes(coral_full_clean, min_area=600)\ncoral_boxes_torso = extract_boxes(coral_torso_clean, min_area=600)\ncoral_shirt_area = max(b[4] for b in coral_boxes_torso)\n\n# 3) เสื้อสีเขียวอ่อน (ผู้เล่นขวาสุด) อยู่ช่วง Hue 30-42, S 40-120\nraw_lime = cv2.inRange(hsv, np.array([30, 40, 110]), np.array([42, 120, 230]))\nraw_lime_torso = raw_lime.copy()\nraw_lime_torso[:190, :] = 0\nraw_lime_torso[370:, :] = 0\nlime_raw_torso_px = int(cv2.countNonZero(raw_lime_torso))\nlime_on_shirt_px = int(cv2.countNonZero(raw_lime_torso[240:370, 800:860]))\nlime_off_shirt_px = lime_raw_torso_px - lime_on_shirt_px\n\nlime_torso_clean = clean_shirt_mask(raw_lime, y_min=190, y_max=370)\ncnts_lime, _ = cv2.findContours(lime_torso_clean, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nlime_clean_max_area = max((float(cv2.contourArea(c)) for c in cnts_lime), default=0.0)\nlime_boxes_torso = extract_boxes(lime_torso_clean, min_area=600)\n\nprint(f\"Shirt boxes: white {len(white_boxes_torso_900)}, coral {len(coral_boxes_torso)}, lime {len(lime_boxes_torso)}\")",
-  "post": "ส่ง y_min=190 และ y_max=370 ให้ clean_shirt_mask ก่อนกรองพื้นที่ ได้กรอบเสื้อขาว {{app7.n_white_torso_900}} ส้มอมชมพู {{app7.n_coral_torso_600}} และเขียวมะนาว {{app7.n_lime_torso_600}} กล่อง",
-  "src": "App7 C01,C03,C09"
- },
- {
-  "type": "explain",
-  "title": "สนามกับลูกบอลแยกได้ชัด แต่การนับเสื้อขึ้นกับสีและเกณฑ์พื้นที่",
-  "img": "app7_final_summary",
-  "steps": [
-   "**ดูสนามและลูกบอล** สนามครอบคลุม {{app7.pitch_pct}}% พบลูกบอล {{app7.ball_verified_count}} ลูก",
-   "**เทียบเสื้อขาว** ได้ {{app7.n_white_torso_900}} จาก {{app7.n_white_true}} คน ลดเกณฑ์เป็น 600 ได้ {{app7.n_white_torso_600}} กล่อง",
-   "**เทียบอีกสองสี** ส้มได้ {{app7.n_coral_torso_600}} กล่องจาก {{app7.n_coral_true}} คน เขียวได้ {{app7.n_lime_torso_600}} กล่องจาก {{app7.n_lime_true}} คน"
-  ],
-  "src": "App7 C03,C06,C09,C11",
-  "post": "ภาพนี้มีผู้เล่นจริง {{app7.n_players_true}} คน กรอบจากสีเสื้อแต่ละกรอบจึงต้องตรวจเทียบกับตัวผู้เล่น"
- },
- {
-  "type": "explain",
-  "title": "เมื่อตัดขั้นคัดกรอง ต้นไม้ติดหน้ากากสนามและจำนวนวงกับกรอบเสื้อสูงเกินจริง",
-  "img": "app7_ablation_why",
-  "steps": [
-   "**เก็บแถวบนไว้** ต้นไม้ทำให้พื้นที่สนามเพิ่มจาก {{app7.pitch_pct}}% เป็น {{app7.pitch_no_roi_pct}}%",
-   "**ข้ามการตรวจสี** พบ {{app7.ball_roi_hough_p32}} วงในแถบสนามที่ต้องตรวจว่าเป็นลูกบอล",
-   "**ค้นเสื้อเต็มภาพ** ที่เกณฑ์ 600 ได้ขาว {{app7.n_white_full_600}} และส้มอมชมพู {{app7.n_coral_full_600}} กล่อง"
-  ],
-  "src": "App7 C03,C06,C09,C12,C13"
- },
- {
-  "type": "explain",
-  "title": "สีผิว พื้นหลัง และแสงแดดทำให้การนับเสื้อคลาดเคลื่อน",
-  "img": "app7_failure_cases",
-  "steps": [
-   "**สีส้มติดแขน** เสื้อมีพื้นที่ {{app7.coral_main_blob_area}} พิกเซล² และพบแขนอีก {{app7.n_coral_arms}} ข้าง",
-   "**สีเขียวติดฉาก** อยู่ในกรอบเสื้อ {{app7.lime_on_shirt_px:,d}} จาก {{app7.lime_raw_torso_px:,d}} พิกเซล",
-   "**เสื้อเขียวขาดช่วง** ก้อนใหญ่สุดหลังกรอง {{app7.lime_clean_max_area}} พิกเซล² ต่ำกว่า 600"
-  ],
-  "src": "App7 C09,C14,C15",
-  "post": "เสื้อขาวก็ไวต่อเกณฑ์ ก้อนไหล่ที่โดนแดดมีพื้นที่ {{app7.white_sunlit_shoulder_area}} พิกเซล² เกือบถึงเกณฑ์ 900"
- }
+  {
+    "type": "explain",
+    "sec": "A7.5",
+    "title": "เราหาสนาม ลูกบอล และเสื้อผู้เล่นจากภาพฟุตบอลภาพเดียวได้อย่างไร?",
+    "img": "app7_final_summary",
+    "steps": [
+      "แผงซ้าย Selected pitch เก็บสีต้นฉบับตรงบริเวณที่เลือกเป็นสนาม พื้นที่สีดำคือส่วนที่ตัดออก สังเกตว่าลูกบอลและขาบางส่วนยังติดมา",
+      "แผงขวา Pitch, ball and shirt candidates วาดผลกลับบนภาพถ่าย วงเหลืองที่มีป้าย Ball อยู่บนลูกฟุตบอล",
+      "กรอบฟ้าในแผงขวาระบุชิ้นสีขาว ส่วนกรอบส้มระบุชิ้นสีปะการัง ลองเทียบตำแหน่งกรอบกับลำตัวของผู้เล่น"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A7.2",
+    "title": "ตำแหน่งในภาพช่วยแยกหญ้าออกจากต้นไม้ที่มีสีเขียวเหมือนกัน",
+    "img": "app7_pitch_segmentation",
+    "steps": [
+      "บนซ้าย cv2.inRange เลือกพิกเซลตามช่วงสี (บทที่ 4 หัวข้อ 4.4 และใช้ต่อในบทที่ 8) สีขาวใน mask จึงปรากฏทั้งบนหญ้าและยอดไม้",
+      "บนขวา Green below cut จำกัดพื้นที่สนใจ (region of interest หรือ ROI) ไว้ตั้งแต่แถว {{app7.pitch_y_cut}} ลงมา ยอดไม้เหนือแนวตัดจึงกลายเป็นสีดำ",
+      "ล่างซ้าย Filled pitch mask แสดงพื้นที่ที่เลือกเป็นสีขาว หลังเชื่อมช่องว่างตามบทที่ 12 แล้วเติมพื้นที่ภายในขอบนอกที่ใหญ่ที่สุดตามบทที่ 13",
+      "ล่างขวา Selected pixels คืนสีภาพถ่ายเฉพาะพื้นที่ขาว เห็นสนามพร้อมลูกบอลที่อยู่ภายในขอบนั้น"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A7.3",
+    "title": "ลายขาวและน้ำเงินช่วยยืนยันวงที่ครอบลูกฟุตบอล",
+    "img": "app7_ball_detection",
+    "steps": [
+      "แผงซ้าย Search region after blur เป็นภาพเทาของสนามส่วนล่างที่ลดรายละเอียดหญ้าด้วย Gaussian blur ตามบทที่ 10",
+      "ลูกบอลตรงกลางเป็นวงสว่างบนหญ้าเทา cv2.HoughCircles ใช้ขอบหาวงผู้สมัคร (บทที่ 14) พบ {{app7.ball_roi_hough_p32}} วง ส่วนใหญ่อยู่บนหญ้า",
+      "แผงขวา Circles passing both color tests เหลือวงเหลือง {{app7.ball_verified_count}} วงหลังตรวจสัดส่วนพิกเซลสีขาวและสีน้ำเงินภายในแต่ละวง ลูกในวงมีลายทั้งสองสี"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A7.4",
+    "title": "กรอบที่ได้จากสีเสื้อแต่ละกรอบตรงกับผู้เล่นคนเดียวหรือไม่?",
+    "img": "app7_shirt_masks",
+    "steps": [
+      "สองแผงซ้ายขยายช่วงลำตัว สีขาวใน mask แสดงชิ้นที่เข้าเกณฑ์เสื้อขาว (บน) หรือเสื้อปะการัง (ล่าง)",
+      "บนขวา ใช้พื้นที่ขั้นต่ำ 900 px² ซึ่งอยู่ระหว่างไหล่ที่โดนแดด ({{app7.white_sunlit_shoulder_area:.1f}}) กับเสื้อขาวข้างกัน ({{app7.white_fourth_shirt_area:.1f}} px²) จึงได้ {{app7.n_white_torso_900}} กรอบ",
+      "ล่างขวา เสื้อปะการังคงเกณฑ์เริ่มต้น 600 px² ได้ {{app7.n_coral_torso_600}} กรอบ กรอบส้มบนแขนแสดงว่าสีผิวผ่านเกณฑ์นี้ด้วย"
+    ],
+    "run": "A7.2–A7.5",
+    "post": "หัวข้อ A7.1 ให้อ่านและรันเองในโน้ตบุ๊ก เพื่อบันทึกจำนวนลูกบอลและผู้เล่นแต่ละสีจากภาพต้นฉบับ"
+  },
+  {
+    "type": "explain",
+    "sec": "A7.6",
+    "title": "เมื่อตัดเงื่อนไขเรื่องตำแหน่งหรือสีออก โปรแกรมเลือกอะไรเกินมา?",
+    "img": "app7_ablation_why",
+    "steps": [
+      "บนซ้าย เมื่อค้นทุกแถว สีที่ระบายทับสนามลามขึ้นไปถึงต้นไม้",
+      "บนขวา เมื่อข้ามการตรวจสี วงบนพื้นหญ้าก็ผ่าน รวม {{app7.ball_roi_hough_p32}} วงในบริเวณค้นหาเดิม",
+      "ล่างซ้าย เมื่อค้นทั้งภาพและข้ามการตรวจสี วงกระจายขึ้นไปบนตัวผู้เล่นและต้นไม้ รวม {{app7.ball_full_hough_p32}} วง",
+      "ล่างขวา เมื่อค้นเสื้อทุกแถวที่เกณฑ์ 600 px² กรอบลงไปถึงกางเกง ถุงเท้า และลูกบอล"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A7.7",
+    "title": "สีฉากหลังปนกับเสื้อเขียวอ่อน ส่วนแสงบนไหล่ทำให้ต้องปรับเกณฑ์เสื้อขาว",
+    "img": "app7_failure_cases",
+    "steps": [
+      "ซ้าย กรอบแดงล้อมเสื้อเขียวอ่อน พิกเซลสีเขียวสดคือจุดที่ผ่านเกณฑ์สี พบทั้งในกรอบและบนต้นไม้",
+      "กลาง หลังทำความสะอาด mask เหลือชิ้นเล็ก พื้นที่สูงสุดเมื่อวัดทั้งแถบคือ {{app7.lime_clean_max_area:.1f}} px² ต่ำกว่าเกณฑ์ 600 px²",
+      "ขวา เมื่อลดเกณฑ์เสื้อขาวเป็น 600 px² ไหล่ที่โดนแดด ({{app7.white_sunlit_shoulder_area:.1f}} px²) จะถูกนับเพิ่ม เกณฑ์ 900 px² ที่ใช้จริงจึงต้องตรวจใหม่เมื่อระยะกล้องเปลี่ยน"
+    ],
+    "run": "A7.6–A7.7"
+  }
 ]

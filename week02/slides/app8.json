@@ -1,74 +1,70 @@
 [
- {
-  "type": "explain",
-  "title": "หน้ากากคางหมูเก็บขอบบนถนน {{app8.day_roi_edge_px:,d}} จาก {{app8.day_full_edge_px:,d}} พิกเซล",
-  "img": "app8_canny_and_roi",
-  "steps": [
-   "**กำหนดคางหมู** ใช้ `cv2.fillPoly` วางขอบบนที่ $y={{app8.roi_top_y}}$",
-   "**หาขอบทั้งภาพ** เบลอ 5×5 ที่ $\\sigma=1.4$ แล้วใช้ Canny ที่ 60 และ 160",
-   "**เลือกขอบถนน** เก็บเฉพาะส่วนที่ทับหน้ากากด้วย `cv2.bitwise_and`"
-  ],
-  "src": "App8 C02,C03"
- },
- {
-  "type": "code",
-  "title": "หาขอบถนนแล้วกรองด้วยหน้ากากรูปคางหมู",
-  "code": "h_img, w_img = img_day.shape[:2]\ny_top = int(0.53 * h_img)\ndef make_road_roi_mask(shape_hw, top_y):\n    h, w = shape_hw\n    poly = np.array([[\n        (0, h - 1),\n        (int(0.42 * w), top_y),\n        (int(0.58 * w), top_y),\n        (w - 1, h - 1),\n    ]], dtype=np.int32)\n    m = np.zeros((h, w), dtype=np.uint8)\n    cv2.fillPoly(m, poly, 255)\n    return m, poly\n\nroi_mask, roi_poly = make_road_roi_mask((h_img, w_img), y_top)\ngray_day = cv2.cvtColor(img_day, cv2.COLOR_BGR2GRAY)\nblur_day = cv2.GaussianBlur(gray_day, (5, 5), 1.4)\nedges_day = cv2.Canny(blur_day, 60, 160)\nroi_edges_day = cv2.bitwise_and(edges_day, roi_mask)",
-  "copy_code": "import cv2\nimport numpy as np\n\nimg_day = cv2.imread(\"../images/data/road_day.png\")\n\nh_img, w_img = img_day.shape[:2]\ny_top = int(0.53 * h_img)\n\ndef make_road_roi_mask(shape_hw, top_y):\n    h, w = shape_hw\n    poly = np.array([[\n        (0, h - 1),\n        (int(0.42 * w), top_y),\n        (int(0.58 * w), top_y),\n        (w - 1, h - 1),\n    ]], dtype=np.int32)\n    m = np.zeros((h, w), dtype=np.uint8)\n    cv2.fillPoly(m, poly, 255)\n    return m, poly\n\nroi_mask, roi_poly = make_road_roi_mask((h_img, w_img), y_top)\n\ngray_day = cv2.cvtColor(img_day, cv2.COLOR_BGR2GRAY)\nblur_day = cv2.GaussianBlur(gray_day, (5, 5), 1.4)\nedges_day = cv2.Canny(blur_day, 60, 160)\nroi_edges_day = cv2.bitwise_and(edges_day, roi_mask)\n\nday_full_edge_px = int((edges_day > 0).sum())\nday_roi_edge_px = int((roi_edges_day > 0).sum())\n\nprint(f\"Top y = {y_top} | Edge pixels: full {day_full_edge_px:,}, masked {day_roi_edge_px:,}\")",
-  "post": "ขอบบนของคางหมูอยู่ที่แถว {{app8.roi_top_y}} เก็บพิกเซลขอบไว้ {{app8.day_roi_edge_px:,d}} จาก {{app8.day_full_edge_px:,d}} พิกเซล",
-  "src": "App8 C01,C03"
- },
- {
-  "type": "explain",
-  "title": "แยกท่อนเส้นตามความชัน แล้วถ่วงน้ำหนักด้วยความยาวให้ได้เส้นเลนแต่ละฝั่ง",
-  "img": "app8_hough_and_average",
-  "steps": [
-   "**หาท่อนเส้น** โหวต 40 ยาวขั้นต่ำ 40 เว้นช่องได้ 60 พิกเซล พบ {{app8.day_total_lines}} ท่อน",
-   "**แยกตามความชัน** ซ้าย {{app8.day_left_lines}} ขวา {{app8.day_right_lines}} กลาง {{app8.day_center_lines}} คัดทิ้ง {{app8.day_rejected_lines}} ท่อน",
-   "**ถ่วงด้วยความยาว** ความชันเฉลี่ยซ้าย {{app8.day_left_slope}} ขวา {{app8.day_right_slope}}"
-  ],
-  "src": "App8 C05,C06",
-  "post": "`cv2.HoughLinesP` ใช้ $\\rho=1$ และ $\\theta=\\pi/180$ จากนั้นเฉลี่ย $\\bar m=\\frac{\\sum_i L_i m_i}{\\sum_i L_i}$ เฉพาะกลุ่มซ้าย $-0.8\\le m\\le-0.25$ หรือขวา $0.25\\le m\\le0.8$"
- },
- {
-  "type": "code",
-  "title": "detect_and_average_lanes แบ่งท่อนเส้นแล้วหาแนวเลนเฉลี่ย",
-  "code": "def detect_and_average_lanes(img_bgr, roi_mask, top_y):\n    lines = cv2.HoughLinesP(\n        roi_edges,\n        rho=1,\n        theta=np.pi / 180.0,\n        threshold=40,\n        minLineLength=40,\n        maxLineGap=60,\n    )\n    if -0.8 <= slope <= -0.25:\n        left_segs.append(seg)\n    elif 0.25 <= slope <= 0.8:\n        right_segs.append(seg)\n    elif abs(slope) > 4.0:\n        center_segs.append(seg)\n    else:\n        rejected_segs.append(seg)\n    def weighted_line(segs):\n        m_avg = float(np.average(arr[:, 0], weights=arr[:, 2]))\n    vis_avg = cv2.addWeighted(overlay, 0.22, vis_avg, 0.78, 0)",
-  "copy_code": "import cv2\nimport numpy as np\nimport json\nimport time\n\nimg_day = cv2.imread(\"../images/data/road_day.png\")\n\nh_img, w_img = img_day.shape[:2]\ny_top = int(0.53 * h_img)\n\ndef make_road_roi_mask(shape_hw, top_y):\n    h, w = shape_hw\n    poly = np.array([[\n        (0, h - 1),\n        (int(0.42 * w), top_y),\n        (int(0.58 * w), top_y),\n        (w - 1, h - 1),\n    ]], dtype=np.int32)\n    m = np.zeros((h, w), dtype=np.uint8)\n    cv2.fillPoly(m, poly, 255)\n    return m, poly\n\nroi_mask, roi_poly = make_road_roi_mask((h_img, w_img), y_top)\n\ndef detect_and_average_lanes(img_bgr, roi_mask, top_y):\n    h, w = img_bgr.shape[:2]\n    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)\n    blur = cv2.GaussianBlur(gray, (5, 5), 1.4)\n    edges = cv2.Canny(blur, 60, 160)\n    roi_edges = cv2.bitwise_and(edges, roi_mask)\n\n    lines = cv2.HoughLinesP(\n        roi_edges,\n        rho=1,\n        theta=np.pi / 180.0,\n        threshold=40,\n        minLineLength=40,\n        maxLineGap=60,\n    )\n    pts = np.zeros((0, 4), dtype=int) if lines is None else lines.reshape(-1, 4)\n\n    left_segs, right_segs, center_segs, rejected_segs = [], [], [], []\n    steep_rejected, flat_rejected = [], []\n    for x1, y1, x2, y2 in pts:\n        length = float(np.hypot(x2 - x1, y2 - y1))\n        if x2 == x1:\n            center_segs.append((999.0, float(x1), length, (int(x1), int(y1), int(x2), int(y2))))\n            continue\n        slope = (y2 - y1) / (x2 - x1)\n        intercept = y1 - slope * x1\n        seg = (slope, intercept, length, (int(x1), int(y1), int(x2), int(y2)))\n        if -0.8 <= slope <= -0.25:\n            left_segs.append(seg)\n        elif 0.25 <= slope <= 0.8:\n            right_segs.append(seg)\n        elif abs(slope) > 4.0:\n            center_segs.append(seg)\n        else:\n            rejected_segs.append(seg)\n            if 0.8 < abs(slope) <= 4.0:\n                steep_rejected.append(seg)\n            else:\n                flat_rejected.append(seg)\n\n    def weighted_line(segs):\n        if not segs:\n            return None\n        arr = np.array([(s, b, l) for s, b, l, _ in segs], dtype=np.float64)\n        m_avg = float(np.average(arr[:, 0], weights=arr[:, 2]))\n        b_avg = float(np.average(arr[:, 1], weights=arr[:, 2]))\n        # คำนวณจุดปลายจากสมการเส้นตรง x = (y - b) / m ที่ y = top_y และ y = h - 1\n        x_top = int(round((top_y - b_avg) / m_avg))\n        x_bot = int(round(((h - 1) - b_avg) / m_avg))\n        return (m_avg, b_avg, (x_top, int(top_y)), (x_bot, int(h - 1)))\n\n    left_avg = weighted_line(left_segs)\n    right_avg = weighted_line(right_segs)\n\n    # วาดท่อนเส้นดิบแยกสีตามกลุ่ม\n    vis_raw = img_bgr.copy()\n    for _, _, _, (x1, y1, x2, y2) in left_segs:\n        cv2.line(vis_raw, (x1, y1), (x2, y2), (255, 160, 0), 4, cv2.LINE_AA)\n    for _, _, _, (x1, y1, x2, y2) in right_segs:\n        cv2.line(vis_raw, (x1, y1), (x2, y2), (0, 220, 255), 4, cv2.LINE_AA)\n    for _, _, _, (x1, y1, x2, y2) in center_segs:\n        cv2.line(vis_raw, (x1, y1), (x2, y2), (255, 0, 255), 4, cv2.LINE_AA)\n    for _, _, _, (x1, y1, x2, y2) in rejected_segs:\n        cv2.line(vis_raw, (x1, y1), (x2, y2), (0, 0, 255), 2, cv2.LINE_AA)\n\n    # วาดเส้นเลนเฉลี่ยและพื้นที่เลน (cv2.line และ fillPoly ตัดส่วนนอกกรอบภาพให้อัตโนมัติ)\n    vis_avg = img_bgr.copy()\n    if left_avg and right_avg:\n        p1_l, p2_l = left_avg[2], left_avg[3]\n        p1_r, p2_r = right_avg[2], right_avg[3]\n        lane_poly = np.array([[p1_l, p2_l, p2_r, p1_r]], dtype=np.int32)\n        overlay = vis_avg.copy()\n        cv2.fillPoly(overlay, lane_poly, (0, 200, 0))\n        vis_avg = cv2.addWeighted(overlay, 0.22, vis_avg, 0.78, 0)\n    if left_avg:\n        cv2.line(vis_avg, left_avg[2], left_avg[3], (255, 120, 0), 7, cv2.LINE_AA)\n    if right_avg:\n        cv2.line(vis_avg, right_avg[2], right_avg[3], (0, 200, 255), 7, cv2.LINE_AA)\n    for _, _, _, (x1, y1, x2, y2) in center_segs:\n        cv2.line(vis_avg, (x1, y1), (x2, y2), (255, 0, 255), 5, cv2.LINE_AA)\n\n    info = {\n        \"edges\": edges,\n        \"roi_edges\": roi_edges,\n        \"roi_edge_px\": int((roi_edges > 0).sum()),\n        \"n_total\": int(len(pts)),\n        \"n_left\": int(len(left_segs)),\n        \"n_right\": int(len(right_segs)),\n        \"n_center\": int(len(center_segs)),\n        \"n_rejected\": int(len(rejected_segs)),\n        \"n_rejected_steep\": int(len(steep_rejected)),\n        \"n_rejected_flat\": int(len(flat_rejected)),\n        \"left_slope\": None if left_avg is None else round(left_avg[0], 3),\n        \"right_slope\": None if right_avg is None else round(right_avg[0], 3),\n        \"right_slope_min\": None if not right_segs else round(min(s[0] for s in right_segs), 2),\n        \"right_slope_max\": None if not right_segs else round(max(s[0] for s in right_segs), 2),\n        \"steep_slope_min\": None if not steep_rejected else round(min(s[0] for s in steep_rejected), 2),\n        \"steep_slope_max\": None if not steep_rejected else round(max(s[0] for s in steep_rejected), 2),\n        \"vis_raw\": vis_raw,\n        \"vis_avg\": vis_avg,\n    }\n    return info\n\nt0 = time.perf_counter()\nfor _ in range(20):\n    day_info = detect_and_average_lanes(img_day, roi_mask, y_top)\nlane_ms = (time.perf_counter() - t0) * 1000.0 / 20.0\n\nwith open(\"../results/app8.json\", encoding=\"utf-8\") as f:\n    notebook_ms = json.load(f)[\"lane_pipeline_ms\"]\nprint(f\"Lane segments: {day_info['n_total']} | Slopes: {day_info['left_slope']}, {day_info['right_slope']}\")\nprint(f\"Notebook mean {notebook_ms:.2f} ms/image | This run {lane_ms:.2f} ms/image\")",
-  "post": "ถ่วงความชันและจุดตัดแกนด้วยความยาวท่อน แล้ววาดด้วย `cv2.fillPoly` และ `cv2.line` เวลาเฉลี่ยใน Notebook {{app8.lane_pipeline_ms}} มิลลิวินาทีต่อภาพ",
-  "src": "App8 C01,C03,C06"
- },
- {
-  "type": "explain",
-  "title": "เมื่อตัดหน้ากากออก จำนวนท่อนเส้นเพิ่มจาก {{app8.day_total_lines}} เป็น {{app8.day_no_roi_lines}} ท่อน",
-  "img": "app8_ablation",
-  "steps": [
-   "**ดูภาพซ้าย** เมื่อค้นทั้งภาพ ได้ท่อนเส้น {{app8.day_no_roi_lines}} ท่อน",
-   "**หาที่มาของเส้นเกิน** หลายท่อนตามขอบฟ้าและกิ่งไม้ข้างทาง",
-   "**ดูภาพขวา** เมื่อใช้หน้ากาก เหลือท่อนเส้นบนถนน {{app8.day_total_lines}} ท่อน"
-  ],
-  "src": "App8 C08,C09"
- },
- {
-  "type": "explain",
-  "title": "ถนนโค้งหลุดขอบหน้ากาก ส่วนเงาไม้ทำให้เส้นเลนเฉลี่ยไขว้กัน",
-  "img": "app8_hard_case_shadow",
-  "steps": [
-   "**ดูขอบถนน** ใน road_shadow.png ถนนโค้งออกนอกคางหมู",
-   "**อ่านท่อนที่เหลือ** เข้ากลุ่มซ้าย {{app8.shadow_left_lines}} ขวา {{app8.shadow_right_lines}} และกลาง {{app8.shadow_center_lines}} ท่อน",
-   "**ดูขอบเงาฝั่งขวา** ความชัน {{app8.shadow_right_slope_min}}–{{app8.shadow_right_slope_max}} ชิดเกณฑ์ล่าง เส้นเฉลี่ยจึงไขว้กัน"
-  ],
-  "src": "App8 C10,C11"
- },
- {
-  "type": "explain",
-  "title": "ภาพที่มีเงามีขอบในหน้ากาก {{app8.shadow_edge_ratio}} เท่า แต่ต้องคัดทิ้ง {{app8.shadow_rejected_lines}} จาก {{app8.shadow_total_lines}} ท่อน",
-  "img": "app8_failure_comparison",
-  "steps": [
-   "**เทียบพิกเซลขอบ** กลางวัน {{app8.day_roi_edge_px:,d}} พิกเซล ในเงา {{app8.shadow_roi_edge_px:,d}} พิกเซล",
-   "**นับท่อนเส้น** ภาพที่มีเงาให้ {{app8.shadow_total_lines}} ท่อน คัดทิ้ง {{app8.shadow_rejected_lines}} ท่อน",
-   "**จำแนกท่อนที่ทิ้ง** ชันเกินไป {{app8.shadow_rejected_steep}} ท่อน ราบเกินไป {{app8.shadow_rejected_flat}} ท่อน"
-  ],
-  "src": "App8 C10,C11"
- }
+  {
+    "type": "explain",
+    "sec": "A8.4",
+    "title": "ท่อนเส้นสั้น ๆ บอกแนวขอบถนนทั้งสองด้านได้อย่างไร?",
+    "img": "app8_hough_and_average",
+    "steps": [
+      "แผงซ้าย Segments by slope ใช้สีแยกท่อนเส้นตามความชันหรือทิศที่เส้นเอียง ท่อนสีฟ้าทาบขอบถนนด้านซ้าย ส่วนสีเหลืองทาบด้านขวา",
+      "แผงขวา Estimated road borders and center รวมท่อนด้านเดียวกันเป็นเส้นตรงยาว แล้วระบายสีเขียวระหว่างเส้นขอบที่ประมาณได้",
+      "เทียบเส้นประกลางถนนของทั้งสองแผง สีม่วงยังวางทับเฉพาะท่อนที่พบ โดยเว้นช่องว่างระหว่างแถบสีขาว"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A8.1–A8.2",
+    "title": "การเลือกเฉพาะผิวถนนช่วยตัดขอบใดออกก่อนหาท่อนเส้น?",
+    "img": "app8_canny_and_roi",
+    "steps": [
+      "ซ้าย Road ROI ขีดกรอบสีเขียวรอบพื้นที่สนใจ (region of interest หรือ ROI) ด้านไกลของกรอบแคบตามถนน",
+      "กลาง Full Canny edges ใช้ Canny ในบทที่ 11 หาขอบจากการเปลี่ยนความสว่างทั้งภาพ จึงเห็นเส้นขอบฟ้าและรายละเอียดในหญ้าด้วย",
+      "ขวา เหลือขอบ {{app8.day_roi_edge_px:,d}} พิกเซลในกรอบถนน เส้นขาวในสองแผงขวาขยายเพื่อแสดงผล การนับและหาเส้นใช้ขอบเดิม"
+    ],
+    "post": "ขั้นถัดไปใช้ HoughLinesP ตามบทที่ 14 หาจุดปลายของแต่ละท่อน จากพิกัดนี้จะคำนวณความชัน m จุดตัดแกนตั้ง b และความยาว L"
+  },
+  {
+    "type": "code",
+    "sec": "ตัวอย่างเต็ม",
+    "run": "A8.1–A8.4",
+    "title": "โค้ดแยกท่อนด้วยความชัน แล้วให้ท่อนยาวมีน้ำหนักมากกว่า",
+    "code": "    left, right, center = [], [], []\n    for x1, y1, x2, y2 in segments:\n        if x1 == x2 or abs(y2 - y1) > 4 * abs(x2 - x1):\n            center.append(((x1, y1), (x2, y2)))\n        else:\n            m = (y2 - y1) / (x2 - x1)\n            if 0.25 <= abs(m) <= 0.8:\n                side = left if m < 0 else right\n                side.append((m, y1 - m * x1, np.hypot(x2 - x1, y2 - y1)))\n    borders = []\n    for side, color in zip((left, right), ((255, 160, 0), (0, 220, 255))):\n        if side:\n            m, b, L = np.array(side).T\n            m_avg, b_avg = np.average([m, b], axis=1, weights=L)",
+    "copy_code": "import cv2\nimport numpy as np\nimport matplotlib.pyplot as plt\nDAY_PATH = \"../images/data/road_day.png\"\ndef lane_pipeline(path):\n    img = cv2.imread(path)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้ กรุณาตรวจสอบไฟล์ {path}\")\n    h, w = img.shape[:2]\n    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n    edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 1.4), 60, 160)\n    top = int(0.53 * h)\n    poly = [(0, h - 1), (int(0.42 * w), top), (int(0.58 * w), top), (w - 1, h - 1)]\n    mask = cv2.fillPoly(np.zeros_like(edges), np.int32([poly]), 255)\n    cv2.setRNGSeed(0)\n    lines = cv2.HoughLinesP(edges & mask, 1, np.pi / 180, 40, minLineLength=40, maxLineGap=60)\n    canvas = img.copy()\n    segments = [] if lines is None else lines.reshape(-1, 4)\n    left, right, center = [], [], []\n    for x1, y1, x2, y2 in segments:\n        if x1 == x2 or abs(y2 - y1) > 4 * abs(x2 - x1):\n            center.append(((x1, y1), (x2, y2)))\n        else:\n            m = (y2 - y1) / (x2 - x1)\n            if 0.25 <= abs(m) <= 0.8:\n                side = left if m < 0 else right\n                side.append((m, y1 - m * x1, np.hypot(x2 - x1, y2 - y1)))\n    borders = []\n    for side, color in zip((left, right), ((255, 160, 0), (0, 220, 255))):\n        if side:\n            m, b, L = np.array(side).T\n            m_avg, b_avg = np.average([m, b], axis=1, weights=L)\n            ends = [(round((y - b_avg) / m_avg), y) for y in (top, h - 1)]\n            borders.append((ends, color))\n    if len(borders) == 2:\n        cv2.fillPoly(canvas, np.int32([borders[0][0] + borders[1][0][::-1]]), (0, 200, 0))\n        canvas = cv2.addWeighted(canvas, 0.22, img, 0.78, 0)\n    for (start, end), color in borders:\n        cv2.line(canvas, start, end, color, 7, cv2.LINE_AA)\n    cv2.polylines(canvas, [np.int32(pair) for pair in center], False, (255, 0, 255), 5, cv2.LINE_AA)\n    return canvas\nresult = lane_pipeline(DAY_PATH)\nplt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))\nplt.axis(\"off\")\nplt.show()",
+    "post": "ผลจากหัวข้อ A8.4 เมื่อถ่วงน้ำหนักท่อนเส้นด้วยความยาว L ภาพถนนตรงให้ความชันเฉลี่ยด้านซ้าย {{app8.day_left_slope:.4f}} และด้านขวา {{app8.day_right_slope:.4f}}"
+  },
+  {
+    "type": "explain",
+    "sec": "A8.6",
+    "title": "ถ้าหาท่อนเส้นทั้งภาพ แนวขอบฟ้าและหญ้าจะถูกนับด้วย",
+    "img": "app8_ablation",
+    "steps": [
+      "แผงซ้าย Hough on all edges ขีดสีแดงบนทุกท่อนที่พบ เห็นแนวยาวพาดขอบฟ้าและท่อนสั้นบนหญ้าทั้งสองฝั่ง รวม {{app8.day_no_roi_lines}} ท่อน",
+      "แผงขวา Hough inside ROI หาเส้นด้วยเกณฑ์เดิมภายในกรอบถนน เหลือ {{app8.day_total_lines}} ท่อน สีแดงอยู่ตามขอบทางและแถบกลาง",
+      "เทียบเส้นขาวริมถนนใกล้กล้องในสองแผง แผงขวาตัดท่อนรบกวนข้างทางออก แต่ก็เสียขอบทางใกล้กล้องบางส่วนไปด้วย"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A8.7",
+    "title": "ท่อนบนขอบเงาไม้ผ่านเกณฑ์ความชัน เมื่อต่อเส้นขอบถนนทั้งสองด้านจึงตัดกัน",
+    "img": "app8_hard_case_shadow",
+    "steps": [
+      "บนซ้าย ขยายบริเวณถนนในกรอบเขียว เงาไม้พาดขวางพื้นที่ค้นหา ส่วนขอบทางใกล้กล้องอยู่นอกกรอบ",
+      "บนขวา ขยายเส้นขาวเพื่อแสดงขอบในกรอบถนน เห็นทั้งขอบแถบสีบนถนนและรอยต่อของแดดกับเงา",
+      "ล่างซ้าย ท่อนแดงถูกคัดออกเพราะชันเกินเกณฑ์ขอบทางหรือเกือบแนวนอน ส่วนท่อนเหลืองที่ผ่านเกณฑ์ด้านขวาพาดตามขอบเงา",
+      "ล่างขวา เส้นขอบขวาสีเหลืองตัดกับเส้นขอบซ้ายสีฟ้า พื้นที่สีเขียวจึงคอดกลางถนน"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A8.7",
+    "title": "ถนนใต้เงาไม้ให้ขอบมากขึ้น แต่ท่อนส่วนใหญ่ถูกคัดออก",
+    "img": "app8_failure_comparison",
+    "steps": [
+      "กราฟซ้าย Edges inside ROI นับพิกเซลขอบภายในกรอบเดียวกัน แท่งสีส้มของถนนใต้เงาไม้สูงเป็น {{app8.shadow_edge_ratio:.2f}} เท่าของแท่งสีน้ำเงินของถนนตรง",
+      "กราฟขวา Hough segments กลุ่ม Total นับท่อนเส้นที่พบทั้งหมด ถนนตรงมี {{app8.day_total_lines}} ท่อน ส่วนถนนใต้เงาไม้มี {{app8.shadow_total_lines}} ท่อน",
+      "อ่านแท่งสีส้มในกลุ่ม Rejected แล้วแยกดู Steep และ Flat จาก {{app8.shadow_rejected_lines}} ท่อนที่คัดออก มี {{app8.shadow_rejected_steep}} ท่อนที่ชันเกินเกณฑ์ขอบทาง และ {{app8.shadow_rejected_flat}} ท่อนที่เกือบขนานกับแนวนอน"
+    ],
+    "run": "A8.6–A8.7",
+    "post": "หัวข้อ A8.5 ให้อ่านและรันเองในโน้ตบุ๊ก เพื่อเทียบแนวเส้นที่วาดกับเครื่องหมายที่มองเห็นบนถนน"
+  }
 ]

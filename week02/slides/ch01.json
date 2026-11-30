@@ -1,111 +1,106 @@
 [
- {
-  "type": "explain",
-  "title": "กล้องวัดแสงทีละตำแหน่ง แล้วปัดความสว่างเป็นระดับ",
-  "img": "ch01_sampling_quantization",
-  "steps": [
-   "**เลือกตำแหน่งวัด** Sampling เก็บแสงเป็นจุด ระยะห่างระหว่างจุดกำหนดความละเอียด",
-   "**เลือกระดับความสว่าง** Quantization ปัดค่าไปยังระดับใกล้สุด ใช้ $b$ บิตเลือกได้ $L=2^b$ ระดับ",
-   "**อ่านกราฟขวา** เมื่อมี {{ch01.quant_demo_levels}} ระดับ ขั้นกว้าง {{ch01.quant_demo_step}} คลาดสูงสุด {{ch01.quant_demo_max_error}}"
-  ],
-  "post": "ขั้นกว้าง $\\Delta_q=255/(L-1)$ การปัดไปยังระดับใกล้สุดจึงคลาดได้ไม่เกิน $\\Delta_q/2$",
-  "src": "NB01 C03,C04"
- },
- {
-  "type": "explain",
-  "title": "เซนเซอร์วัดสีเดียวต่อพิกเซล แล้วประมาณอีกสองสีจากเพื่อนบ้าน",
-  "img": "ch01_bayer",
-  "steps": [
-   "**อ่านลาย Bayer** บล็อก RGGB มีแดง 1 เขียว 2 น้ำเงิน 1 แต่ละจุดเก็บค่าแสงเพียงช่องเดียว",
-   "**เติมสีที่ขาด** `cv2.cvtColor(raw, cv2.COLOR_BayerRGGB2BGR)` ประมาณสีจากจุดข้างเคียง",
-   "**เทียบขอบโดม** ขอบคมมีสีเพี้ยน ภาพที่สร้างกลับได้ Peak Signal-to-Noise Ratio (PSNR) {{ch01.bayer_demosaic_psnr}} dB"
-  ],
-  "post": "$\\mathrm{PSNR}=10\\log_{10}(255^2/\\mathrm{MSE})$ โดย MSE คือความคลาดเคลื่อนกำลังสองเฉลี่ย",
-  "src": "NB01 C06,C07,C08"
- },
- {
-  "type": "explain",
-  "title": "ภาพสีในหน่วยความจำเก็บค่าเรียงตามแถว คอลัมน์ และช่องสี",
-  "img": "n01_image_array_anatomy",
-  "steps": [
-   "**อ่านขนาดภาพ** `shape = (H, W, C)` เรียงความสูง ความกว้าง แล้วจึงจำนวนช่องสี",
-   "**เปิดหนึ่งพิกเซล** OpenCV เก็บสามค่าเรียงตามสีน้ำเงิน เขียว แดง (B, G, R)",
-   "**เลือกชนิดข้อมูล** `uint8` เก็บ 0–255 ใน 1 ไบต์ ส่วน `float32` ใช้พื้นที่ {{ch01.float32_to_uint8_memory_ratio}} เท่า",
-   "**คำนวณขนาดดิบ** ใช้ $H\\times W\\times C\\times b/8$ ไบต์ ภาพสี Full HD แบบ 8 บิตใช้ {{ch01.mem_fullhd_color_mb}} MB"
-  ],
-  "src": "NB01 C09,C12,C24,C25,C33,C34"
- },
- {
-  "type": "code",
-  "title": "ตรวจว่าอ่านภาพสำเร็จก่อนดูขนาด ชนิดข้อมูล และจำนวนไบต์",
-  "code": "img = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\n\nh, w, c = img.shape\nprint(\"shape :\", img.shape, \"-> สูง\", h, \"px, กว้าง\", w, \"px, ช่องสี\", c)\nprint(\"dtype :\", img.dtype, \"| itemsize =\", img.itemsize, \"byte\")\nprint(\"size  :\", img.size, \"=\", h, \"x\", w, \"x\", c)\nprint(\"ndim  :\", img.ndim)\nprint(\"nbytes:\", img.nbytes, \"bytes =\", round(img.nbytes / 1024, 1), \"KB\")\nfile_bytes = os.path.getsize(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nratio = img.nbytes / file_bytes\nprint(f\"ขนาดไฟล์ JPEG = {file_bytes} bytes -> ในหน่วยความจำใหญ่กว่า {ratio:.1f} เท่า\")",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\n\nh, w, c = img.shape\nprint(\"shape :\", img.shape, \"-> สูง\", h, \"px, กว้าง\", w, \"px, ช่องสี\", c)\nprint(\"dtype :\", img.dtype, \"| itemsize =\", img.itemsize, \"byte\")\nprint(\"size  :\", img.size, \"=\", h, \"x\", w, \"x\", c)\nprint(\"ndim  :\", img.ndim)\nprint(\"nbytes:\", img.nbytes, \"bytes =\", round(img.nbytes / 1024, 1), \"KB\")\nfile_bytes = os.path.getsize(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nratio = img.nbytes / file_bytes\nprint(f\"ขนาดไฟล์ JPEG = {file_bytes} bytes -> ในหน่วยความจำใหญ่กว่า {ratio:.1f} เท่า\")",
-  "post": "ภาพ {{ch01.taj_width}}×{{ch01.taj_height}} ใช้ {{ch01.taj_nbytes:,d}} ไบต์ในหน่วยความจำ คิดเป็น {{ch01.taj_memory_to_file_ratio}} เท่าของไฟล์ JPEG",
-  "src": "NB01 C02,C07,C13"
- },
- {
-  "type": "explain",
-  "title": "เมื่อขยายภาพ แต่ละพิกเซลมีค่าสีน้ำเงิน เขียว และแดง",
-  "img": "ch01_zoom_taj",
-  "steps": [
-   "**ตามกรอบขยาย** จากภาพเต็มไปที่ยอดโดม แล้วขยายอีกครั้งจนเห็นตาราง 8×8",
-   "**อ่านช่องสี** แต่ละช่องในตารางมีค่าสามตัวเรียง B, G, R",
-   "**ดูขอบภาพดาว** บริเวณ {{ch01.star_patch_size}}×{{ch01.star_patch_size}} มีค่าเทาระหว่างขาวกับดำ {{ch01.star_patch_n_intermediate}} ค่าที่ต่างกัน"
-  ],
-  "src": "NB01 C16,C17,C19"
- },
- {
-  "type": "explain",
-  "title": "พิกัดวาดใช้ (x, y) แต่ NumPy อ่านพิกเซลด้วย `img[y, x]`",
-  "img": "ch01_coordinates",
-  "steps": [
-   "**เริ่มมุมซ้ายบน** ที่ (0, 0) ค่า x เพิ่มไปทางขวา ค่า y เพิ่มลงล่าง",
-   "**อ่านจุดบนฟ้า** ที่ ({{ch01.taj_pixel_x}}, {{ch01.taj_pixel_y}}) ใช้ `img[{{ch01.taj_pixel_y}}, {{ch01.taj_pixel_x}}]` ได้ B, G, R = {{ch01.taj_pixel_b}}, {{ch01.taj_pixel_g}}, {{ch01.taj_pixel_r}}",
-   "**อ่านขนาดภาพ** `img.shape[:2]` ให้ความสูงก่อนความกว้าง ตามลำดับแถวและคอลัมน์"
-  ],
-  "src": "NB01 C12,C21,C22"
- },
- {
-  "type": "code",
-  "title": "ลดจำนวนระดับสีด้วยการหารจำนวนเต็ม ลดความละเอียดด้วย slice",
-  "code": "def reduce_bits(im, bits):\n   L = 2 ** bits\n   q = (im.astype(np.int32) * L) // 256              # ระดับที่ 0..L-1\n   return np.round(q * (255 / (L - 1))).astype(np.uint8) if L > 1 else np.zeros_like(im)\n\nbit_list = [8, 4, 2, 1]\nfor b in bit_list:\n    r = reduce_bits(img, b)\n    p = psnr(img, r)\n\nlevels = [1, 2, 4, 8, 16]\nfor k in levels:\n    small = img[::k, ::k]\n    big = np.repeat(np.repeat(small, k, axis=0), k, axis=1)[:h, :w]\n    p = psnr(img, big)",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))   # อ่านเป็น BGR\nif img is None:\n    raise FileNotFoundError(\"ไม่พบ Taj_Mahal.jpg ตรวจสอบตัวแปร IMG\")\nh, w, c = img.shape\n\ndef psnr(a, b):\n    \"\"\"PSNR (dB) ระหว่างภาพ uint8 สองภาพ: 10*log10(255^2 / MSE)\"\"\"\n    mse = np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2)\n    return float(\"inf\") if mse == 0 else 10 * np.log10(255.0 ** 2 / mse)\n\ndef reduce_bits(im, bits):\n    L = 2 ** bits\n    q = (im.astype(np.int32) * L) // 256              # ระดับที่ 0..L-1\n    return np.round(q * (255 / (L - 1))).astype(np.uint8) if L > 1 else np.zeros_like(im)\n\nbit_list = [8, 4, 2, 1]\nfor b in bit_list:\n    r = reduce_bits(img, b)\n    p = psnr(img, r)\n\n    print(f\"{b} bit: PSNR {p:.2f} dB\")\n\nlevels = [1, 2, 4, 8, 16]\nfor k in levels:\n    small = img[::k, ::k]                                         # sampling ห่างขึ้น k เท่า\n    big = np.repeat(np.repeat(small, k, axis=0), k, axis=1)[:h, :w]   # ขยายกลับให้เท่าต้นฉบับ\n    p = psnr(img, big)\n    print(f\"1/{k}: {small.shape[1]} x {small.shape[0]}, PSNR {p:.2f} dB\")",
-  "post": "ที่ 4 บิตได้ PSNR {{ch01.psnr_bits_4}} dB ส่วนการเก็บทุกพิกเซลที่สองแล้วขยายกลับได้ {{ch01.psnr_res_div2}} dB",
-  "src": "NB01 C02,C07,C13,C28,C31"
- },
- {
-  "type": "explain",
-  "title": "ที่ 4 บิตยังเห็นรายละเอียด แต่ที่ 2 บิตท้องฟ้าเริ่มเป็นแถบชัด",
-  "img": "ch01_bit_depth",
-  "steps": [
-   "**ดูท้องฟ้า** ที่ 4 บิต การไล่สียังใกล้ต้นฉบับ ได้ PSNR {{ch01.psnr_bits_4}} dB",
-   "**ลดระดับสี** ที่ 2 บิตเห็นแถบชัด ได้ {{ch01.psnr_bits_2}} dB และที่ 1 บิตเหลือ {{ch01.psnr_bits_1}} dB",
-   "**เทียบพื้นที่จัดเก็บ** ถ้าแพ็ก 8, 4 และ 1 บิตต่อค่า ใช้ {{ch01.memory_kb_bits_8}}, {{ch01.memory_kb_bits_4}} และ {{ch01.memory_kb_bits_1}} KB"
-  ],
-  "post": "คำนวณดัชนีระดับสีด้วย $q=\\lfloor I/(256/L)\\rfloor$ ส่วน array ที่ใช้แสดงผลยังเป็น `uint8`",
-  "src": "NB01 C27,C28,C29"
- },
- {
-  "type": "explain",
-  "title": "ลดความกว้างและความสูงลงครึ่งหนึ่ง เหลือพิกเซลหนึ่งในสี่",
-  "img": "ch01_resolution",
-  "steps": [
-   "**เก็บทุกจุดที่สอง** เหลือ {{ch01.res_width_div2}}×{{ch01.res_height_div2}} ขยายกลับได้ PSNR {{ch01.psnr_res_div2}} dB",
-   "**เว้นสี่จุดต่อก้าว** ลวดลายเริ่มหาย PSNR ลดเหลือ {{ch01.psnr_res_div4}} dB",
-   "**เว้นสิบหกจุดต่อก้าว** เหลือ {{ch01.res_width_div16}}×{{ch01.res_height_div16}} ขยายกลับเห็นบล็อก ได้ {{ch01.psnr_res_div16}} dB"
-  ],
-  "src": "NB01 C30,C31,C32"
- },
- {
-  "type": "explain",
-  "title": "ภาพเทาต้องกำหนดทั้งชุดสีและช่วงค่าให้ตรงกับข้อมูล",
-  "img": "ch01_display_pitfall",
-  "steps": [
-   "**ใช้ชุดสีเริ่มต้น** `plt.imshow` แทนค่าความสว่างด้วยสีม่วงถึงเหลือง",
-   "**เลือกชุดสีเทา** `cmap=\"gray\"` ยังยืดช่วง {{ch01.lowcontrast_min}}–{{ch01.lowcontrast_max}} ให้เต็มดำถึงขาว",
-   "**ตรึงช่วงแสดงผล** เพิ่ม `vmin=0, vmax=255` จึงเห็นว่าภาพเดิมมีความต่างความสว่างต่ำ"
-  ],
-  "post": "อ่านพิกเซลด้วย `img[y, x]` · ภาพเทามีเพียงสองมิติ · `img.size` นับจำนวนค่า ส่วนขนาดไฟล์วัดเป็นไบต์",
-  "src": "NB01 C12,C13,C36,C38,C40,C41"
- }
+  {
+    "type": "explain",
+    "sec": "1.1",
+    "title": "ภาพสีเก็บค่าใน array สามแกน เรียงตามความสูง ความกว้าง และช่องสี",
+    "img": "f01_image_array",
+    "steps": [
+      "ตารางซ้ายมีจุดเริ่มที่มุมบนซ้าย แต่ละช่องคือตำแหน่งของพิกเซลหนึ่งจุด",
+      "ภาพกลางแยกตารางออกเป็นสามชั้น แต่ละชั้นเก็บค่าของช่องสีหนึ่งช่องที่ทุกตำแหน่ง",
+      "ตามเส้นประไปทางขวา ที่พิกเซลเดียวกัน OpenCV อ่านค่าน้ำเงิน (B) เขียว (G) และแดง (R) ตามลำดับ"
+    ]
+  },
+  {
+    "type": "code",
+    "sec": "1.1",
+    "title": "ภาพทัชมาฮาลใช้กี่ไบต์เมื่ออ่านจาก JPEG มาเป็น array?",
+    "code": "taj_path = os.path.join(IMAGE_DIR, \"Taj_Mahal.jpg\")\nimg = cv2.imread(taj_path)  # อ่านไฟล์เป็น array (บทที่ 2)\nH, W = img.shape[:2]\nC = img.shape[2]  # ภาพนี้อ่านเข้ามาเป็นภาพสี\nP = H * W  # P = H × W\nN = P * C  # N = P × C\ns = img.itemsize\nM = N * s  # M = N × s\nprint(\"shape =\", img.shape, \"| ndim =\", img.ndim, \"| dtype =\", img.dtype)\nprint(\"พิกเซล =\", P, \"| size =\", img.size, \"| N =\", N)\nprint(\"itemsize =\", s, \"ไบต์ | nbytes =\", img.nbytes, \"| M =\", M, \"ไบต์\")\nfile_bytes = os.path.getsize(taj_path)\nmemory_to_file_ratio = M / file_bytes\nprint(f\"JPEG = {file_bytes} ไบต์ | array / JPEG = {memory_to_file_ratio:.4f} เท่า\")",
+    "copy_code": "import os\nimport cv2\n\nIMAGE_DIR = \"../../images\"\n\ntaj_path = os.path.join(IMAGE_DIR, \"Taj_Mahal.jpg\")\nimg = cv2.imread(taj_path)  # อ่านไฟล์เป็น array (บทที่ 2)\nif img is None:\n    raise FileNotFoundError(taj_path)\nH, W = img.shape[:2]\nC = img.shape[2]  # ภาพนี้อ่านเข้ามาเป็นภาพสี\nP = H * W  # P = H × W\nN = P * C  # N = P × C\ns = img.itemsize\nM = N * s  # M = N × s\nprint(\"shape =\", img.shape, \"| ndim =\", img.ndim, \"| dtype =\", img.dtype)\nprint(\"พิกเซล =\", P, \"| size =\", img.size, \"| N =\", N)\nprint(\"itemsize =\", s, \"ไบต์ | nbytes =\", img.nbytes, \"| M =\", M, \"ไบต์\")\nprint(\"ค่าต่ำสุดและสูงสุด =\", img.min(), img.max())\nfile_bytes = os.path.getsize(taj_path)\nmemory_to_file_ratio = M / file_bytes\nprint(f\"JPEG = {file_bytes} ไบต์ | array / JPEG = {memory_to_file_ratio:.4f} เท่า\")",
+    "post": "ภาพสูง {{ch01.taj_height}} กว้าง {{ch01.taj_width}} มี {{ch01.taj_channels}} ช่อง ชนิด uint8 ใช้หนึ่งไบต์ต่อค่า รวม {{ch01.taj_nbytes:,d}} ไบต์ เทียบกับ JPEG {{ch01.taj_file_bytes:,d}} ไบต์ ข้อมูลใน array จึงใหญ่กว่าไฟล์ที่บีบอัดแล้ว {{ch01.taj_memory_to_file_ratio:.1f}} เท่า"
+  },
+  {
+    "type": "explain",
+    "sec": "1.2",
+    "title": "เมื่อขยายยอดโดม เราอ่านสีของพิกเซลแต่ละจุดได้",
+    "img": "ch01_zoom_taj",
+    "steps": [
+      "กรอบเหลืองบนภาพซ้ายเลือกเฉพาะยอดโดมกับท้องฟ้าโดยรอบ",
+      "ภาพกลางขยายกรอบเหลือง กรอบแดงเล็ก ๆ คร่อมรอยต่อระหว่างท้องฟ้ากับยอดโดม",
+      "ตาราง 4×4 ทางขวาอ่าน B/G/R จากบนลงล่าง ช่องซ้ายบนบนท้องฟ้าได้ {{ch01.zoom_tl_b}}/{{ch01.zoom_tl_g}}/{{ch01.zoom_tl_r}} ส่วนช่องขวาล่างบนยอดโดมได้ {{ch01.zoom_br_b}}/{{ch01.zoom_br_g}}/{{ch01.zoom_br_r}} ทั้งสามค่าลดลง"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "1.3–1.4",
+    "run": "1.1–1.4",
+    "title": "พิกัดบนภาพเขียน (x, y) แต่การอ่าน array เริ่มจากแถว y",
+    "img": "ch01_coordinates",
+    "steps": [
+      "สี่เหลี่ยมดำทำเครื่องหมาย (0, 0) ที่มุมซ้ายบน แกน x เพิ่มไปทางขวาและแกน y เพิ่มลงด้านล่าง",
+      "วงแดงอยู่ที่ ({{ch01.taj_pixel_x}}, {{ch01.taj_pixel_y}}) จึงอ่านด้วย `img[{{ch01.taj_pixel_y}}, {{ch01.taj_pixel_x}}]`",
+      "ตรงท้องฟ้าในวงแดง B, G, R เท่ากับ {{ch01.taj_pixel_b}}, {{ch01.taj_pixel_g}}, {{ch01.taj_pixel_r}} ตามลำดับ แต่ละค่าเป็นจำนวนเต็มชนิด uint8 ในช่วง 0–255"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "1.5",
+    "title": "ระยะเก็บตัวอย่างกำหนดความละเอียด ส่วนการปัดค่ากำหนดระดับความสว่าง",
+    "img": "ch01_sampling_quantization",
+    "steps": [
+      "กราฟซ้ายแสดงความสว่างตามแนวเส้นหนึ่งในฉาก ความสว่างเปลี่ยนต่อเนื่องเมื่อเลื่อนตำแหน่งตามแกนนอน",
+      "กราฟกลางเก็บค่าที่จุดสีน้ำเงิน การเลือกตำแหน่งเป็นช่วง ๆ เรียกว่า sampling",
+      "กราฟขวาคงตำแหน่งเดิม แต่ปัดจุดสีแดงไปยังระดับที่ใกล้ที่สุดใน {{ch01.quant_demo_levels}} ระดับ ขั้นนี้เรียกว่า quantization"
+    ],
+    "post": "จุดต้นและจุดท้ายอยู่กึ่งกลางสองระดับตามสูตร แต่การคำนวณในเครื่องให้จุดท้ายต่ำกว่ากึ่งกลางเล็กน้อย จุดแดงสุดท้ายจึงอยู่ต่ำกว่าจุดแรกหนึ่งระดับ"
+  },
+  {
+    "type": "equation",
+    "sec": "1.6",
+    "title": "MSE วัดค่าเฉลี่ยของผลต่างกำลังสอง ยิ่ง PSNR สูง ภาพยิ่งใกล้ต้นฉบับ",
+    "lead": "I และ J คือค่าช่องสี ณ ตำแหน่งเดียวกันของต้นฉบับและภาพที่นำมาเทียบ N นับทุกค่าที่เทียบ สำหรับภาพสี N = สูง × กว้าง × จำนวนช่อง",
+    "tex": [
+      "\\rule[-1.55em]{0pt}{2em}\\mathrm{MSE}=\\frac{1}{N}\\sum_{i=1}^N (J_i-I_i)^2 \\tag{1.5}",
+      "\\rule[-.65em]{0pt}{1em}\\mathrm{PSNR}=10\\log_{10}(255^2/\\mathrm{MSE})\\ \\mathrm{dB}\\quad(\\mathrm{MSE}>0) \\tag{1.6}"
+    ],
+    "parts": [
+      [
+        "teal",
+        "\\mathrm{MSE}",
+        "Mean Squared Error",
+        "I = [100, 100, 100, 100] และ J = [102, 98, 100, 104] ได้ J − I = [2, −2, 0, 4] ดังนั้น MSE = (4 + 4 + 0 + 16) / 4 = {{ch01.example_mse:.0f}}"
+      ],
+      [
+        "navy",
+        "\\mathrm{PSNR}",
+        "Peak Signal-to-Noise Ratio",
+        "แทน MSE ในสูตร (1.6) ได้ {{ch01.example_psnr:.2f}} เดซิเบล (dB)"
+      ]
+    ],
+    "post": "ถ้าภาพตรงกันทุกค่า MSE เท่ากับศูนย์ และให้ PSNR เป็นอนันต์ หน้าถัดไปใช้ PSNR วัดผลของการลดบิตต่อช่องสี"
+  },
+  {
+    "type": "explain",
+    "sec": "1.7",
+    "title": "เมื่อลดบิตต่อช่องสี ท้องฟ้าเริ่มเห็นเป็นแถบและ PSNR ลดลง",
+    "img": "ch01_bit_depth",
+    "steps": [
+      "ภาพซ้ายใช้ 8 บิตต่อช่องสี สังเกตเฉดฟ้ารอบก้อนเมฆไว้เป็นต้นฉบับ",
+      "ภาพ 4 บิตยังเห็นรายละเอียดอาคาร เมื่อเทียบกับต้นฉบับได้ PSNR {{ch01.psnr_bits_4:.2f}} dB",
+      "ภาพ 2 บิตเห็นท้องฟ้าแยกเป็นปื้นชัดขึ้น ค่า PSNR ลดเหลือ {{ch01.psnr_bits_2:.2f}} dB",
+      "ขวาสุดเหลือ 1 บิตต่อช่อง สามช่องผสมได้มากที่สุด 8 สี จึงเห็นท้องฟ้ากับผนังเป็นปื้นสี ค่า PSNR เหลือ {{ch01.psnr_bits_1:.2f}} dB"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "1.8",
+    "run": "1.5–1.8",
+    "title": "ย่อความกว้างและความสูงลงครึ่งหนึ่ง จำนวนพิกเซลจะเหลือประมาณหนึ่งในสี่",
+    "img": "ch01_resolution",
+    "steps": [
+      "Step k คือเก็บหนึ่งพิกเซลทุกระยะ k ตามแต่ละแกน เทียบ Step 1 กับ Step 2 ที่เหลือ {{ch01.res_width_div2}} × {{ch01.res_height_div2}} พิกเซล",
+      "เทียบโดมที่ Step 4 กับ Step 16 ทางขวา เมื่อขยายพิกเซลที่เก็บไว้ ขอบโดมเริ่มเป็นขั้น",
+      "ภาพสีเต็มใช้ {{ch01.taj_nbytes:,d}} ไบต์ ส่วน Step 16 เก็บเพียง {{ch01.res_width_div16}} × {{ch01.res_height_div16}} พิกเซล ใช้ {{ch01.resolution_step16_bytes:,d}} ไบต์ก่อนขยาย"
+    ],
+    "post": "หัวข้อ 1.9 เรื่องหน่วยความจำ และหัวข้อเสริม 1.10 เรื่องเซนเซอร์ Bayer ให้อ่านและรันเองในโน้ตบุ๊ก"
+  }
 ]

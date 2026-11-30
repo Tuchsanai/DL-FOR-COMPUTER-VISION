@@ -18,6 +18,9 @@
   "line_bbox_h": 57,
   "crop_width": 395,
   "crop_height": 73,
+  "skip_threshold_blocks": 0,
+  "skip_component_filter_blocks": 7,
+  "skip_closing_blocks": 21,
   "failure_open5_comps": 12,
   "failure_open5_px": 2849,
   "failure_open5_roi_px": 405,
@@ -41,6 +44,5 @@
   "fail_bright30_bbox_w": 379,
   "fail_bright30_bbox_h": 57,
   "word_width": 291,
-  "word_height": 52,
-  "pipeline_time_ms": 1.88
+  "word_height": 52
 }

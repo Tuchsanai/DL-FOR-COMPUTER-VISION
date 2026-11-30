@@ -1,80 +1,74 @@
 [
- {
-  "type": "explain",
-  "title": "ตัวอักษรอยู่ปลายสว่างของฮิสโตแกรม จึงเลือก threshold {{app3.fixed_threshold}}",
-  "img": "app3_threshold_compare",
-  "steps": [
-   "**อ่านแถบข้อความ** เปอร์เซ็นไทล์ที่ 95 อยู่ที่ {{app3.text_roi_p95:g}} ใกล้ค่าสูงสุด 255",
-   "**ลองใช้ Otsu** เกณฑ์ {{app3.otsu_threshold}} ได้สีขาว {{app3.otsu_white_px:,d}} พิกเซล ติดพื้นหลัง",
-   "**เลือกเกณฑ์ {{app3.fixed_threshold}}** เหลือสีขาว {{app3.fixed_white_px:,d}} พิกเซล เห็นแนวตัวอักษร"
-  ],
-  "src": "App3 C03,C04"
- },
- {
-  "type": "explain",
-  "title": "กรองชิ้นส่วนตามขนาดและตำแหน่งเพื่อเก็บสระและวรรณยุกต์",
-  "img": "app3_components_clean",
-  "steps": [
-   "**แยกชิ้นส่วน** พบ {{app3.raw_components}} ชิ้น ทั้งตัวอักษรและสิ่งรบกวน",
-   "**กรองสามเงื่อนไข** พื้นที่ ≥ 20 สูง < 150 และไม่ชิดขอบขวา",
-   "**เก็บสระและวรรณยุกต์** เหลือ {{app3.kept_glyph_components}} ชิ้น รวม {{app3.clean_text_px:,d}} พิกเซล"
-  ],
-  "src": "App3 C06,C07",
-  "post": "`cv2.connectedComponentsWithStats` วัดพื้นที่และกรอบของแต่ละชิ้น ชิ้นที่ผ่านเกณฑ์มีพื้นที่ {{app3.min_glyph_area}}–{{app3.max_glyph_area}} พิกเซล"
- },
- {
-  "type": "explain",
-  "title": "สี่เหลี่ยมแนวนอนเชื่อมพยัญชนะ สระ และวรรณยุกต์เป็นบรรทัดเดียว",
-  "img": "app3_line_grouping",
-  "steps": [
-   "**เริ่มจากหน้ากากอักษร** สระและวรรณยุกต์ยังแยกจากพยัญชนะ",
-   "**เชื่อมแนวนอน** ใช้สี่เหลี่ยม 25×11 ทำ closing ได้ {{app3.line_block_count}} บล็อก",
-   "**วัดกรอบบรรทัด** มุมบนซ้าย ({{app3.line_bbox_x}}, {{app3.line_bbox_y}}) ขนาด {{app3.line_bbox_w}}×{{app3.line_bbox_h}} พิกเซล"
-  ],
-  "src": "App3 C08,C09",
-  "post": "`cv2.getStructuringElement(cv2.MORPH_RECT, (25, 11))` กำหนดรูปสำหรับ `MORPH_CLOSE` แล้ว `cv2.findContours` หาเส้นขอบบล็อก"
- },
- {
-  "type": "explain",
-  "title": "ตัดภาพเผื่อขอบ 8 พิกเซล แล้วกลับหน้ากากเป็นตัวดำบนพื้นขาว",
-  "img": "app3_extracted_text",
-  "steps": [
-   "**เผื่อขอบข้อความ** ตัดรอบกรอบอีกด้านละ 8 พิกเซล ได้ {{app3.crop_width}}×{{app3.crop_height}} พิกเซล",
-   "**ดูข้อความบนพื้นดำ** `cv2.bitwise_and` เก็บสีอักษรจากภาพต้นฉบับ",
-   "**กลับสีหน้ากาก** ใช้ `cv2.bitwise_not(crop_mask)`"
-  ],
-  "src": "App3 C10,C11"
- },
- {
-  "type": "code",
-  "title": "run_text_pipeline คัดชิ้นส่วน เชื่อมบรรทัด แล้วกลับสีข้อความ",
-  "code": "line_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 11))\n\ndef run_text_pipeline(bgr_img, pad=8):\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    _, m = cv2.threshold(g, 235, 255, cv2.THRESH_BINARY)\n    nl, lab, st, _ = cv2.connectedComponentsWithStats(m)\n    cm = np.zeros_like(m)\n    ih, iw = g.shape\n    for i in range(1, nl):\n        cx, cy, cbw, cbh, area = st[i]\n        if area >= 20 and cbh < 150 and (cx + cbw) < (iw - 1):\n            cm[lab == i] = 255\n    lm = cv2.morphologyEx(cm, cv2.MORPH_CLOSE, line_kernel)\n    cnts, _ = cv2.findContours(lm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    if not cnts:\n        return None\n    bx, by, bw_b, bh_b = cv2.boundingRect(max(cnts, key=cv2.contourArea))\n    x0, y0 = max(0, bx - pad), max(0, by - pad)\n    x1, y1 = min(iw, bx + bw_b + pad), min(ih, by + bh_b + pad)\n    return cv2.bitwise_not(cm[y0:y1, x0:x1])",
-  "copy_code": "import cv2\nimport numpy as np\nimport json\nimport time\n\nimg = cv2.imread(\"../../images/thai_text1.jpg\")\n\nline_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (25, 11))\n\ndef run_text_pipeline(bgr_img, pad=8):\n    g = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY)\n    _, m = cv2.threshold(g, 235, 255, cv2.THRESH_BINARY)\n    nl, lab, st, _ = cv2.connectedComponentsWithStats(m)\n    cm = np.zeros_like(m)\n    ih, iw = g.shape\n    for i in range(1, nl):\n        cx, cy, cbw, cbh, area = st[i]\n        if area >= 20 and cbh < 150 and (cx + cbw) < (iw - 1):\n            cm[lab == i] = 255\n    lm = cv2.morphologyEx(cm, cv2.MORPH_CLOSE, line_kernel)\n    cnts, _ = cv2.findContours(lm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    if not cnts:\n        return None\n    bx, by, bw_b, bh_b = cv2.boundingRect(max(cnts, key=cv2.contourArea))\n    x0, y0 = max(0, bx - pad), max(0, by - pad)\n    x1, y1 = min(iw, bx + bw_b + pad), min(ih, by + bh_b + pad)\n    return cv2.bitwise_not(cm[y0:y1, x0:x1])\n\nt0 = time.perf_counter()\nfor _ in range(30):\n    _ = run_text_pipeline(img)\npipeline_ms = (time.perf_counter() - t0) / 30.0 * 1000.0\n\ncrop_black_on_white = run_text_pipeline(img)\n\nprint(f\"Crop: {crop_black_on_white.shape[1]} x {crop_black_on_white.shape[0]}\")\n\nwith open(\"../results/app3.json\", encoding=\"utf-8\") as f:\n    notebook_ms = json.load(f)[\"pipeline_time_ms\"]\nprint(f\"Notebook mean: {notebook_ms:.2f} ms/image | This run: {pipeline_ms:.2f} ms/image\")",
-  "post": "ได้ข้อความ {{app3.crop_width}}×{{app3.crop_height}} พิกเซล เวลาเฉลี่ยใน Notebook {{app3.pipeline_time_ms}} มิลลิวินาทีต่อภาพ",
-  "src": "App3 C02,C04,C09,C11"
- },
- {
-  "type": "explain",
-  "title": "Opening 5×5 กัดเส้นอักษรจนขาด แต่แถบขอบขวายังอยู่ครบ",
-  "img": "app3_ablation",
-  "steps": [
-   "**เปิดหน้ากากดิบ** เหลือ {{app3.failure_open5_comps}} ชิ้นที่พื้นที่ ≥ 10 พิกเซล รวมสีขาว {{app3.failure_open5_px:,d}} พิกเซล",
-   "**ขอบขวายังอยู่** แถบกว้าง {{app3.right_border_width_px}} พิกเซล เหลือครบ {{app3.failure_open5_border_px:,d}} พิกเซล",
-   "**ตัวอักษรขาด** พิกเซลข้อความลดจาก {{app3.fail_base_roi_px:,d}} เหลือ {{app3.failure_open5_roi_px}} พิกเซล"
-  ],
-  "src": "App3 C13,C14,C16",
-  "post": "ค่าเริ่มต้นของ OpenCV ทำให้ erosion ไม่กัดแถบขาวจากด้านนอกเฟรม ขณะที่เส้นบางของตัวอักษรถูกกัดจากทั้งสองด้าน"
- },
- {
-  "type": "explain",
-  "title": "ภาพมืดลง 10% ข้อความหาย ส่วนภาพสว่างขึ้นอาจเลือกกรอบผิด",
-  "img": "app3_failure_cases",
-  "steps": [
-   "**ลดแสง** ×0.95 เหลือ {{app3.fail_dark05_text_px:,d}} พิกเซล ×0.90 เหลือ {{app3.fail_dark10_text_px}}",
-   "**เพิ่มแสง ×1.25** พื้นหลังสูง {{app3.fail_bright25_bbox_h}} พิกเซล ยังผ่านเกณฑ์ต่ำกว่า 150",
-   "**เพิ่มแสง ×1.30** ก้อนสูง {{app3.fail_bright30_left_comp_h}} ถูกตัดออก จึงเลือกข้อความได้"
-  ],
-  "src": "App3 C15,C16",
-  "post": "ที่ ×1.25 พื้นที่เส้นขอบพื้นหลัง {{app3.fail_bright25_false_area:,.1f}} พิกเซล² ใหญ่กว่าบรรทัดจริง {{app3.fail_bright25_text_area:,.1f}} พิกเซล² ฟังก์ชันจึงเลือกกรอบผิด"
- }
+  {
+    "type": "explain",
+    "sec": "A3.4",
+    "title": "เราจะเก็บทั้งเส้นตัวอักษรและเครื่องหมายเหนือบรรทัดไว้ได้อย่างไร?",
+    "img": "app3_extracted_text",
+    "steps": [
+      "อ่านสามแผงจากบนลงล่าง Source crop คือบริเวณที่ตัดจากภาพถ่าย มีข้อความ “ฝนทั่งให้เป็นเข็ม” สีขาวบนพื้นเทา",
+      "ดู Original colors on black ตรงกลาง เมื่อเก็บสีต้นฉบับเฉพาะพิกเซลของข้อความ พื้นรอบตัวอักษรและช่องว่างในตัวอักษรจึงเป็นสีดำ",
+      "เทียบ Black text on white ด้านล่าง หลังกลับสีภาพที่ระบุพิกเซลข้อความ (mask) ยังเห็นทั้งวรรณยุกต์และเครื่องหมายคำพูดในภาพตัดขนาด {{app3.crop_width}} × {{app3.crop_height}} พิกเซล"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A3.1",
+    "title": "การเลือกเฉพาะพิกเซลที่สว่างมากช่วยแยกข้อความออกจากฉาก",
+    "img": "app3_threshold_compare",
+    "steps": [
+      "แผงบนขยายบริเวณที่สนใจ (ROI) รอบข้อความขาว กราฟล่างซ้ายเทียบความถี่ของระดับเทาทั้งภาพ (ฟ้า) กับใน ROI (ส้ม) แต่ละเส้นเทียบกับยอดของตนเอง",
+      "เส้นประสีแดงในกราฟคือเกณฑ์ Otsu ที่ {{app3.otsu_threshold}} ดูแผง Otsu mask ล่างกลาง ตัวอักษรเป็นสีขาว แต่ส่วนสว่างของถุงมือด้านซ้ายบนและหัวค้อนด้านขวาก็เป็นสีขาวด้วย",
+      "ล่างขวา เมื่อใช้เกณฑ์คงที่ {{app3.fixed_threshold}} ตรงเส้นจุดสีเขียว เหลือบรรทัดขาวเด่นบนพื้นดำ (บทที่ 5 และ 9)"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A3.2",
+    "title": "เมื่อกรองตามพื้นที่ ความสูง และตำแหน่ง เหลือชิ้นส่วนตัวอักษร {{app3.kept_glyph_components}} ชิ้น",
+    "img": "app3_components_clean",
+    "steps": [
+      "แถวบนขยายสามตำแหน่ง จากซ้ายไปขวาคือบรรทัดข้อความ จุดขาวที่มุมซ้ายบน และแถบขาวชิดริมขวา",
+      "แถวกลาง แต่ละสีแทนกลุ่มพิกเซลที่ติดกัน จุดที่มุมซ้ายบนมีหลายสี ส่วนแถบริมขวาเป็นสีเขียวกลุ่มเดียว",
+      "แถวล่าง เมื่อคัดตามพื้นที่ ความสูง และระยะจากขอบขวา จุดมุมภาพและแถบริมหายไป แต่ยังเห็นเครื่องหมายเหนือบรรทัด (บทที่ 13)"
+    ],
+    "post": "ใช้ cv2.connectedComponentsWithStats แยกกลุ่มพิกเซลและวัดพื้นที่ ความสูง และตำแหน่งของแต่ละกลุ่ม"
+  },
+  {
+    "type": "explain",
+    "sec": "A3.3",
+    "title": "การเชื่อมช่องว่างระหว่างตัวอักษรช่วยให้ตีกรอบได้ทั้งบรรทัด",
+    "img": "app3_line_grouping",
+    "steps": [
+      "ดู Clean mask ซ้ายสุดของสามแผง ชิ้นส่วนสีขาวยังแยกจากกัน เก็บภาพนี้ไว้สำหรับตัดเส้นตัวอักษรจริง",
+      "ดู Closing (25 x 11) ตรงกลาง การขยายแล้วหดบริเวณสีขาวด้วยหน้าต่างกว้างตามแนวนอนเชื่อมชิ้นส่วนเป็นแถบเดียว (บทที่ 12)",
+      "เทียบ Detected line ทางขวา เมื่อตีกรอบตามขอบนอกของแถบ กรอบเขียวพร้อมป้าย Text line ล้อมบรรทัดขาวและเว้นคำอธิบายสีเข้มด้านล่าง (บทที่ 7 และ 13)"
+    ],
+    "run": "A3.1–A3.4"
+  },
+  {
+    "type": "explain",
+    "sec": "A3.6",
+    "title": "การหดแล้วขยายทำให้เส้นตัวอักษรบางขาด แต่แถบริมภาพยังอยู่",
+    "img": "app3_ablation",
+    "steps": [
+      "ซ้ายสุด Raw text strip ขยายแถบข้อความก่อนกรอง ใช้เทียบเส้นบางกับแผง Opening ถัดมา",
+      "ดู Opening (5 x 5) การหดแล้วขยายด้วยหน้าต่างสี่เหลี่ยมทำให้เส้นบางขาดจนเหลือจุดขาวในบริเวณข้อความเพียง {{app3.failure_open5_roi_px}} พิกเซล",
+      "ดู Right edge (detail) ซึ่งขยายริมขวาของภาพหลังหดแล้วขยาย แถบขาวกว้าง {{app3.right_border_width_px}} พิกเซลยังติดอยู่",
+      "ขวาสุด Filtered text strip แสดงแถบข้อความหลังกรองชิ้นส่วนตามพื้นที่ ความสูง และตำแหน่ง เครื่องหมายเล็กและเส้นอักษรยังอยู่"
+    ],
+    "post": "ถ้าข้ามการกรองชิ้นส่วน ขั้นเชื่อมบรรทัดจะได้ {{app3.skip_component_filter_blocks}} กลุ่ม เทียบกับ {{app3.line_block_count}} กลุ่มเมื่อทำครบทุกขั้น"
+  },
+  {
+    "type": "explain",
+    "sec": "A3.7",
+    "title": "แสงที่เปลี่ยนทำให้เกณฑ์เดิมพลาดข้อความหรือเลือกฉากแทน",
+    "img": "app3_failure_cases",
+    "steps": [
+      "ซ้าย คูณความสว่างด้วย 0.90 ให้มืดลง 10% กรอบเหลืองล้อมตำแหน่งข้อความเดิม เหลือ {{app3.fail_dark10_text_px}} พิกเซลที่สว่างเกิน {{app3.fixed_threshold}} ในกรอบ",
+      "ขวา คูณความสว่างด้วย 1.25 ปื้นขาวชิดซ้ายมีพื้นที่ภายในขอบมากกว่าบรรทัด จึงได้กรอบแดงเป็นอันดับแรก",
+      "ตามกรอบเขียวด้านล่างของแผงขวา บรรทัดจริงยังอ่านได้แต่มีพื้นที่เป็นอันดับถัดมา การเลือกชิ้นใหญ่ที่สุดจึงพาไปที่ฉาก"
+    ],
+    "run": "A3.6–A3.7",
+    "post": "หัวข้อ A3.5 ให้อ่านและรันเองในโน้ตบุ๊ก"
+  }
 ]

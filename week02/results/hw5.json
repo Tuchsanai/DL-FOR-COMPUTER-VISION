@@ -4,7 +4,7 @@
   "eroded_mask_area_px": 25828,
   "raw_crack_contours": 14,
   "filtered_crack_regions": 1,
-  "crack_contour_perimeter_px": 682.0,
+  "crack_contour_perimeter_px": 682.0214,
   "crack_mask_area_px": 1340,
-  "crack_mask_pct_of_egg": 4.45
+  "crack_mask_pct_of_egg": 4.4465
 }

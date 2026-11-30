@@ -9,12 +9,11 @@
   "n_purple": 19,
   "n_green": 18,
   "n_cyan": 14,
-  "radius_mean": 35.25,
+  "radius_mean": 35.2533,
   "radius_min": 32,
   "radius_max": 41,
   "n_oversized_circles": 2,
   "radius_second_oversized": 39,
-  "hough_time_ms": 9.89,
   "n_fail_no_roi": 152,
   "n_fail_dark04": 75,
   "n_fail_dark04_missed": 75,
@@ -31,5 +30,8 @@
   "n_extra_param2_12_only": 1,
   "n_fail_low_param2": 163,
   "n_fail_high_param2": 120,
-  "n_missed_high_param2": 30
+  "n_missed_high_param2": 30,
+  "n_without_blur": 150,
+  "n_changed_center_pixel": 0,
+  "n_changed_direct_hue": 0
 }

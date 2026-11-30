@@ -7,7 +7,10 @@
 ใช้ยืนยันว่า notebook ทุกไฟล์รันได้จริงบนเครื่องนี้ และตัวเลขที่ผู้เขียนรายงานตรงกับที่รันได้
 ค่าที่เป็นเวลา (key ลงท้าย _ms, _s, _sec หรือมีคำว่า time, speed, fps) ต่างกันได้ตามเครื่อง จึงแยกรายงาน
 """
+import errno
 import glob, io, json, os, re, subprocess, sys, time
+import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TIMEKEY = re.compile(r"^ms_|_vs_|(_ms|_s|_sec|_us)$|time|speed|fps|ratio_slower|times_slower|slowdown|x_slower", re.I)
@@ -45,6 +48,34 @@ def compact(path, quality=82):
         io.open(path, "w", encoding="utf-8", newline="\n").write(json.dumps(nb, ensure_ascii=False, indent=1) + "\n")
 
 
+def execute_notebook(path):
+    # nbconvert overwrites --inplace even if the mount fails mid-write.
+    # Stage its output beside the original and replace only after success.
+    for attempt in range(3):
+        try:
+            with tempfile.TemporaryDirectory(dir=path.parent) as output:
+                run = subprocess.run(
+                    [sys.executable, "-m", "nbconvert", "--to", "notebook", "--execute",
+                     "--output-dir", output, "--output", path.name, path.name,
+                     "--ExecutePreprocessor.timeout=900"],
+                    cwd=path.parent, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                if run.returncode == 0:
+                    result = Path(output) / path.name
+                    result.chmod(path.stat().st_mode)
+                    result.replace(path)
+                    return None
+                error = run.stderr or run.stdout or f"nbconvert exit {run.returncode}"
+                plain = re.sub(r"\x1b\[[0-9;]*m", "", error)
+                transient = re.search(r"(?:OSError|IOError):\s*\[Errno 22\]", plain) is not None
+        except OSError as exc:
+            error = str(exc)
+            transient = exc.errno == errno.EINVAL
+        if not transient or attempt == 2:
+            return error
+        print(f"ลองซ้ำ {attempt + 1}/2 ใน 3 วินาที · {path.name} · [Errno 22]", flush=True)
+        time.sleep(3)
+
+
 def main():
     for st in (sys.stdout, sys.stderr):
         if hasattr(st, "reconfigure"):
@@ -59,14 +90,12 @@ def main():
     fails = []
     for nb in nbs:
         t0 = time.time()
-        r = subprocess.run([sys.executable, "-m", "nbconvert", "--to", "notebook", "--execute", "--inplace",
-                            os.path.basename(nb), "--ExecutePreprocessor.timeout=900"], cwd=os.path.dirname(nb),
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-        ok = r.returncode == 0
+        error = execute_notebook(Path(nb))
+        ok = error is None
         print("%s %-46s %5.0f s" % ("OK  " if ok else "FAIL", os.path.relpath(nb, ROOT), time.time() - t0), flush=True)
         if not ok:
             fails.append(nb)
-            print("     " + "\n     ".join(r.stderr.strip().splitlines()[-2:]))
+            print("     " + "\n     ".join(error.strip().splitlines()[-2:]))
     after = load_results()
     diff_num, diff_time, same = [], [], 0
     for pre in sorted(after):

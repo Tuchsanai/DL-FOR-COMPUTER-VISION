@@ -1,106 +1,89 @@
 [
   {
     "type": "explain",
-    "title": "เมื่อ threshold กับ contour ยังไม่พอ มีสี่วิธีให้เลือกตามปัญหา",
-    "src": "NB15 C00,C03,C10,C13,C16",
-    "img": "n15_segmentation_chooser",
+    "sec": "15.1",
+    "title": "เราจะนับเหรียญทีละเหรียญได้อย่างไรเมื่อขอบแตะกัน?",
+    "img": "f22_watershed_coins",
     "steps": [
-      "**แยกวัตถุที่แตะกัน** Distance Transform หาแกนกลางแต่ละชิ้นให้ Watershed วางแนวแบ่ง",
-      "**ตัดวัตถุจากพื้นหลังรก** เริ่ม GrabCut ด้วยกรอบรอบคน แล้วขีดระบุส่วนที่ต้องเก็บหรือตัด",
-      "**เติมพื้นที่สีใกล้กัน** Flood Fill เริ่มที่จุดเมล็ด แล้วขยายไปตามพิกเซลที่เชื่อมต่อกัน",
-      "**ลดจำนวนสี** K-Means จัดพิกเซลเป็นกลุ่ม แล้วใช้สีเฉลี่ยแทนสีเดิมของแต่ละกลุ่ม"
-    ]
-  },
-  {
-    "type": "code",
-    "title": "Watershed ต้องมีป้ายสำหรับเบื้องหน้า พื้นหลัง และรอยต่อที่ยังไม่รู้",
-    "src": "NB15 C02,C04,C05,C06,C08",
-    "code": "sure_bg = cv2.dilate(opened_c, k5, iterations=3)\ndist = cv2.distanceTransform(opened_c, cv2.DIST_L2, 5)\ndist_max = float(dist.max())\n_, sure_fg = cv2.threshold(dist, 0.45 * dist_max, 255, 0)\nsure_fg = sure_fg.astype(np.uint8)\nunknown = cv2.subtract(sure_bg, sure_fg)\n\nn_comp, markers = cv2.connectedComponents(sure_fg)\nn_sure_fg_comp = n_comp - 1\nmarkers = markers + 1\nmarkers[unknown == 255] = 0\n\nws_markers = cv2.watershed(coins.copy(), markers)\ncoin_labels = [int(u) for u in np.unique(ws_markers) if u > 1]\nn_watershed_coins = len(coin_labels)",
-    "copy_code": "import cv2\nimport numpy as np\nDATA = \"../images/data\"\n\ncoins = cv2.imread(f\"{DATA}/coins.png\")\nassert coins is not None, \"Cannot read coins.png\"\ngray_c = cv2.cvtColor(coins, cv2.COLOR_BGR2GRAY)\nblur_c = cv2.GaussianBlur(gray_c, (5, 5), 0)\notsu_thresh, binary_c = cv2.threshold(blur_c, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\nk5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))\nk9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\nclosed_c = cv2.morphologyEx(binary_c, cv2.MORPH_CLOSE, k9, iterations=2)\nopened_c = cv2.morphologyEx(closed_c, cv2.MORPH_OPEN, k5, iterations=2)\n\nsure_bg = cv2.dilate(opened_c, k5, iterations=3)\ndist = cv2.distanceTransform(opened_c, cv2.DIST_L2, 5)\ndist_max = float(dist.max())\n_, sure_fg = cv2.threshold(dist, 0.45 * dist_max, 255, 0)\nsure_fg = sure_fg.astype(np.uint8)\nunknown = cv2.subtract(sure_bg, sure_fg)\n\nn_comp, markers = cv2.connectedComponents(sure_fg)\nn_sure_fg_comp = n_comp - 1\nmarkers = markers + 1\nmarkers[unknown == 255] = 0\n\nws_markers = cv2.watershed(coins.copy(), markers)\ncoin_labels = [int(u) for u in np.unique(ws_markers) if u > 1]\nn_watershed_coins = len(coin_labels)\n\ncircle = np.zeros((61, 61), np.uint8)\ncv2.circle(circle, (30, 30), 25, 255, -1)\ncircle_approx = cv2.distanceTransform(circle, cv2.DIST_L2, 5)\ncircle_exact = cv2.distanceTransform(circle, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)\nprint(f\"Coin distance: {dist_max:.2f} px | Coins: {n_watershed_coins}\")\nprint(f\"Radius-25 circle only: {circle_approx.max():.2f} / {circle_exact.max():.2f} px\")",
-    "post": "$D(p)=\\min_{q\\in\\text{พื้นหลัง}}\\lVert p-q\\rVert$ บนเหรียญสูงสุด {{ch15.coins_dist_max_px}} พิกเซล ส่วนวงกลมรัศมี 25 ได้ 24.77 (`maskSize=5`) และ 25.02 (`DIST_MASK_PRECISE`)"
+      "เริ่มที่ “เหรียญติดกัน” ซ้ายสุดของสี่แผง ในภาพตัวอย่างมีเหรียญหนึ่งเหรียญด้านบนแตะกับสองเหรียญด้านล่าง",
+      "ตามลูกศรไปที่ “contour นับได้ 1” เส้นขอบนอกหรือ contour ล้อมเหรียญทั้งกลุ่มเป็นชิ้นเดียว",
+      "ดูแผง distance transform ซึ่งแสดงระยะจากแต่ละจุดถึงพื้นหลัง จุดสว่างกลางเหรียญอยู่ไกลจากพื้นหลัง จึงใช้เป็นจุดเริ่มแยกเหรียญได้",
+      "ดู “watershed นับได้ 3” ทางขวา วิธี watershed ขยายบริเวณจากจุดเริ่มแต่ละแห่งจนพบกัน ภาพจึงแยกเหรียญเป็นสีฟ้า เขียว และชมพู"
+    ],
+    "post": "บทที่ 14 นับวงกลมจากขอบ ที่นี่เราต้องการพื้นที่ของเหรียญแต่ละเหรียญด้วย"
   },
   {
     "type": "explain",
-    "title": "Contour นับได้ {{ch15.coins_plain_contour_count}} กลุ่ม ส่วน Watershed แยกได้ครบ {{ch15.coins_watershed_count}} เหรียญ",
-    "src": "NB15 C04,C06,C07,C08",
+    "sec": "15.1",
+    "title": "บนภาพจริง watershed แยกเหรียญที่ contour ล้อมรวมกันได้",
     "img": "ch15_coins_contour_vs_watershed",
     "steps": [
-      "**นับจากภาพจริง** มี {{ch15.coins_true_count}} เหรียญ แต่ขอบนอกเชื่อมกันเป็น {{ch15.coins_plain_contour_count}} กลุ่ม ใช้เวลา {{ch15.coins_contour_time_ms}} มิลลิวินาที",
-      "**หาแกนกลาง** บริเวณที่อยู่ไกลจากพื้นหลังแยกเป็น {{ch15.coins_sure_fg_components}} กลุ่ม แต่ละกลุ่มได้ป้ายของตัวเอง",
-      "**ขยายเขตจากป้าย** ได้ {{ch15.coins_watershed_count}} เหรียญใน {{ch15.coins_watershed_time_ms}} มิลลิวินาที `cv2.watershed` เขียน −1 บนแนวแบ่งใน `markers`"
+      "ซ้ายบน เหรียญเล็กแตะกับเหรียญใหญ่ ลองนับก่อนดูเส้นแบ่ง",
+      "ขวาบน ขอบนอกสีเหลืองล้อมเหรียญที่แตะกันทั้งกลุ่ม จึงนับได้ {{ch15.coins_plain_contour_count}} กลุ่ม",
+      "ซ้ายล่าง cv2.distanceTransform ให้ระยะถึงพื้นหลัง ยิ่งสว่างยิ่งอยู่ลึกเข้าไปในเหรียญ แม้เหรียญจะยังแตะกัน",
+      "ขวาล่าง ขอบแดงของ watershed แบ่งที่รอยต่อ หมายเลขแยกได้ {{ch15.coins_watershed_count}} เหรียญ ตรงกับยอดนับด้วยตา {{ch15.coins_true_count}} เหรียญ"
     ]
   },
   {
-    "type": "code",
-    "title": "GrabCut เริ่มจากกรอบ แล้วปรับผลด้วยการระบายเบื้องหน้าและพื้นหลัง",
-    "src": "NB15 C02,C10,C11",
-    "code": "rect = (205, 25, 640, 710)\nmask_rect = np.zeros((kh, kw), np.uint8)\nbgd_model = np.zeros((1, 65), np.float64)\nfgd_model = np.zeros((1, 65), np.float64)\ncv2.grabCut(karate, mask_rect, rect, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_RECT)\n\nmask_ref = mask_rect.copy()\nfor x1, y1, x2, y2 in bg_boxes:\n    cv2.rectangle(mask_ref, (x1, y1), (x2, y2), cv2.GC_BGD, -1)\nfor p1, p2, thk in fg_lines:\n    cv2.line(mask_ref, p1, p2, cv2.GC_FGD, thk)\ncv2.circle(mask_ref, (690, 260), 22, cv2.GC_FGD, -1)\n\ncv2.grabCut(karate, mask_ref, None, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_MASK)\nfg_refined = np.where(\n    (mask_ref == cv2.GC_FGD) | (mask_ref == cv2.GC_PR_FGD), 1, 0\n).astype(np.uint8)",
-    "copy_code": "import cv2\nimport numpy as np\n\ncv2.setRNGSeed(0)\nIMG = \"../../images\"\n\nkarate = cv2.imread(f\"{IMG}/Karate01.jpg\")\nassert karate is not None, \"Cannot read Karate01.jpg\"\nkh, kw = karate.shape[:2]\n\nrect = (205, 25, 640, 710)\nmask_rect = np.zeros((kh, kw), np.uint8)\nbgd_model = np.zeros((1, 65), np.float64)\nfgd_model = np.zeros((1, 65), np.float64)\n\ncv2.grabCut(karate, mask_rect, rect, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_RECT)\nfg_rect = np.where((mask_rect == cv2.GC_FGD) | (mask_rect == cv2.GC_PR_FGD), 1, 0).astype(np.uint8)\ncutout_rect = karate * fg_rect[:, :, np.newaxis]\nfg_pct_rect = float(fg_rect.mean() * 100.0)\n\nmask_ref = mask_rect.copy()\nbg_boxes = [(210, 250, 360, 620), (430, 30, 830, 200), (210, 500, 410, 660), (560, 430, 720, 540), (620, 540, 840, 670)]\nhint_bg_mask = np.zeros((kh, kw), np.uint8)\nfor x1, y1, x2, y2 in bg_boxes:\n    cv2.rectangle(hint_bg_mask, (x1, y1), (x2, y2), 1, -1)\n    cv2.rectangle(mask_ref, (x1, y1), (x2, y2), cv2.GC_BGD, -1)\nfg_lines = [((265, 95), (480, 420), 18), ((475, 420), (490, 680), 18), ((500, 310), (680, 350), 25)]\nfor p1, p2, thk in fg_lines:\n    cv2.line(mask_ref, p1, p2, cv2.GC_FGD, thk)\ncv2.circle(mask_ref, (690, 260), 22, cv2.GC_FGD, -1)\n\ncv2.grabCut(karate, mask_ref, None, bgd_model, fgd_model, 5, cv2.GC_INIT_WITH_MASK)\nfg_refined = np.where(\n    (mask_ref == cv2.GC_FGD) | (mask_ref == cv2.GC_PR_FGD), 1, 0\n).astype(np.uint8)\nfg_pct_refined = float(fg_refined.mean() * 100.0)\n\nprint(f\"Foreground, rectangle: {fg_pct_rect:.2f}% | Refined: {fg_pct_refined:.2f}%\")",
-    "post": "พิกเซลที่จัดเป็นเบื้องหน้าลดจาก {{ch15.karate_fg_pct_rect}}% ของภาพเป็น {{ch15.karate_fg_pct_refined}}% หลังเพิ่มรอยขีด"
+    "type": "explain",
+    "sec": "15.1",
+    "title": "แกนกลางเหรียญให้ป้ายตั้งต้นคนละป้ายแก่ watershed",
+    "img": "ch15_watershed_markers_pipeline",
+    "steps": [
+      "ซ้ายบน mask จาก Otsu แสดงเหรียญสีขาวบนพื้นดำ ยังมีรอยดำเล็ก ๆ บนผิวเหรียญ",
+      "ขวาบน หลังปิดช่องว่าง (closing) และลบจุดเล็ก (opening) พื้นที่สีขาวต่อเนื่องขึ้น",
+      "ซ้ายล่าง เลือกเฉพาะจุดที่อยู่ไกลจากพื้นหลังจากภาพระยะในหน้าก่อน จึงได้แกนเหรียญแยกกัน",
+      "ขวาล่าง ป้ายตั้งต้นสำหรับ cv2.watershed มีแกนเหรียญสีเขียว พื้นหลังสีน้ำเงิน และพื้นที่รอแบ่งสีเหลือง"
+    ],
+    "run": "15.1"
   },
   {
     "type": "explain",
-    "title": "รอยขีดบนคนและฉากช่วยตัดพื้นหลังที่ติดมากับกรอบ",
-    "src": "NB15 C10,C11",
+    "sec": "15.2",
+    "title": "กรอบบอกตำแหน่งนักกีฬา ส่วนรอยกำกับช่วยให้ตัดฉากออกได้ดีขึ้น",
     "img": "ch15_grabcut_karate",
     "steps": [
-      "**ตีกรอบรอบคน** GrabCut เก็บ {{ch15.karate_fg_pct_rect}}% ของภาพ รวมท้องฟ้าและพื้นบางส่วน",
-      "**ระบายคำใบ้** สีแดงระบุพื้นหลัง สีเขียวระบุตัวคน พื้นที่เบื้องหน้าลดเหลือ {{ch15.karate_fg_pct_refined}}%",
-      "**ตรวจพื้นหลังนอกคำใบ้** พิกเซลที่นับผิดลดจาก {{ch15.karate_heldout_bg_fp_rect}}% เป็น {{ch15.karate_heldout_bg_fp_refined:.2f}}%",
-      "**จับเวลาบนภาพย่อครึ่ง** เริ่มจากกรอบ ใช้ {{ch15.grabcut_half_time_ms}} มิลลิวินาที"
-    ],
-    "post": "ป้ายใน mask คือ `GC_BGD`=0 พื้นหลัง, `GC_FGD`=1 เบื้องหน้า, `GC_PR_BGD`=2 น่าจะเป็นพื้นหลัง, `GC_PR_FGD`=3 น่าจะเป็นเบื้องหน้า"
-  },
-  {
-    "type": "code",
-    "title": "`floodFill` เติมจากจุดเมล็ด โดยเผื่อขอบ mask รอบภาพหนึ่งพิกเซล",
-    "src": "NB15 C02,C13,C14",
-    "code": "balloon = cv2.imread(f\"{IMG}/balloon.jpg\")\nassert balloon is not None, \"Cannot read balloon.jpg\"\nbh, bw = balloon.shape[:2]\nseed = (20, 20)\n\nff_fixed50 = balloon.copy()\nmask_fixed50 = np.zeros((bh + 2, bw + 2), np.uint8)\nflags_fixed = 4 | (255 << 8) | cv2.FLOODFILL_FIXED_RANGE\nn_ff_fixed50, _, _, _ = cv2.floodFill(\n   ff_fixed50, mask_fixed50, seed, (35, 35, 35), (50, 50, 50), (50, 50, 50), flags_fixed\n)\n\nff_float8 = balloon.copy()\nmask_float8 = np.zeros((bh + 2, bw + 2), np.uint8)\nflags_float = 4 | (255 << 8)\nn_ff_float8, _, _, _ = cv2.floodFill(\n    ff_float8, mask_float8, seed, (35, 35, 35), (8, 8, 8), (8, 8, 8), flags_float\n)",
-    "copy_code": "import cv2\nimport numpy as np\n\ncv2.setRNGSeed(0)\nIMG = \"../../images\"\n\nballoon = cv2.imread(f\"{IMG}/balloon.jpg\")\nassert balloon is not None, \"Cannot read balloon.jpg\"\nbh, bw = balloon.shape[:2]\nseed = (20, 20)\n\nff_fixed50 = balloon.copy()\nmask_fixed50 = np.zeros((bh + 2, bw + 2), np.uint8)\nflags_fixed = 4 | (255 << 8) | cv2.FLOODFILL_FIXED_RANGE\nn_ff_fixed50, _, _, _ = cv2.floodFill(\n   ff_fixed50, mask_fixed50, seed, (35, 35, 35), (50, 50, 50), (50, 50, 50), flags_fixed\n)\n\nff_float8 = balloon.copy()\nmask_float8 = np.zeros((bh + 2, bw + 2), np.uint8)\nflags_float = 4 | (255 << 8)\nn_ff_float8, _, _, _ = cv2.floodFill(\n    ff_float8, mask_float8, seed, (35, 35, 35), (8, 8, 8), (8, 8, 8), flags_float\n)\n\npct_fixed50 = n_ff_fixed50 / (bh * bw) * 100.0\npct_float8 = n_ff_float8 / (bh * bw) * 100.0\n\nprint(f\"Fixed range: {pct_fixed50:.1f}% | Floating range: {pct_float8:.1f}%\")",
-    "post": "กำหนด `loDiff` และ `upDiff` เท่ากัน โหมด fixed ±50 เติม {{ch15.floodfill_fixed50_pct}}% ส่วนโหมด floating ±8 เติม {{ch15.floodfill_float8_pct}}%"
+      "ซ้ายบน cv2.grabCut เริ่มจากกรอบเหลือง พื้นที่นอกกรอบเป็นพื้นหลัง",
+      "ขวาบน เมื่อใช้กรอบอย่างเดียว เมฆและพื้นยังติดมากับชุดนักกีฬา",
+      "ซ้ายล่าง รอยเขียวระบุส่วนที่ต้องเก็บ กรอบแดงระบุฉากที่ต้องตัด",
+      "ขวาล่าง ท้องฟ้าระหว่างขาที่ยกกับลำตัวกลายเป็นพื้นดำหลังเพิ่มรอยกำกับ"
+    ]
   },
   {
     "type": "explain",
-    "title": "Fixed range เทียบสีกับจุดเมล็ด ส่วน floating range เทียบกับเพื่อนบ้าน",
-    "src": "NB15 C13,C14",
+    "sec": "15.3",
+    "title": "การเติมจากจุดเดียวกันลามได้ไกลเพียงใดขึ้นกับสีที่ใช้เทียบ",
     "img": "ch15_floodfill_balloon",
     "steps": [
-      "**เลือกจุดเมล็ด** วางบนผนังมุมซ้ายบน แล้วเริ่มเติมสีจากตำแหน่งเดียวกันทุกภาพ",
-      "**เทียบกับจุดตั้งต้น** ที่ ±50 เติม {{ch15.floodfill_fixed50_pct}}% ของภาพ เมื่อเพิ่มเป็น ±75 เติมได้ {{ch15.floodfill_fixed75_pct}}%",
-      "**เทียบกับเพื่อนบ้าน** แม้ใช้เพียง ±8 ก็ไล่ตามสีที่ค่อย ๆ เปลี่ยนจนเติมได้ {{ch15.floodfill_float8_pct}}%"
+      "ซ้ายบน จุดแดงบนผนังที่ (20, 20) เป็นจุดเริ่มของ cv2.floodFill พื้นที่ที่เติมแล้วแสดงด้วยสีเทาเข้ม",
+      "ขวาบนและซ้ายล่าง Fixed 50 กับ Fixed 75 เทียบทุกช่องสีกับจุดเริ่มเสมอ เมื่อยอมต่างได้ 75 ระดับ พื้นที่ที่เติมลามเข้าไปในลูกโป่งม่วง",
+      "ขวาล่าง Floating 8 ยอมให้ต่างจากเพื่อนบ้านที่รับแล้วได้ 8 ระดับต่อช่องสีในแต่ละก้าว เมื่อสีค่อย ๆ เปลี่ยนจึงเติมได้ {{ch15.floodfill_float8_pct:.1f}}% เหลือสีเดิมตามขอบบางส่วน"
     ],
-    "post": "การเติมสีแบบ fixed ที่ ±50 ใช้เวลา {{ch15.floodfill_time_ms}} มิลลิวินาที"
-  },
-  {
-    "type": "code",
-    "title": "`cv2.kmeans` จัดพิกเซลเป็น K กลุ่ม แล้วแทนสีด้วยค่าเฉลี่ยของกลุ่ม",
-    "src": "NB15 C02,C14,C16,C17",
-    "code": "cv2.setRNGSeed(0)\nZ = balloon.reshape((-1, 3)).astype(np.float32)\ncriteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)\n\nk_values = [2, 4, 8, 16]\nkmeans_imgs = []\nkmeans_stats = {}\n\nfor k in k_values:\n    compactness, labels, centers = cv2.kmeans(\n        Z, k, None, criteria, attempts=3, flags=cv2.KMEANS_PP_CENTERS\n    )\n    quantized = np.uint8(centers)[labels.flatten()].reshape(balloon.shape)\n    psnr_val = float(cv2.PSNR(balloon, quantized))\n    kmeans_imgs.append(quantized)\n    kmeans_stats[k] = {\"psnr\": psnr_val, \"compactness\": float(compactness)}",
-    "copy_code": "import cv2\nimport numpy as np\n\ncv2.setRNGSeed(0)\nIMG = \"../../images\"\n\nballoon = cv2.imread(f\"{IMG}/balloon.jpg\")\nassert balloon is not None, \"Cannot read balloon.jpg\"\n\ncv2.setRNGSeed(0)\nZ = balloon.reshape((-1, 3)).astype(np.float32)\ncriteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)\n\nk_values = [2, 4, 8, 16]\nkmeans_imgs = []\nkmeans_stats = {}\n\nfor k in k_values:\n    compactness, labels, centers = cv2.kmeans(\n        Z, k, None, criteria, attempts=3, flags=cv2.KMEANS_PP_CENTERS\n    )\n    quantized = np.uint8(centers)[labels.flatten()].reshape(balloon.shape)\n    psnr_val = float(cv2.PSNR(balloon, quantized))\n    kmeans_imgs.append(quantized)\n    kmeans_stats[k] = {\"psnr\": psnr_val, \"compactness\": float(compactness)}\n\nfor k in k_values:\n    print(f\"K={k}: {kmeans_stats[k]['psnr']:.2f} dB\")",
-    "post": "วัด Peak Signal-to-Noise Ratio (PSNR) เทียบกับภาพเดิม ที่ K = 8 ได้ {{ch15.kmeans_k8_psnr}} เดซิเบล"
+    "run": "15.2–15.3"
   },
   {
     "type": "explain",
-    "title": "เมื่อเพิ่มจำนวนสีเป็นสองเท่า PSNR เพิ่มราว 3–4 เดซิเบล",
-    "src": "NB15 C16,C17",
+    "sec": "15.4",
+    "title": "เมื่อใช้สีตัวแทนมากขึ้น แสงเงาบนลูกโป่งก็ใกล้ภาพเดิมขึ้น",
     "img": "ch15_kmeans_balloon",
     "steps": [
-      "**เริ่มจากสองสี** ที่ K = 2 รายละเอียดของลูกโป่งหายไปมาก ได้ {{ch15.kmeans_k2_psnr}} เดซิเบล",
-      "**เพิ่มสีให้ภาพ** ที่ K = 4 และ 8 ได้ {{ch15.kmeans_k4_psnr}} และ {{ch15.kmeans_k8_psnr}} เดซิเบล โดย K = 8 ใช้ {{ch15.kmeans_k8_time_ms}} มิลลิวินาที",
-      "**เทียบกับภาพเดิม** ที่ K = 16 ได้ {{ch15.kmeans_k16_psnr}} เดซิเบล สีของลูกโป่งใกล้ภาพเดิมขึ้น"
-    ],
-    "post": "K-Means ลด $J=\\sum_j\\sum_{x_i\\in C_j}\\lVert x_i-\\mu_j\\rVert^2$ โดยจัดจุดเข้ากลุ่มที่ใกล้ที่สุด แล้วเลื่อนศูนย์กลางไปที่ค่าเฉลี่ย"
+      "เริ่มที่ Original ซ้ายบนของหกแผง สังเกตแสงสะท้อนบนลูกโป่งและเงาด้านซ้าย วิธี k-means จัดพิกเซลตามสีแล้วแทนแต่ละกลุ่มด้วยสีเฉลี่ย",
+      "เทียบ K = 2 กับ K = 4 บนแถวบน โดย K คือจำนวนกลุ่มสี เมื่อมีสี่กลุ่ม ลูกโป่งเหลืองกับหัวใจแดงแยกสีกันชัดขึ้น",
+      "ไล่จาก K = 8 ซ้ายล่างไปยัง K = 16 ตรงกลางล่าง แถบเงาบนหัวใจและแสงสะท้อนบนลูกโป่งกลมมีหลายเฉดขึ้น",
+      "กราฟขวาล่างวัดความใกล้เคียงกับภาพเดิมด้วย PSNR เมื่อเพิ่มจาก 2 เป็น 16 สี ค่าเพิ่มจาก {{ch15.kmeans_k2_psnr:.2f}} เป็น {{ch15.kmeans_k16_psnr:.2f}} dB"
+    ]
   },
   {
     "type": "explain",
-    "title": "เกณฑ์ระยะสูงกับรูใน mask ทำให้ Watershed นับเหรียญผิดคนละทิศ",
-    "src": "NB15 C04,C06,C19,C20,C22",
-    "img": "ch15_common_pitfalls",
+    "sec": "15.1–15.4",
+    "title": "โจทย์ต้องการแยกวัตถุ ตัดฉาก เติมพื้นที่ หรือลดจำนวนสี?",
+    "img": "f23_segmentation_chooser",
     "steps": [
-      "**ดูภาพซ้าย** เพิ่มเกณฑ์แกนกลางเป็น 0.70 ของระยะสูงสุด แกนกลางเหรียญเล็กหาย เหลือ {{ch15.pitfall_high_ratio_count}} เหรียญ",
-      "**ดูภาพขวา** ข้ามการปิดรูใน mask ลายบนเหรียญทำให้เกิดป้ายย่อย นับได้ {{ch15.pitfall_no_close_count}} ชิ้น",
-      "**เทียบจำนวนจริง** มี {{ch15.coins_true_count}} เหรียญ จึงควรตรวจว่าแต่ละเหรียญมีแกนกลางเพียงกลุ่มเดียว"
+      "ดูสี่แผงโดยเริ่มที่ซ้ายบน “watershed · แยกวัตถุที่ติดกัน” วงกลมสีเดียวที่แตะกันเปลี่ยนเป็นคนละสีเพื่อให้นับแยกชิ้นได้",
+      "ขวาบน “GrabCut · ตัดวัตถุจากกรอบ” กรอบเส้นประครอบคนและฉากลายแถบ ผลด้านขวาเหลือเฉพาะคน",
+      "ดูซ้ายล่าง “floodFill · เติมจากจุดเริ่ม” พื้นที่ที่เชื่อมถึงจุดดำถูกเติมเป็นสีเขียว",
+      "ดูขวาล่าง “k-means · ลดจำนวนสี” ท้องฟ้า ภูเขา และทุ่งหญ้าที่เคยไล่เฉดกลายเป็นแถบสีเรียบ"
     ],
-    "post": "`cv2.kmeans` รับข้อมูล `float32` ส่วน `cv2.floodFill` จะเกิด `cv2.error` ถ้า mask มีขนาดเท่าภาพ"
+    "run": "15.4"
   }
 ]

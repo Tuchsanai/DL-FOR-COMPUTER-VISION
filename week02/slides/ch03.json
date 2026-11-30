@@ -1,137 +1,87 @@
 [
- {
-  "type": "explain",
-  "title": "Slice ตัดภาพและแก้เฉพาะบริเวณได้โดยไม่ต้องวนลูป",
-  "img": "ch03_crop_roi",
-  "steps": [
-   "**ตัดช่วง 25%–75%** `img[{{ch03.crop_start_row}}:{{ch03.crop_end_row}}, {{ch03.crop_start_col}}:{{ch03.crop_end_col}}]` ได้ {{ch03.crop_width}}×{{ch03.crop_height}} พิกเซล",
-   "**วาดกรอบด้วย slice** บนสำเนาภาพ NumPy กระจายสีเหลืองให้แถบขอบทั้งสี่ด้านหนา 10 พิกเซล",
-   "**กลับสีซุ้มประตู** เลือก Region of Interest (ROI) แล้วเขียน `roi[:] = 255 - roi`"
-  ],
-  "src": "NB03 C04,C07,C08"
- },
- {
-  "type": "explain",
-  "title": "Slice ใช้หน่วยความจำร่วมกับต้นฉบับ ส่วน `.copy()` แยกข้อมูล",
-  "img": "ch03_view_vs_copy",
-  "steps": [
-   "**แก้ผ่าน view** ค่าช่องน้ำเงินบนต้นฉบับเปลี่ยนจาก {{ch03.view_demo_before}} เป็น {{ch03.view_demo_after_view}}",
-   "**แก้ผ่านสำเนา** เมื่อตัดด้วย `.copy()` ค่าเดิมบนต้นฉบับยังเป็น {{ch03.view_demo_after_copy}}",
-   "**ตรวจหน่วยความจำ** `np.shares_memory(view, original)` ให้ค่าจริงเมื่อทั้งคู่ใช้ข้อมูลร่วมกัน"
-  ],
-  "src": "NB03 C10,C11"
- },
- {
-  "type": "explain",
-  "title": "เลือกช่องสีด้วย slice เร็วกว่า `cv2.split` เพราะใช้ข้อมูลเดิม",
-  "img": "ch03_channels",
-  "steps": [
-   "**แยกทุกช่อง** `cv2.split` คัดลอกข้อมูล ใช้ {{ch03.ms_split}} ms ค่าเฉลี่ย B, G, R คือ {{ch03.mean_b}}, {{ch03.mean_g}}, {{ch03.mean_r}}",
-   "**เลือกช่องเดิม** `img[:, :, i]` เป็น view ได้แต่ละช่องโดยตรง ใช้ {{ch03.ms_index_view}} ms ในการทดลอง",
-   "**คัดลอกทีละช่อง** เพิ่ม `.copy()` เพื่อให้แก้ช่องสีแยกจากต้นฉบับ ใช้ {{ch03.ms_index_copy}} ms"
-  ],
-  "src": "NB03 C13,C14,C16"
- },
- {
-  "type": "explain",
-  "title": "บวกลบ `uint8` ใน NumPy ค่าวนกลับ แต่ OpenCV ตัดที่ขอบช่วง",
-  "img": "ch03_overflow",
-  "steps": [
-   "**บวกเกินเพดาน** 250 + 10 ใน NumPy ได้ {{ch03.np_250_plus_10}} ส่วน `cv2.add` ได้ {{ch03.cv_250_plus_10}}",
-   "**ลบต่ำกว่าศูนย์** 10 − 20 ใน NumPy ได้ {{ch03.np_10_minus_20}} ส่วน `cv2.subtract` ได้ {{ch03.cv_10_minus_20}}",
-   "**ดูภาพที่บวก 100** ค่าช่องสี {{ch03.wrap_add100_pct}}% วนกลับ บริเวณสว่างจึงมีจุดมืดแทรก"
-  ],
-  "src": "NB03 C18,C19,C21"
- },
- {
-  "type": "code",
-  "title": "ใช้ `cv2.add` และ `cv2.subtract` กันค่าวน ใช้ `cv2.absdiff` วัดผลต่าง",
-  "code": "b, g, r = cv2.split(img)\nmerged = cv2.merge([b, g, r])\nprint(\"merge กลับได้ภาพเดิม:\", np.array_equal(merged, img))\n\na = np.array([[250, 10, 128, 0]], np.uint8)       # array 2 มิติ (1 แถว)\nprint(\"NumPy  a + 10      =\", (a + 10).ravel(), \" <- 250+10 = 4\")\nprint(\"OpenCV add(a, 10)  =\", cv2.add(a, 10).ravel(), \" <- 250+10 = 255\")\nprint(\"NumPy  a - 20      =\", (a - 20).ravel(), \" <- 10-20 = 246\")\nprint(\"OpenCV subtract    =\", cv2.subtract(a, 20).ravel(), \" <- 10-20 = 0\")\nsafe = np.clip(a.astype(np.int16) + 10, 0, 255).astype(np.uint8)\nprint(\"NumPy แบบปลอดภัย (int16 + clip) =\", safe.ravel())\n\np = np.array([[10]], np.uint8); q = np.array([[30]], np.uint8)\nresults[\"diff_np_10_minus_30\"] = int((p - q)[0, 0])\nresults[\"absdiff_10_30\"] = int(cv2.absdiff(p, q)[0, 0])",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\nresults = {}\n\nb, g, r = cv2.split(img)\nmerged = cv2.merge([b, g, r])\nprint(\"merge กลับได้ภาพเดิม:\", np.array_equal(merged, img))\n\na = np.array([[250, 10, 128, 0]], np.uint8)       # array 2 มิติ (1 แถว)\nprint(\"NumPy  a + 10      =\", (a + 10).ravel(), \" <- 250+10 = 4\")\nprint(\"OpenCV add(a, 10)  =\", cv2.add(a, 10).ravel(), \" <- 250+10 = 255\")\nprint(\"NumPy  a - 20      =\", (a - 20).ravel(), \" <- 10-20 = 246\")\nprint(\"OpenCV subtract    =\", cv2.subtract(a, 20).ravel(), \" <- 10-20 = 0\")\nsafe = np.clip(a.astype(np.int16) + 10, 0, 255).astype(np.uint8)\nprint(\"NumPy แบบปลอดภัย (int16 + clip) =\", safe.ravel())\n\np = np.array([[10]], np.uint8); q = np.array([[30]], np.uint8)\nresults[\"diff_np_10_minus_30\"] = int((p - q)[0, 0])\nresults[\"absdiff_10_30\"] = int(cv2.absdiff(p, q)[0, 0])\nprint(\"NumPy:\", results[\"diff_np_10_minus_30\"], \"absdiff:\", results[\"absdiff_10_30\"])",
-  "post": "สำหรับ 10 กับ 30 การลบบน `uint8` ด้วย NumPy ให้ {{ch03.diff_np_10_minus_30}} ส่วน `cv2.absdiff` ให้ระยะห่าง {{ch03.absdiff_10_30}}",
-  "src": "NB03 C02,C03,C14,C19,C38"
- },
- {
-  "type": "equation",
-  "title": "ความสว่างและ contrast ปรับเชิงเส้น ส่วน gamma ปรับตามเส้นโค้ง",
-  "lead": "แปลงค่าพิกเซลเดิม $f$ เป็นค่าใหม่ $g$",
-  "tex": [
-   "g=\\operatorname{saturate}(\\textcolor{teal}{\\alpha}f+\\textcolor{orange}{\\beta})",
-   "g=255\\,(f/255)^{\\textcolor{purple}{\\gamma}}"
-  ],
-  "parts": [
-   [
-    "teal",
-    "\\alpha",
-    "Contrast",
-    "คูณเพื่อยืดหรือหดช่วงค่า"
-   ],
-   [
-    "orange",
-    "\\beta",
-    "ความสว่าง",
-    "บวกเพื่อเลื่อนทุกค่าเท่ากัน"
-   ],
-   [
-    "purple",
-    "\\gamma",
-    "ความโค้ง",
-    "น้อยกว่า 1 ยกเงาให้สว่าง มากกว่า 1 กดให้มืด"
-   ]
-  ],
-  "src": "NB03 C23,C26"
- },
- {
-  "type": "explain",
-  "title": "α ยืดหรือหด contrast ส่วน β เลื่อนความสว่างทั้งภาพ",
-  "img": "ch03_brightness_contrast",
-  "steps": [
-   "**วัดต้นฉบับ** ความสว่างเฉลี่ย {{ch03.bc_a1p0_b0_mean}} ส่วนเบี่ยงเบนมาตรฐาน {{ch03.bc_a1p0_b0_std}}",
-   "**เพิ่มความสว่าง** เมื่อ β = +60 ค่าเฉลี่ยเพิ่มเป็น {{ch03.bc_a1p0_b60_mean}}",
-   "**เปลี่ยนการกระจาย** เมื่อ α = 1.5 ส่วนเบี่ยงเบนมาตรฐานเป็น {{ch03.bc_a1p5_b0_std}} เมื่อลด α เป็น 0.5 ได้ {{ch03.bc_a0p5_b0_std}}"
-  ],
-  "src": "NB03 C23,C24"
- },
- {
-  "type": "explain",
-  "title": "Gamma ต่ำกว่า 1 ทำให้เงาสว่าง และตารางค่าช่วยลดเวลาคำนวณ",
-  "img": "ch03_gamma",
-  "steps": [
-   "**อ่านเส้นโค้ง** เมื่อ γ = 0.5 เงาสว่างขึ้น ค่าเฉลี่ยในเงาจาก {{ch03.shadow_mean_original}} เป็น {{ch03.gamma_0p5_shadow_mean}}",
-   "**เพิ่มเลขชี้กำลัง** เมื่อ γ = 2 ค่าเฉลี่ยของบริเวณเงาเดิมลดเหลือ {{ch03.gamma_2p0_shadow_mean}}",
-   "**เปิดตารางแทนยกกำลัง** `cv2.LUT` ใช้ {{ch03.ms_gamma_lut}} ms เทียบกับ {{ch03.ms_gamma_pow}} ms เร็วขึ้น {{ch03.lut_speedup}} เท่า"
-  ],
-  "src": "NB03 C26,C27,C29"
- },
- {
-  "type": "explain",
-  "title": "`cv2.normalize` ยืดช่วงความสว่างที่แคบให้เต็ม 0–255",
-  "img": "ch03_normalize",
-  "steps": [
-   "**วัดภาพช่วงแคบ** ค่าต่ำสุดถึงสูงสุดคือ {{ch03.low_min}}–{{ch03.low_max}} ส่วนเบี่ยงเบนมาตรฐาน {{ch03.low_std}}",
-   "**ยืดปลายทั้งสอง** ได้ช่วง {{ch03.norm_min}}–{{ch03.norm_max}} ส่วนเบี่ยงเบนมาตรฐานเพิ่มเป็น {{ch03.norm_std}}",
-   "**เทียบกับต้นฉบับ** Peak Signal-to-Noise Ratio (PSNR) เพิ่มจาก {{ch03.psnr_low}} เป็น {{ch03.psnr_normalized}} dB"
-  ],
-  "post": "เมื่อยืดไปที่ 0–255 แต่ละพิกเซลแปลงตาม $g=(f-f_{\\min})\\,255/(f_{\\max}-f_{\\min})$",
-  "src": "NB03 C31,C32"
- },
- {
-  "type": "explain",
-  "title": "`cv2.addWeighted` ผสมภาพขนาดเท่ากันตามน้ำหนักของแต่ละภาพ",
-  "img": "ch03_blend",
-  "steps": [
-   "**เตรียมภาพคู่** ใช้ขนาดและชนิดข้อมูลเดียวกันแล้วคำนวณ $\\mathrm{dst}=\\operatorname{saturate}(\\alpha\\,\\mathrm{src1}+\\beta\\,\\mathrm{src2}+\\gamma)$",
-   "**ตรวจภาพผสม** เมื่อให้น้ำหนักครึ่งต่อครึ่ง ผลต่างสูงสุดจากการคำนวณเองคือ {{ch03.blend_vs_manual_maxdiff}}",
-   "**เพิ่มน้ำหนักภาพแรก** ที่ 0.25, 0.5 และ 0.75 วัด PSNR เทียบภาพแรกได้ {{ch03.blend_a25_psnr_to_taj}}, {{ch03.blend_a50_psnr_to_taj}} และ {{ch03.blend_a75_psnr_to_taj}} dB"
-  ],
-  "src": "NB03 C34,C35,C42"
- },
- {
-  "type": "code",
-  "title": "ปรับโทนภาพด้วยตาราง gamma ยืดช่วงค่า แล้วผสมภาพตามน้ำหนัก",
-  "code": "def adjust(im, alpha, beta):\n   # g = alpha*f + beta แบบอิ่มตัว ใช้ได้กับ beta ติดลบ\n   return np.clip(im.astype(np.float32) * alpha + beta, 0, 255).round().astype(np.uint8)\n\ndef gamma_lut(gamma):\n    return np.clip(np.round(\n        255.0 * (np.arange(256) / 255.0) ** gamma), 0, 255).astype(np.uint8)\n\ngammas = [0.5, 1.0, 2.0]\nfor i, gm in enumerate(gammas):\n    o = cv2.LUT(coffee, gamma_lut(gm))\ngray_c = cv2.cvtColor(coffee, cv2.COLOR_BGR2GRAY)\nlow = adjust(gray_c, 0.3, 90)\nstretched = cv2.normalize(low, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U)\nweights = [0.0, 0.25, 0.5, 0.75, 1.0]\nblends = []\nfor al in weights:\n    blends.append(cv2.addWeighted(img, al, coffee_crop, 1 - al, 0))\ndark_bad = cv2.convertScaleAbs(gray_c, alpha=1, beta=-120)\ndark_ok = adjust(gray_c, 1, -120)",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimg = cv2.imread(os.path.join(IMG, \"Taj_Mahal.jpg\"))\ncoffee = cv2.imread(os.path.join(IMG, \"coffee_view.jpeg\"))\nif img is None or coffee is None:\n    raise FileNotFoundError(\"อ่านภาพไม่สำเร็จ ตรวจสอบตัวแปร IMG\")\nh, w = img.shape[:2]\ncy, cx = 250, 82\ncoffee_crop = coffee[cy:cy + h, cx:cx + w]\n\ndef adjust(im, alpha, beta):\n    # g = alpha*f + beta แบบอิ่มตัว ใช้ได้กับ beta ติดลบ\n    return np.clip(im.astype(np.float32) * alpha + beta, 0, 255).round().astype(np.uint8)\n\ndef gamma_lut(gamma):\n    return np.clip(np.round(255.0 * (np.arange(256) / 255.0) ** gamma), 0, 255).astype(np.uint8)\n\ngammas = [0.5, 1.0, 2.0]\nfor i, gm in enumerate(gammas):\n    o = cv2.LUT(coffee, gamma_lut(gm))\ngray_c = cv2.cvtColor(coffee, cv2.COLOR_BGR2GRAY)\nlow = adjust(gray_c, 0.3, 90)\nstretched = cv2.normalize(low, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U)\nweights = [0.0, 0.25, 0.5, 0.75, 1.0]\nblends = []\nfor al in weights:\n    blends.append(cv2.addWeighted(img, al, coffee_crop, 1 - al, 0))\ndark_bad = cv2.convertScaleAbs(gray_c, alpha=1, beta=-120)\ndark_ok = adjust(gray_c, 1, -120)\n\nv = np.array([[10, 40, 200]], np.uint8)\nn_wrong = int(np.sum(dark_bad != dark_ok))\nprint(\"10 - 50:\", int(cv2.convertScaleAbs(v, alpha=1, beta=-50)[0, 0]))\nprint(f\"พิกเซลที่ผิดเมื่อ beta=-120: {100 * n_wrong / gray_c.size:.1f}%\")",
-  "post": "`cv2.convertScaleAbs` ให้ค่าสัมบูรณ์ เมื่อพิกเซลเป็น 10 และ β = −50 จึงได้ {{ch03.convertscaleabs_10_minus_50}} และเมื่อ β = −120 พิกเซลผิด {{ch03.convertscaleabs_wrong_pct}}%",
-  "src": "NB03 C02,C03,C24,C27,C32,C35,C40"
- }
+  {
+    "type": "explain",
+    "sec": "3.2",
+    "title": "ทำไมระบายสีดำบนภาพที่ตัดแล้วท้องฟ้าในภาพเต็มจึงเปลี่ยน?",
+    "img": "ch03_view_vs_copy",
+    "steps": [
+      "เทียบภาพเต็มสองแผงตรงท้องฟ้าซ้ายบน ทั้งสองกรณีเลือกช่วงแถวและคอลัมน์เดียวกัน การเลือกช่วงแบบนี้เรียกว่า slice",
+      "ดู After editing the view ทางซ้าย ส่วนที่ตัดด้วย slice เป็น view ซึ่งใช้ข้อมูลร่วมกับภาพเต็ม เมื่อเขียนศูนย์ทุกช่องสี ภาพเต็มจึงมีสี่เหลี่ยมดำ",
+      "ดู After editing the copy ทางขวา เมื่อเขียนศูนย์ลงในสำเนาที่สร้างด้วย `.copy()` ตำแหน่งเดียวกันในภาพเต็มยังเห็นเมฆ"
+    ],
+    "post": "ในโน้ตบุ๊ก `view = original[50:250, 50:250]` ใช้ข้อมูลร่วมกับภาพเต็ม ส่วน `independent = view.copy()` จองข้อมูลชุดใหม่ จึงแก้สำเนาได้โดยภาพเต็มยังเหมือนเดิม"
+  },
+  {
+    "type": "explain",
+    "sec": "3.3",
+    "title": "การเลือก ROI ด้วย slice ใช้ได้ทั้งตัดภาพและแก้เฉพาะบริเวณ",
+    "img": "ch03_crop_roi",
+    "steps": [
+      "กรอบเหลืองทางซ้ายคือบริเวณที่สนใจ (region of interest หรือ ROI) ใช้ `taj[{{ch03.crop_start_row}}:{{ch03.crop_end_row}}, {{ch03.crop_start_col}}:{{ch03.crop_end_col}}]` เลือกแถวก่อนคอลัมน์",
+      "เทียบกรอบเหลืองกับ Central crop ตรงกลาง ภาพที่ตัดเก็บส่วนของโดมและซุ้มประตูภายในกรอบไว้",
+      "ดู Inverted doorway ทางขวา คราวนี้เลือกเฉพาะสี่เหลี่ยมตรงซุ้มประตู แล้วกลับค่าแต่ละช่องสีด้วย 255 ลบค่าเดิม"
+    ],
+    "post": "ภาพขวากลับสีในซุ้มประตูด้วย `roi[:] = invert(roi)` หัวข้อ 3.1 เรื่อง index และ 3.4 เรื่องแยกและรวมช่องสี ให้อ่านและรันเองในโน้ตบุ๊ก",
+    "run": "3.2–3.3"
+  },
+  {
+    "type": "explain",
+    "sec": "3.5",
+    "title": "เมื่อบวก 10 ให้พิกเซลที่มีค่า 250 ผลจะไปอยู่ปลายใดของช่วง?",
+    "img": "f03_wrap_vs_saturate",
+    "steps": [
+      "อ่านค่าตั้งต้น 250 ทางขวาของทั้งสองแถว แล้วดูว่าปลายลูกศรชี้ไปที่ค่าใดหลังบวก 10",
+      "แถว NumPy มีป้าย “วนกลับ” ผลบวก 260 เกินช่วง uint8 จึงเก็บเศษจากการหารด้วย 256 ได้ {{ch03.np_250_plus_10}} ใกล้ปลายซ้าย",
+      "แถว OpenCV มีป้าย “อิ่มตัว” ลูกศรหยุดที่ขอบบน เพราะ `cv2.add` จำกัดผลไว้ที่ {{ch03.cv_250_plus_10}}"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "3.5",
+    "title": "การวนค่ากลับทำให้ท้องฟ้าเปลี่ยนสีเมื่อบวกความสว่าง",
+    "img": "ch03_overflow",
+    "steps": [
+      "อ่านสี่แผงจากซ้าย NumPy +100 ทำให้ท้องฟ้าบางส่วนกลายเป็นสีแดงหรือเหลือง เพราะบางช่องสีบวกแล้ววนกลับไปค่าต่ำ",
+      "เทียบ OpenCV +100 ในแผงที่สอง การจำกัดค่าที่ขอบบนทำให้ท้องฟ้าและโดมสว่างจนเกือบขาว",
+      "เทียบคู่ขวา NumPy -100 มีปื้นสีน้ำเงินตามซุ้มประตูเพราะบางช่องลบแล้ววนไปค่าสูง ส่วน OpenCV -100 จำกัดค่าต่ำสุดที่ศูนย์ ซุ้มประตูจึงมืดลง"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "3.6",
+    "img": "ch03_brightness_contrast",
+    "title": "การบวกเลื่อนความสว่าง ส่วนการคูณเปลี่ยนระยะห่างระหว่างระดับ",
+    "steps": [
+      "แผงซ้ายบนคือภาพเดิม สูตร (3.4) ให้ g = round(clip(αf + β, 0, 255)) โดยจำกัดค่าใหม่ให้อยู่ในช่วง 0–255 แล้วปัดเป็นจำนวนเต็ม",
+      "เมื่อ α = 1 แถวบนตรงกลางบวก β = 60 โต๊ะสว่างขึ้น ส่วนแผงขวาลบ 60 โต๊ะมืดลง",
+      "แถวล่างซ้าย α = 0.5 บีบระดับให้ใกล้กัน ตรงกลาง α = 1.5 ขยายความต่างจนท้องฟ้าบางส่วนเป็นสีขาว และแผงขวาลด β ลงเพื่อให้เงาเข้มขึ้น"
+    ],
+    "post": "ลองแทน α = 1.5 และ β = 20 ในสูตร ค่าเข้า 100 ได้ 170 ส่วนค่าเข้า 200 ให้ 320 ก่อนจำกัดช่วง จึงเก็บเป็น 255"
+  },
+  {
+    "type": "explain",
+    "sec": "3.7",
+    "title": "เราจะเปิดรายละเอียดในเงาด้วยเส้นโค้งแบบใด?",
+    "img": "ch03_gamma",
+    "steps": [
+      "อ่านสี่แผงจากซ้าย กราฟ Gamma curves ใช้เลขชี้กำลัง gamma กำหนดเส้นที่แปลงระดับเข้า (แกนนอน) เป็นระดับออก (แกนตั้ง)",
+      "ตามเส้นสีน้ำเงินเหนือเส้นทแยงไปเทียบภาพ Gamma = 0.5 ถัดจากกราฟ ระดับต่ำถูกยกขึ้น จึงเห็นรายละเอียดที่ถ้วยและเงาบนโต๊ะชัดขึ้น",
+      "เทียบ Gamma = 1.0 ซึ่งคงระดับเดิม กับ Gamma = 2.0 ทางขวาสุด เส้นสีเขียวอยู่ใต้เส้นทแยง เงาถ้วยจึงเข้มขึ้น"
+    ],
+    "post": "ตารางแทนค่า (lookup table หรือ LUT) เก็บผลจากเส้นโค้งไว้ล่วงหน้า `cv2.LUT` ใช้ค่าช่องสีเดิมเป็น index อ่านค่าใหม่",
+    "run": "3.5–3.7"
+  },
+  {
+    "type": "explain",
+    "sec": "3.9",
+    "title": "เมื่อเพิ่มน้ำหนักทัชมาฮาล ภาพโต๊ะกาแฟค่อย ๆ จางลง",
+    "img": "ch03_blend",
+    "steps": [
+      "แผงซ้ายน้ำหนักทัชมาฮาลเป็น 0 จึงเห็นเฉพาะโต๊ะกาแฟที่ตัดให้พอดีกับภาพทัชมาฮาล",
+      "แผงกลางให้น้ำหนักภาพละครึ่ง เห็นยอดโดมทับภูเขาและขอบแก้วกาแฟที่ขอบล่างของภาพ",
+      "แผงขวาน้ำหนักทัชมาฮาลเป็น 1 สีของทุกพิกเซลมาจากภาพทัชมาฮาล"
+    ],
+    "post": "สูตร (3.8) ผสมแต่ละช่องด้วย w₁f₁ + w₂f₂ + c แล้วจำกัดช่วงและปัดเป็นจำนวนเต็ม เมื่อใช้ `cv2.addWeighted(taj, w1, coffee_crop, w2, 0)` จะได้ w₂ = 1 − w₁ จากลูปและ c = 0 หัวข้อ 3.8 ให้อ่านและรันเองในโน้ตบุ๊ก",
+    "run": "3.9"
+  }
 ]

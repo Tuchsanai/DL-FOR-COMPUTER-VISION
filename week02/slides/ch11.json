@@ -1,131 +1,117 @@
 [
   {
     "type": "explain",
-    "title": "ขอบอยู่ตรงที่ความสว่างเปลี่ยนเร็ว จึงเห็นยอดในกราฟอนุพันธ์",
-    "src": "NB11 C03,C04",
+    "sec": "11.1",
+    "title": "เราหาตำแหน่งผนังบ้านได้จากความสว่างเพียงแถวเดียว",
     "img": "ch11_intensity_profile",
     "steps": [
-      "**ตามเส้นสีแดง** อ่านค่าความสว่างของภาพบ้านทีละคอลัมน์ตามแนวแถวที่ {{ch11.profile_row}}",
-      "**หาผลต่าง** ลบค่าพิกเซลติดกัน ได้อนุพันธ์ตั้งแต่ {{ch11.profile_min_deriv}} ถึง {{ch11.profile_max_deriv}} เครื่องหมายบอกว่ามืดลงหรือสว่างขึ้น",
-      "**นับยอดกราฟ** ที่มีขนาดเกินเกณฑ์บนเส้นประ พบขอบชัด {{ch11.profile_n_edge_columns}} ตำแหน่ง"
-    ],
-    "post": "ผลต่างไปข้างหน้าประมาณอนุพันธ์ได้ด้วย $f'(x)\\approx f(x+1)-f(x)$"
+      "แผงบน House detail and scan line at row {{ch11.profile_row}} แสดงเส้นแดงที่ตัดผ่านผนังบ้านทั้งซ้ายและขวา",
+      "ไล่กราฟ Intensity ในแผงกลางจากซ้ายไปขวา ความสว่างลดฮวบเมื่อเข้าสู่เส้นผนัง แล้วกลับสูงขึ้นเมื่อพ้นเส้น",
+      "แผงล่าง Difference นำความสว่างของพิกเซลถัดไปลบค่าปัจจุบัน ที่ผนังแต่ละด้านจึงเห็นยอดลบตอนเข้าผนังและยอดบวกตอนออก"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "11.1",
+    "title": "รอยต่อจากมืดไปสว่างให้ยอดอนุพันธ์ตรงช่วงที่ชันที่สุด",
+    "img": "f15_edge_derivative",
+    "steps": [
+      "อ่านจากแถบ “ภาพ” ด้านบน ฝั่งซ้ายมืด ฝั่งขวาสว่าง เส้นประระบุตำแหน่งขอบที่รอยต่อ",
+      "แถวกลาง “ความสว่าง” แสดงค่าที่อ่านตามแถบ กราฟเกือบราบที่ปลายทั้งสองด้านและชันที่สุดตรงเส้นประ",
+      "แถวล่าง “อนุพันธ์” บอกอัตราการเปลี่ยนความสว่างตามตำแหน่ง ยอดอยู่ตรงขอบ ส่วนช่วงที่ความสว่างคงที่มีอนุพันธ์ใกล้ศูนย์"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "11.2",
+    "title": "Sobel แยกการเปลี่ยนความสว่างตามแนวนอนและแนวตั้ง",
+    "img": "ch11_sobel_xy",
+    "steps": [
+      "เริ่มที่คอลัมน์ซ้ายของภาพสองแถวสี่คอลัมน์ house ด้านบนมีผนังกับฐานบ้าน ส่วน taj ด้านล่างมีเสากับแถบใต้โดม",
+      "คอลัมน์ |Gx| เป็นขอบสว่างบนพื้นดำ cv2.Sobel ขนาด 3×3 หาผลต่างของคอลัมน์ขวากับซ้าย โดยถ่วงแถวกลางเป็นสองเท่า ผนังตั้งจึงเด่น",
+      "คอลัมน์ |Gy| วัดจากบนลงล่าง ฐานบ้านและแถบใต้โดมจึงสว่างเด่น ส่วน Magnitude ขวาสุดรวมผลทั้งสองแกนเป็นความแรงของขอบ"
+    ]
   },
   {
     "type": "equation",
-    "title": "Gradient บอกทั้งความแรงของขอบและทิศที่ตั้งฉากกับขอบ",
-    "src": "NB11 C06,C07,C09,C12",
-    "lead": "Sobel หาอนุพันธ์ตามแกนหนึ่ง และเฉลี่ยแบบถ่วงน้ำหนัก 1–2–1 ตามแกนที่ตั้งฉาก",
+    "sec": "11.2",
+    "title": "เมื่อรวมอนุพันธ์สองแกน เราหาได้ทั้งความแรงและทิศที่ภาพสว่างขึ้น",
+    "lead": "ให้ Gx และ Gy เป็นผล Sobel ที่ยังมีเครื่องหมาย ตามแกน x ที่ชี้ขวาและแกน y ที่ชี้ลง เวกเตอร์ของคู่นี้เรียกว่า gradient",
     "tex": [
-      "\\lVert\\nabla f\\rVert=\\sqrt{\\textcolor{teal}{G_x}^2+\\textcolor{orange}{G_y}^2}",
-      "\\textcolor{purple}{\\theta}=\\operatorname{atan2}(\\textcolor{orange}{G_y},\\textcolor{teal}{G_x})"
+      "{\\rule[-.95em]{0pt}{1.95em}M=\\sqrt{G_x^2+G_y^2}}",
+      "{\\rule[-.8em]{0pt}{1.5em}\\theta=\\operatorname{atan2}(G_y,G_x)}\\tag{11.3}"
     ],
     "parts": [
       [
         "teal",
-        "G_x",
-        "การเปลี่ยนตามแนวนอน",
-        "มีขนาดมากเมื่อข้ามขอบแนวตั้ง"
+        "M",
+        "ความแรงของการเปลี่ยนความสว่าง",
+        "ความยาวของเวกเตอร์ (Gx, Gy) มีค่าไม่ติดลบ แม้องค์ประกอบจะติดลบ"
       ],
       [
-        "orange",
-        "G_y",
-        "การเปลี่ยนตามแนวตั้ง",
-        "มีขนาดมากเมื่อข้ามขอบแนวนอน"
-      ],
-      [
-        "purple",
+        "navy",
         "\\theta",
-        "ทิศของ gradient",
-        "ชี้ตั้งฉากกับเส้นขอบไปทางที่สว่างขึ้น"
+        "ทิศที่ความสว่างเพิ่มเร็วที่สุด",
+        "แกน x ชี้ขวา แกน y ชี้ลง มุมบวกจึงหมุนตามเข็มนาฬิกาบนจอ atan2 ใช้เครื่องหมายทั้งสองแกนเพื่อแยกทิศ ที่ขอบชัด เวกเตอร์ชี้ตั้งฉากกับขอบ"
       ]
     ],
-    "post": "ตัวอย่างหน้าต่าง 3×3 ให้ $G_x=$ {{ch11.worked_gx_manual}} เมื่อคำนวณด้วยมือ และ {{ch11.worked_gx_cv}} เมื่อใช้ `cv2.Sobel`"
+    "post": "เมื่อทุกแถวเป็น [10, 10, 200] จะได้ Gx = {{ch11.worked_gx_cv}}, Gy = {{ch11.worked_gy_cv}} ขนาดจึงเท่ากับ {{ch11.worked_gx_cv}} และภาพสว่างขึ้นไปทางขวา"
   },
   {
     "type": "explain",
-    "title": "Sobel แยกขอบตั้งกับขอบนอน แล้วรวมความแรงของขอบทั้งสองแกน",
-    "src": "NB11 C09,C10,C13",
-    "img": "ch11_sobel_xy",
-    "steps": [
-      "**ดูแนวตั้ง** ภาพ $|G_x|$ เน้นเส้นตั้งบนผนังบ้าน พบพิกเซลขอบแรง {{ch11.house_n_strong_gx:,d}} พิกเซล",
-      "**ดูแนวนอน** ภาพ $|G_y|$ เน้นเส้นนอน พบขอบแรง {{ch11.house_n_strong_gy:,d}} พิกเซล ขนาดรวมสองแกนให้ {{ch11.house_n_strong_mag:,d}} พิกเซล",
-      "**ตรวจทิศบนผนัง** พิกเซลขอบแรง {{ch11.wall_pct_near_0_180}}% มีทิศ gradient ใกล้ 0° หรือ 180° จึงเป็นแนวขอบเกือบตั้ง"
-    ]
-  },
-  {
-    "type": "code",
-    "title": "Sobel, Scharr และ Laplacian ต้องเก็บค่าอนุพันธ์ติดลบได้",
-    "src": "NB11 C02,C04,C07,C10,C13,C19,C22,C24,C42",
-    "code": "def sobel_parts(gray, ksize=3):\n    gx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=ksize)\n    gy = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=ksize)\n    mag = cv2.magnitude(gx, gy)\n    return gx, gy, mag\ngx, gy, mag = sobel_parts(house_gray)\nang = cv2.phase(gx, gy, angleInDegrees=True)                     # 0..360 องศา\nax8 = cv2.convertScaleAbs(cv2.Sobel(taj_gray, cv2.CV_64F, 1, 0))\nmethods = {\n    \"Sobel ksize=3\": (cv2.Sobel(rings, cv2.CV_64F, 1, 0, ksize=3),\n                      cv2.Sobel(rings, cv2.CV_64F, 0, 1, ksize=3)),\n    \"Sobel ksize=5\": (cv2.Sobel(rings, cv2.CV_64F, 1, 0, ksize=5),\n                      cv2.Sobel(rings, cv2.CV_64F, 0, 1, ksize=5)),\n    \"Scharr\":        (cv2.Scharr(rings, cv2.CV_64F, 1, 0),\n                      cv2.Scharr(rings, cv2.CV_64F, 0, 1)),\n}\nlap_cv = cv2.Laplacian(taj_gray, cv2.CV_64F, ksize=1)\n# คูณ 8 ให้สว่างพอดูได้ (LoG มีค่าเล็กกว่า)\nlog_n = np.abs(cv2.Laplacian(cv2.GaussianBlur(noisy, (0, 0), 2), cv2.CV_64F)) * 8",
-    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nrng = np.random.default_rng(0)\n\nhouse = load(\"house.jpg\")\nhouse_gray = cv2.cvtColor(house, cv2.COLOR_BGR2GRAY)\n\ntaj = load(\"Taj_Mahal.jpg\")\ntaj_gray = cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY)\n\ndef sobel_parts(gray, ksize=3):\n    gx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=ksize)\n    gy = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=ksize)\n    mag = cv2.magnitude(gx, gy)\n    return gx, gy, mag\n\ngx, gy, mag = sobel_parts(house_gray)\nang = cv2.phase(gx, gy, angleInDegrees=True)                     # 0..360 องศา\n\nax8 = cv2.convertScaleAbs(cv2.Sobel(taj_gray, cv2.CV_64F, 1, 0))\n\nN = 301\nyy, xx = np.mgrid[0:N, 0:N]\ncx = cy = 150.0\nr = np.hypot(xx - cx, yy - cy)\nrings = 127 + 100 * np.cos(2 * np.pi * r / 8)          # วงแหวนที่มีคาบ 8 พิกเซล\n\nmethods = {\n    \"Sobel ksize=3\": (cv2.Sobel(rings, cv2.CV_64F, 1, 0, ksize=3),\n                      cv2.Sobel(rings, cv2.CV_64F, 0, 1, ksize=3)),\n    \"Sobel ksize=5\": (cv2.Sobel(rings, cv2.CV_64F, 1, 0, ksize=5),\n                      cv2.Sobel(rings, cv2.CV_64F, 0, 1, ksize=5)),\n    \"Scharr\":        (cv2.Scharr(rings, cv2.CV_64F, 1, 0),\n                      cv2.Scharr(rings, cv2.CV_64F, 0, 1)),\n}\n\nlap_cv = cv2.Laplacian(taj_gray, cv2.CV_64F, ksize=1)\n\nSIGMA_N = 10.0\nclean = taj_gray.astype(np.float64)\nnoisy = clean + rng.normal(0, SIGMA_N, clean.shape)      # เก็บเป็น float เพื่อไม่ให้ค่าถูกตัดที่ 0 และ 255\nlap_c = np.abs(cv2.Laplacian(clean, cv2.CV_64F))\nlap_n = np.abs(cv2.Laplacian(noisy, cv2.CV_64F))\n\n# คูณ 8 ให้สว่างพอดูได้ (LoG มีค่าเล็กกว่า)\nlog_n = np.abs(cv2.Laplacian(cv2.GaussianBlur(noisy, (0, 0), 2), cv2.CV_64F)) * 8\n\ngx64 = cv2.Sobel(house_gray, cv2.CV_64F, 1, 0, ksize=3)\ngx8 = cv2.Sobel(house_gray, cv2.CV_8U, 1, 0, ksize=3)\nn64 = int((np.abs(gx64) > 100).sum())\nn8 = int((gx8 > 100).sum())\nprint(f\"1) |Gx|>100: CV_64F = {n64} px, CV_8U = {n8} px  -> หายไป {100 * (1 - n8 / n64):.1f}%\")",
-    "post": "เมื่อใช้ `CV_8U` ค่าลบถูกตัด พิกเซลขอบแรงตามแกน $x$ บนภาพบ้านหายไป {{ch11.pitfall_cv8u_lost_pct}}%"
-  },
-  {
-    "type": "explain",
-    "title": "Scharr วัดทิศของขอบวงแหวนแม่นกว่า Sobel 3×3",
-    "src": "NB11 C18,C19",
-    "img": "ch11_scharr_accuracy",
-    "steps": [
-      "**ตั้งทิศอ้างอิง** วงแหวนมี gradient ตามแนวรัศมี จึงเทียบมุมที่วัดได้กับทิศจริงทุกแนว",
-      "**วัดด้วย Sobel** kernel 3×3 ใช้น้ำหนัก 1–2–1 มีความคลาดของมุมเฉลี่ย {{ch11.ring_err_sobel3_mean}}°",
-      "**เปลี่ยนเป็น Scharr** น้ำหนัก 3–10–3 ลดความคลาดเหลือ {{ch11.ring_err_scharr_mean}}° ต่ำกว่า Sobel {{ch11.ring_sobel3_over_scharr}} เท่า"
-    ]
-  },
-  {
-    "type": "explain",
-    "title": "Laplacian ขยายสัญญาณรบกวน การเบลอก่อนช่วยให้เห็นขอบชัดขึ้น",
-    "src": "NB11 C21,C22,C23,C24",
+    "sec": "11.3–11.4",
+    "title": "Laplacian เน้นทั้งขอบและสัญญาณรบกวน การเบลอก่อนช่วยลดจุดรบกวน",
     "img": "ch11_laplacian_noise",
     "steps": [
-      "**เริ่มจากภาพสะอาด** Laplacian เน้นขอบและรายละเอียดเล็กของโดม",
-      "**เติมสัญญาณรบกวน** Sobel ขยายสัญญาณรบกวน {{ch11.noise_gain_sobel}} เท่า ส่วน Laplacian ขยาย {{ch11.noise_gain_laplacian}} เท่า",
-      "**เบลอแล้วหาอนุพันธ์** Laplacian of Gaussian เหลืออัตราขยาย {{ch11.noise_gain_log}} เท่า จุดรบกวนจึงจางลง"
+      "ซ้ายเป็นขนาดของผล cv2.Laplacian บนภาพเดิม อนุพันธ์อันดับสองนี้วัดการเปลี่ยนของความชัน จึงเห็นเส้นโค้งของโดม",
+      "ตรงกลางเป็นบริเวณเดิมหลังเติม Gaussian noise ท้องฟ้ามีจุดสว่างกระจาย อัตราขยายสัญญาณรบกวนที่วัดทั้งภาพเท่ากับ {{ch11.noise_gain_laplacian:.2f}}",
+      "ขวาเป็น Laplacian of Gaussian (LoG) ใช้ cv2.GaussianBlur ก่อนหา Laplacian อัตราขยายเหลือ {{ch11.noise_gain_log:.3f}} เฉพาะตอนแสดงผลคูณ LoG ด้วย 8 และใช้สเกลเดียวกันทั้งสามแผง"
     ],
-    "post": "$\\nabla^2f=\\partial^2 f/\\partial x^2+\\partial^2 f/\\partial y^2$ ส่วนอัตราขยายสัญญาณรบกวนของ kernel คือ $\\sqrt{\\sum K_{ij}^2}$"
+    "post": "ส่วนการวัดทิศด้วยอนุพันธ์อันดับหนึ่งบนวงแหวนใน 11.3 ได้มุมคลาดเฉลี่ย {{ch11.ring_err_sobel3_mean:.3f}}° ด้วย Sobel 3×3 และ {{ch11.ring_err_scharr_mean:.3f}}° ด้วย cv2.Scharr",
+    "run": "11.1–11.4"
   },
   {
     "type": "explain",
-    "title": "Canny ทำให้แนวขอบบางลงเหลือหนึ่งพิกเซลในสี่ขั้น",
-    "src": "NB11 C26,C27",
-    "img": "ch11_canny_steps",
+    "sec": "11.5",
+    "title": "Canny คัดแถบขอบให้บางแล้วตามเส้นด้วยเกณฑ์สองค่า",
+    "img": "f16_canny_steps",
     "steps": [
-      "**ลดสัญญาณรบกวน** เบลอด้วย `cv2.GaussianBlur(taj_gray, (5, 5), 1.4)`",
-      "**หาขนาดและทิศ** Sobel วัด gradient ของภาพที่เบลอแล้ว เพื่อหาทิศที่ความสว่างเปลี่ยนเร็วที่สุด",
-      "**คัดยอดตามทิศ** Non-Maximum Suppression เก็บยอดของ gradient เหลือ {{ch11.canny_steps_n_nms:,d}} พิกเซล",
-      "**เชื่อมขอบอ่อน** threshold {{ch11.canny_steps_low}}/{{ch11.canny_steps_high}} ให้ขอบแรง {{ch11.canny_steps_n_strong:,d}} และขอบอ่อน {{ch11.canny_steps_n_weak:,d}} พิกเซล เก็บขอบอ่อนที่เชื่อมถึงขอบแรง {{ch11.canny_steps_weak_kept_pct}}%"
-    ],
-    "post": "เทียบแนวขอบที่เขียนเองกับ `cv2.Canny` ได้ Intersection over Union (IoU) {{ch11.canny_steps_iou}}"
-  },
-  {
-    "type": "code",
-    "title": "เบลอก่อนเรียก `cv2.Canny` แล้วเลือก threshold ต่ำและสูงจากภาพ",
-    "src": "NB11 C02,C07,C30,C33,C36",
-    "code": "blur_taj = cv2.GaussianBlur(taj_gray, (5, 5), 0)\nlows, highs = [25, 50, 100], [100, 200, 300]\nfor i, hi in enumerate(highs):\n    for j, lo in enumerate(lows):\n        e = cv2.Canny(blur_taj, lo, hi)\n        n = int(cv2.countNonZero(e))\n\nv = float(np.median(blur_taj))\nmed_low, med_high = int(max(0, 0.67 * v)), int(min(255, 1.33 * v))\notsu_t, _ = cv2.threshold(blur_taj, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\notsu_low, otsu_high = int(otsu_t // 2), int(otsu_t)\ne_med = cv2.Canny(blur_taj, med_low, med_high)\ne_otsu = cv2.Canny(blur_taj, otsu_low, otsu_high)\ne_l1 = cv2.Canny(blur_taj, 50, 150, L2gradient=False)\ne_l2 = cv2.Canny(blur_taj, 50, 150, L2gradient=True)",
-    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\ntaj = load(\"Taj_Mahal.jpg\")\ntaj_gray = cv2.cvtColor(taj, cv2.COLOR_BGR2GRAY)\n\nblur_taj = cv2.GaussianBlur(taj_gray, (5, 5), 0)\nlows, highs = [25, 50, 100], [100, 200, 300]\nfor i, hi in enumerate(highs):\n    for j, lo in enumerate(lows):\n        e = cv2.Canny(blur_taj, lo, hi)\n        n = int(cv2.countNonZero(e))\n\nv = float(np.median(blur_taj))\nmed_low, med_high = int(max(0, 0.67 * v)), int(min(255, 1.33 * v))\notsu_t, _ = cv2.threshold(blur_taj, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\notsu_low, otsu_high = int(otsu_t // 2), int(otsu_t)\ne_med = cv2.Canny(blur_taj, med_low, med_high)\ne_otsu = cv2.Canny(blur_taj, otsu_low, otsu_high)\ne_l1 = cv2.Canny(blur_taj, 50, 150, L2gradient=False)\ne_l2 = cv2.Canny(blur_taj, 50, 150, L2gradient=True)\nprint(f\"median = {v:.0f} -> low={med_low}, high={med_high}: {cv2.countNonZero(e_med)} px\")\nprint(f\"Otsu   = {otsu_t:.0f} -> low={otsu_low}, high={otsu_high}: {cv2.countNonZero(e_otsu)} px\")\nprint(f\"L2gradient=False: {cv2.countNonZero(e_l1)} px   L2gradient=True: {cv2.countNonZero(e_l2)} px\")\n\nprint(f\"threshold ต่ำ/สูง: median {med_low}/{med_high} | Otsu {otsu_low}/{otsu_high}\")",
-    "post": "กฎค่ามัธยฐานให้ threshold ต่ำ/สูง {{ch11.auto_median_low}}/{{ch11.auto_median_high}} ส่วนกฎ Otsu ให้ {{ch11.auto_otsu_low}}/{{ch11.auto_otsu_high}}"
-  },
-  {
-    "type": "explain",
-    "title": "เพิ่ม threshold ของ Canny แล้วขอบที่ผ่านเกณฑ์เหลือน้อยลง",
-    "src": "NB11 C29,C30",
-    "img": "ch11_canny_grid",
-    "steps": [
-      "**อ่านตารางภาพ** จากซ้ายไปขวา threshold ต่ำเพิ่มขึ้น จากบนลงล่าง threshold สูงเพิ่มขึ้น",
-      "**ดูมุมซ้ายบน** คู่ 25/100 เก็บรายละเอียดลายบนโดมมากที่สุด ได้ขอบ {{ch11.canny_l25_h100:,d}} พิกเซล",
-      "**ดูมุมขวาล่าง** คู่ 100/300 เหลือขอบ {{ch11.canny_l100_h300:,d}} พิกเซล จำนวนขอบต่างจากคู่ 25/100 ถึง {{ch11.canny_grid_max_over_min}} เท่า"
+      "ภาพบ้านซ้ายสุด “เบลอลด noise” มีขอบฟุ้ง เริ่มด้วย Gaussian blur เพื่อลดสัญญาณรบกวนก่อนส่งภาพให้ Canny",
+      "แผง “หา gradient” วาดแนวหลังคาและผนังเป็นแถบกว้างเพื่อสื่อถึงความแรงของขอบ",
+      "แผง “เก็บเฉพาะสันบาง” วาดแนวบ้านเป็นเส้นบาง และยังมีขีดสั้นแยกอยู่รอบบ้าน การคัดยอดตามทิศ gradient เรียกว่า non-maximum suppression (NMS)",
+      "ภาพขวา “threshold สองค่า” ใช้เกณฑ์สูงเลือกจุดขอบแรง และเกณฑ์ต่ำคัดจุดอ่อนที่เชื่อมถึงจุดแรง ขีดที่แยกจากบ้านจึงหายไป"
     ]
   },
   {
     "type": "explain",
-    "title": "เบลอก่อนใช้ Canny ช่วยลดขอบปลอมในท้องฟ้า แต่เบลอมากไปทำให้ลายหาย",
-    "src": "NB11 C32,C33,C38,C39,C42",
+    "sec": "11.6",
+    "title": "เมื่อเพิ่มเกณฑ์ของ Canny ลวดลายบนซุ้มประตูหายไปก่อนโครงอาคาร",
+    "img": "ch11_canny_grid",
+    "steps": [
+      "ทั้งสี่แผงขยายเส้นขอบเป็นสีดำบนพื้นขาว ตัวเลขในวงเล็บนับขอบเดิมทั้งภาพ คอลัมน์เพิ่ม low (เกณฑ์ต่ำ) และแถวเพิ่ม high (เกณฑ์สูง)",
+      "แถวบนคง high = 100 เมื่อเพิ่ม low จาก 25 เป็น 100 เส้นอ่อนบริเวณลายเหนือซุ้มประตูขาดช่วง",
+      "ไล่คอลัมน์ซ้ายลงล่าง คง low = 25 แล้วเพิ่ม high จาก 100 เป็น 300 จำนวนพิกเซลขอบลดจาก {{ch11.canny_l25_h100:,d}} เหลือ {{ch11.canny_l25_h300:,d}}",
+      "แผงขวาล่างใช้ low = 100 และ high = 300 ยังเห็นแนวอาคารบางส่วน แต่ลายเหนือปากซุ้มแทบหายหมด"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "11.7",
+    "title": "เบลอก่อน Canny ช่วยลดขอบปลอม แต่เมื่อเบลอแรงขึ้น ลายบนโดมก็หายไป",
     "img": "ch11_blur_before_canny",
     "steps": [
-      "**ดูแถวภาพรบกวน** ก่อนเบลอพบขอบ {{ch11.blur_noisy_s0_edges:,d}} พิกเซล พื้นที่ท้องฟ้าถูกนับเป็นขอบ {{ch11.blur_noisy_s0_sky_pct}}%",
-      "**เบลอเล็กน้อย** ที่ $\\sigma=1$ เหลือขอบ {{ch11.blur_noisy_s1_edges:,d}} พิกเซล และขอบในท้องฟ้าเหลือ {{ch11.blur_noisy_s1_sky_pct}}%",
-      "**เบลอมากขึ้น** ที่ $\\sigma=3$ เหลือขอบ {{ch11.blur_noisy_s3_edges:,d}} พิกเซล ลายบนอาคารก็หายไปด้วย"
-    ],
-    "post": "การรวมภาพอนุพันธ์ชนิด `uint8` ด้วยเครื่องหมายบวกทำให้ {{ch11.pitfall_wrap_px:,d}} พิกเซลวนกลับ ใช้ `cv2.add` เพื่อจำกัดค่าที่ 255"
+      "ทุกแผงใช้ cv2.Canny เกณฑ์ (50, 150) แถวบนใช้ภาพเดิม แถวล่างเติม noise ซ้ายล่าง σ = 0 ข้ามการเบลอ จึงเห็นขอบปลอมทั่วท้องฟ้า ตัวเลข {{ch11.blur_noisy_s0_edges:,d}} นับขอบทั้งภาพ",
+      "คอลัมน์ที่สองใช้ σ = 1 ซึ่งกำหนดระยะกระจายของการเบลอแบบ Gaussian ขอบรบกวนลดลงและยังเห็นแนวโดม",
+      "ตามทั้งสองแถวไปที่ σ = 2 และ 3 การเบลอแรงขึ้นจนเส้นลายใต้โดมหายไป ภาพขวาสุดเหลือแนวโค้งเพียงบางช่วง"
+    ]
+  },
+  {
+    "type": "code",
+    "sec": "11.8",
+    "title": "ค่ามัธยฐาน (median) ของความสว่างให้คู่เกณฑ์เริ่มต้นสำหรับ Canny",
+    "code": "blur_taj = cv2.GaussianBlur(taj_gray, (5, 5), 0)\n\ndef median_pair(v):\n    return int(max(0, 0.67 * v)), int(min(255, 1.33 * v))  # (11.10)\n\nv = float(np.median(blur_taj))\nmedian_low, median_high = median_pair(v)\nmedian_edges = cv2.Canny(blur_taj, median_low, median_high)\nmedian_count = cv2.countNonZero(median_edges)\nprint(f\"median={v:g}, เกณฑ์ {median_low}, {median_high}: {median_count} px\")",
+    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMAGE_DIR = \"../../images\"\n\ndef load_gray(name):\n    \"\"\"อ่านภาพสีแล้วแปลงเป็นความสว่างช่องเดียวตามบทที่ 2\"\"\"\n    path = os.path.join(IMAGE_DIR, name)\n    img = cv2.imread(path)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพจาก {path} ไม่ได้\")\n    return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\n\ntaj_gray = load_gray(\"Taj_Mahal.jpg\")\nblur_taj = cv2.GaussianBlur(taj_gray, (5, 5), 0)\n\ndef median_pair(v):\n    return int(max(0, 0.67 * v)), int(min(255, 1.33 * v))  # (11.10)\n\nv = float(np.median(blur_taj))\nmedian_low, median_high = median_pair(v)\nmedian_edges = cv2.Canny(blur_taj, median_low, median_high)\nmedian_count = cv2.countNonZero(median_edges)\nprint(f\"median={v:g}, เกณฑ์ {median_low}, {median_high}: {median_count} px\")",
+    "post": "ค่ามัธยฐาน {{ch11.auto_median}} ให้เกณฑ์ ({{ch11.auto_median_low}}, {{ch11.auto_median_high}}) ได้ {{ch11.auto_median_edges:,d}} พิกเซลขอบ ควรตรวจเส้นที่ได้ เพราะ Canny ใช้เกณฑ์กับความแรงของ gradient ผลจากหัวข้อ 11.8 เมื่อใช้กฎ Otsu (t/2, t) ได้เกณฑ์ ({{ch11.auto_otsu_low}}, {{ch11.auto_otsu_high}}) และ {{ch11.auto_otsu_edges:,d}} พิกเซลขอบ หัวข้อ 11.9 และหัวข้อ 11.10 ให้อ่านและรันเองในโน้ตบุ๊ก",
+    "run": "11.5–11.8"
   }
 ]

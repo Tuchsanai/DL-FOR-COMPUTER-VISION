@@ -4,32 +4,30 @@
 
 ผู้สอน: ผศ. ดร.ทัศนัย พลอยสุวรรณ · [tuchsanai@it.kmitl.ac.th](mailto:tuchsanai@it.kmitl.ac.th)
 
-> **คำถามของบท:** ภาพหนึ่งภาพในคอมพิวเตอร์คือตารางตัวเลข บทนี้ตอบว่าเราต้องทำอะไรกับตัวเลขเหล่านั้น จึงจะแยกวัตถุ วัดขนาด นับจำนวน และตรวจหาความผิดปกติในภาพได้ โดยยังไม่ใช้ deep learning
+> **คำถามของบท:** จากตัวเลขที่เก็บสีของแต่ละพิกเซล เราจะรู้ได้อย่างไรว่าบริเวณใดคือลูกโป่ง กระดาษ หรือรอยร้าว และจะตรวจได้อย่างไรว่าวิธีที่เลือกนับ วัด หรือตัดภาพได้ตรงกับสิ่งที่เห็น?
 
-เอกสารและชุดสไลด์นี้อ้างอิงตรงจาก **Jupyter Notebook ทั้ง 25 ไฟล์** ในโฟลเดอร์ [`notebooks/`](notebooks/) (17 บทเรียน + 8 แอปพลิเคชัน) ร่วมกับการบ้าน 6 ข้อใน [`exercises/`](exercises/) และเฉลยใน [`solutions/`](solutions/) ทุกบทเรียงตามลำดับเดียวกัน: **แนวคิดและทฤษฎี → ฟังก์ชันของ OpenCV → โค้ดตัวอย่าง → ผลการทดลองจริง → ข้อผิดพลาดที่พบบ่อย → โจทย์ท้ายบท**
+## บทนี้มีอะไร และใช้อย่างไร
 
-ตัวเลขผลการทดลองทุกตัวในเอกสารและสไลด์มาจากการรัน Notebook จริงด้วย **OpenCV 5.1.0** และเติมอัตโนมัติจาก `results/*.json` (`python tools/build_readme.py` และ `python tools/build_slides.py`) ไม่มีตัวเลขที่พิมพ์ด้วยมือ
+**README (อ่าน) ↔ Notebook (รัน) ↔ สไลด์ (ฟัง)** ให้ใช้เลขหัวข้อของแต่ละบทเป็นจุดอ้างอิงเดียวกันทั้งสามที่ ระหว่างฟังบรรยายให้เทียบภาพบนสไลด์กับแผนที่รายหัวข้อต้นบท เปิด README อ่านวิธีคิด แล้วรันเซลล์ในหัวข้อเดียวกันของ Notebook เพื่อเทียบภาพและตัวเลขด้วยตนเอง หากสไลด์แสดงเพียงเลขเซลล์ ให้ใช้ชื่อการทดลองและภาพผลประกอบการจับคู่
 
-## เริ่มที่นี่: ชุดสไลด์ประกอบการสอน 3 ชุด
+ทุกหัวข้อเดินตามลำดับ **เห็นข้อมูล → ทฤษฎีและสูตร → โค้ด → ผลรันจริง → สรุป** เช่น ในหัวข้อ 4.5 ให้ดูสีแดงในภาพลูกโป่งก่อนอ่านว่าทำไมต้องเลือกช่วงสีสองช่วง แล้วเทียบภาพที่ได้จากแต่ละช่วงกับภาพหลังรวม
 
-สไลด์ถูกแบ่งเป็น **3 ชุด HTML แยกตามกลุ่มเนื้อหา** (ชุดละไม่เกิน 95 หน้า · รวม **{{deck.total_slides}} หน้า** · เปิดในเบราว์เซอร์ได้ทันที · กด `→`/`Space` เปลี่ยนหน้า · `O` เปิดสารบัญและสลับชุด · `F` เต็มจอ · คลิกภาพเพื่อขยาย · ทุกหน้าเนื้อหาของบทและแอปมีปุ่มลิงก์ตรงไปยัง Notebook ของบทนั้น):
+![เส้นทางจากพิกเซลและสี ผ่านฟิลเตอร์และรูปทรง ไปสู่แอปพลิเคชันและการเรียนรู้เชิงลึก](images/slides/f26_week_roadmap.jpg)
 
-| ชุด | ไฟล์สไลด์ HTML | จำนวนหน้า | ครอบคลุม | Notebook | การบ้านที่ทำได้หลังจบชุด |
-|---|---|---:|---|---|---|
-| **ชุดที่ 1** | [week02_Part1_Foundations_Slides.html](week02_Part1_Foundations_Slides.html) | {{deck.d1_count}} | [ภาค A](#part-a)–[ภาค B](#part-b) (บทที่ 1–8): พื้นฐานภาพ พิกเซล สี Histogram เรขาคณิต การวาด และ Mask | 8 ไฟล์ (`01`–`08`) | พื้นฐานสำหรับทุกข้อ |
-| **ชุดที่ 2** | [week02_Part2_Filters_Advanced_Slides.html](week02_Part2_Filters_Advanced_Slides.html) | {{deck.d2_count}} | [ภาค C](#part-c)–[ภาค D](#part-d) (บทที่ 9–17): Thresholding, Convolution, Edges, Morphology, Contours, Hough, Segmentation, Features และวิดีโอ | 9 ไฟล์ (`09`–`17`) | ทำได้ครบ HW 1–6 (หลังจบภาค C ทำ HW 1, 2, 4, 5 ได้ทันที) |
-| **ชุดที่ 3** | [week02_Part3_Applications_Slides.html](week02_Part3_Applications_Slides.html) | {{deck.d3_count}} | [ภาค E](#part-e) (แอปพลิเคชัน 1–8) + การบ้าน 6 ข้อ + ตารางเลือกเทคนิค + ข้อจำกัด Classical CV | 8 ไฟล์ (`app1`–`app8`) | เทียบแนวคิด HW 3↔App1, HW 6↔App2, HW 4↔App3, HW 5↔App4 |
+อ่านจากซ้ายไปขวา ตารางพิกเซลกับวงสีแทนภาค A–B ตารางน้ำหนักกับเส้นขอบแทนภาค C–D กระดาษเอียงที่ดึงให้ตรงเป็นตัวอย่างงานในภาค E และกรอบเส้นประขวาสุดคือโครงข่ายที่จะเรียนในสัปดาห์ถัดไป
+
+สไลด์ HTML เปิดในเบราว์เซอร์ได้จากตารางแผนที่ด้านล่าง รวม {{deck.total_slides}} หน้า ชุดที่ 1 มี {{deck.d1_count}} หน้า ชุดที่ 2 มี {{deck.d2_count}} หน้า และชุดที่ 3 มี {{deck.d3_count}} หน้า
 
 ## เป้าหมายการเรียนรู้
 
-เมื่อจบบทนี้ ผู้เรียนจะ
+เมื่อจบบทนี้ ผู้เรียนจะสามารถ
 
-1. อธิบายได้ว่าภาพดิจิทัลถูกเก็บเป็น array อย่างไร และอ่านค่า shape, dtype และพิกัดของพิกเซลได้ถูกต้อง
-2. อ่าน แสดง แก้ไข และบันทึกภาพด้วย OpenCV และรู้สาเหตุของข้อผิดพลาดที่พบบ่อย เช่น สีเพี้ยนจาก BGR และค่าล้นของ `uint8`
-3. เลือก color space, threshold, ฟิลเตอร์ และ morphology ให้ตรงกับปัญหา และอธิบายได้ว่าแต่ละตัวคำนวณอย่างไร
-4. หา contour วัดรูปทรง หาเส้นตรงและวงกลม และแยกวัตถุที่ติดกันได้
-5. ต่อเทคนิคหลายตัวเป็น pipeline เพื่อแก้โจทย์จริง และบอกได้ว่า pipeline นั้นล้มเหลวเมื่อใด
-6. อธิบายข้อจำกัดของ classical computer vision ซึ่งเป็นเหตุผลของการเรียน deep learning ในสัปดาห์ถัดไป
+1. อ่านขนาด ชนิดข้อมูล ช่องสี และพิกัดจากอาร์เรย์ภาพ แล้วตรวจว่าการอ่าน แสดง แก้ค่า และบันทึกภาพให้ผลตามที่คาด
+2. เลือกวิธีแทนสี ปรับความสว่าง และเปลี่ยนพิกัดภาพให้เหมาะกับงาน เช่น เลือกสีลูกโป่งหรือดึงใบงานที่ถ่ายเอียงให้ตรง
+3. สร้าง mask หรือภาพที่ระบุพิกเซลที่เลือก กรองสัญญาณรบกวน หาขอบ และปรับรูปร่างของ mask โดยตรวจผลของแต่ละขั้นจากภาพ
+4. นับและวัดวัตถุจากเส้นรอบขอบ แยกวัตถุที่ติดกัน และหาเส้นตรงหรือวงกลม พร้อมตรวจผลกับตำแหน่งจริงในภาพ
+5. จับคู่จุดเด่นระหว่างภาพ และวัดบริเวณที่เปลี่ยนในลำดับเฟรมโดยเทียบกับภาพเฉลย
+6. ต่อขั้นตอนประมวลผลเป็นแอป ทดลองตัดขั้นตอนหรือเปลี่ยนภาพ แล้วระบุจากหลักฐานว่าการตัดสินผิดเริ่มที่ขั้นใด
 
 ## การเตรียมเครื่อง
 
@@ -39,71 +37,84 @@ pip install "opencv-python>=5.1" numpy matplotlib jupyter pillow
 
 ```python
 import cv2
-print(cv2.__version__)   # เอกสารนี้ทดสอบกับ 5.1.0
+print(cv2.__version__)   # 5.1.0
 ```
 
-- เอกสารและ Notebook ทั้งหมดทดสอบกับ **OpenCV 5.1.0** (หากใช้ OpenCV 4.x โค้ดส่วนใหญ่รันได้ แต่จุดเล็กน้อยต่างกัน เช่น บทที่ 7 ใช้ `cv2.FontFace` ของ OpenCV 5 พร้อม Pillow เป็นทางสำรอง และ `cv2.calcHist` ของ OpenCV 5.1 คืน `(256,)` แทน `(256, 1)`)
-- Notebook ทั้ง 25 ไฟล์อยู่ใน [`notebooks/`](notebooks/) และรันได้ทันทีหลัง clone รีโปโดยเปิดจากโฟลเดอร์ `week02/notebooks`
-- ภาพทดลองหลักอยู่ในโฟลเดอร์ [`images/`](../images/) ของรีโป (Notebook อ้างด้วย `../../images`) และภาพสังเคราะห์ 3 ภาพอยู่ใน [`images/data/`](images/data/)
-- Notebook แสดงภาพด้วย `matplotlib` เพราะ `cv2.imshow` ต้องใช้หน้าต่างระบบปฏิบัติการ จึงใช้ไม่ได้บน Jupyter server หรือ Google Colab
+ผลการทดลองในเอกสารมาจากการรันด้วย **OpenCV 5.1.0 บนเครื่อง Linux ที่มี GPU ใน container สำหรับสอน** ภาพที่แสดงใน Notebook ใช้ Matplotlib ส่วนค่าที่นำมาอ้างใน README มาจากไฟล์ผลของการรัน
+
+หากรันบนเซิร์ฟเวอร์หรือใน container ที่ไม่มีหน้าต่างแสดงผล ให้เปลี่ยนชื่อแพ็กเกจในคำสั่งติดตั้งจาก `opencv-python>=5.1` เป็น `opencv-python-headless>=5.1` แล้วแสดงภาพใน Notebook ด้วย Matplotlib ตามเดิม
+
+เปิด Notebook บทเรียนและแอปจากโฟลเดอร์ `week02/notebooks/` แล้วรันเซลล์เตรียมเครื่องมือก่อน เซลล์โค้ดแรกกำหนดพาธแบบสัมพัทธ์เฉพาะที่เล่มนั้นใช้ ส่วนการบ้านและเฉลยให้เปิดจาก `week02/exercises/` และ `week02/solutions/` ตามลำดับ เพื่อให้พาธเหล่านี้เริ่มนับจากโฟลเดอร์ของไฟล์
+
+| ตัวแปร | ตำแหน่งเมื่อรัน | ใช้ทำอะไร |
+|---|---|---|
+| `IMAGE_DIR` | `../../images` | อ่านภาพต้นฉบับที่ใช้ร่วมกันในรายวิชา |
+| `DATA_DIR` | `../images/data` | อ่านภาพประกอบการทดลองเฉพาะงาน เช่น เหรียญในบทที่ 15 และถนนในแอป 8 |
+| `OUTPUT_DIR` | `../images/results` | บันทึกภาพเปรียบเทียบและไฟล์ผล เช่น วิดีโอที่สร้างในบทที่ 17 |
+| `RESULT_FILE` | `../results/<ชื่อบทหรือเฉลย>.json` | บันทึกค่าที่วัดได้ เช่น `../results/ch01.json` เพื่อให้ตัวสร้างเอกสารเติมค่าจากการรัน |
 
 ## แผนที่ของบท
 
-คลิกที่คอลัมน์ **Notebook** เพื่อเปิดโค้ดรันจริง หรือคลิกที่คอลัมน์ **สไลด์** เพื่อกระโดดไปยังหน้าเริ่มต้นของบทนั้นในชุดสไลด์ HTML ทันที
+เลือกบทหรือแอปจากตาราง ลิงก์สไลด์เปิดที่หน้าเริ่มต้นของบทนั้น ตารางจับคู่รายหัวข้ออยู่ต้นบทของแต่ละบทและแอป บอกเลขหัวข้อใน Notebook พร้อมสิ่งที่จะเห็นเมื่อรัน
 
-| ภาค | บท / แอป | หัวข้อ | Notebook | สไลด์ (ตรงหน้า) |
+| ภาค | บท/แอป | หัวข้อ | Notebook | สไลด์ |
 |---|---|---|---|---|
 | **[A ภาพคืออะไร](#part-a)** | บทที่ 1 | ภาพดิจิทัลคืออะไร | [01_what_is_an_image.ipynb](notebooks/01_what_is_an_image.ipynb) | {{deck.ch01_link}} |
 | | บทที่ 2 | อ่าน แสดง และบันทึกภาพ | [02_read_show_save.ipynb](notebooks/02_read_show_save.ipynb) | {{deck.ch02_link}} |
 | | บทที่ 3 | เข้าถึงและแก้ค่าพิกเซล | [03_pixels_and_arithmetic.ipynb](notebooks/03_pixels_and_arithmetic.ipynb) | {{deck.ch03_link}} |
-| **[B สี รูปทรง และการจัดวาง](#part-b)** | บทที่ 4 | Grayscale และ Color Space | [04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) | {{deck.ch04_link}} |
+| **[B สี รูปทรง และการจัดวาง](#part-b)** | บทที่ 4 | ภาพระดับเทาและระบบสี | [04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) | {{deck.ch04_link}} |
 | | บทที่ 5 | Histogram | [05_histogram.ipynb](notebooks/05_histogram.ipynb) | {{deck.ch05_link}} |
-| | บทที่ 6 | การแปลงเชิงเรขาคณิต | [06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) | {{deck.ch06_link}} |
-| | บทที่ 7 | วาดรูปและเขียนข้อความ | [07_drawing.ipynb](notebooks/07_drawing.ipynb) | {{deck.ch07_link}} |
-| | บทที่ 8 | Bitwise และ Mask | [08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) | {{deck.ch08_link}} |
-| **[C ฟิลเตอร์และโครงสร้างของภาพ](#part-c)** | บทที่ 9 | Thresholding | [09_thresholding.ipynb](notebooks/09_thresholding.ipynb) | {{deck.ch09_link}} |
-| | บทที่ 10 | Kernel และ Convolution | [10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) | {{deck.ch10_link}} |
-| | บทที่ 11 | การหาขอบ (Edge Detection) | [11_edges.ipynb](notebooks/11_edges.ipynb) | {{deck.ch11_link}} |
+| | บทที่ 6 | การแปลงเชิงเรขาคณิต (Geometric transforms) | [06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) | {{deck.ch06_link}} |
+| | บทที่ 7 | วาดรูปและเขียนข้อความบนภาพด้วย OpenCV | [07_drawing.ipynb](notebooks/07_drawing.ipynb) | {{deck.ch07_link}} |
+| | บทที่ 8 | Bitwise และ mask | [08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) | {{deck.ch08_link}} |
+| **[C ฟิลเตอร์และโครงสร้างของภาพ](#part-c)** | บทที่ 9 | Thresholding เพื่อแยกข้อความออกจากพื้นหลัง | [09_thresholding.ipynb](notebooks/09_thresholding.ipynb) | {{deck.ch09_link}} |
+| | บทที่ 10 | Kernel และ convolution | [10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) | {{deck.ch10_link}} |
+| | บทที่ 11 | การหาขอบในภาพ (Edge Detection) | [11_edges.ipynb](notebooks/11_edges.ipynb) | {{deck.ch11_link}} |
 | | บทที่ 12 | Morphology | [12_morphology.ipynb](notebooks/12_morphology.ipynb) | {{deck.ch12_link}} |
 | | บทที่ 13 | Contour และการวัดรูปทรง | [13_contours.ipynb](notebooks/13_contours.ipynb) | {{deck.ch13_link}} |
-| **[D เทคนิคขั้นสูง](#part-d)** | บทที่ 14 | Hough Transform | [14_hough.ipynb](notebooks/14_hough.ipynb) | {{deck.ch14_link}} |
-| | บทที่ 15 | Segmentation ขั้นสูง | [15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) | {{deck.ch15_link}} |
+| **[D เทคนิคขั้นสูง](#part-d)** | บทที่ 14 | จากจุดขอบสู่เส้นตรงและวงกลมด้วย Hough Transform | [14_hough.ipynb](notebooks/14_hough.ipynb) | {{deck.ch14_link}} |
+| | บทที่ 15 | การแบ่งส่วนภาพขั้นสูง (Advanced Segmentation) | [15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) | {{deck.ch15_link}} |
 | | บทที่ 16 | Feature และ Template Matching | [16_features_and_matching.ipynb](notebooks/16_features_and_matching.ipynb) | {{deck.ch16_link}} |
 | | บทที่ 17 | จากภาพนิ่งสู่วิดีโอ | [17_video.ipynb](notebooks/17_video.ipynb) | {{deck.ch17_link}} |
-| **[E แอปพลิเคชันจริง](#part-e)** | แอป 1 | แยกลูกโป่งหัวใจและนับตามสี | [app1_balloons.ipynb](notebooks/app1_balloons.ipynb) | {{deck.app1_link}} |
+| **[E แอปพลิเคชันจริง](#part-e)** | แอป 1 | แยกลูกโป่งรูปหัวใจและนับลูกโป่งตามสี | [app1_balloons.ipynb](notebooks/app1_balloons.ipynb) | {{deck.app1_link}} |
 | | แอป 2 | เครื่องสแกนเอกสาร | [app2_document_scanner.ipynb](notebooks/app2_document_scanner.ipynb) | {{deck.app2_link}} |
-| | แอป 3 | ดึงข้อความไทยจากภาพ | [app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) | {{deck.app3_link}} |
+| | แอป 3 | ดึงข้อความ “ฝนทั่งให้เป็นเข็ม” ออกจากภาพถ่าย | [app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) | {{deck.app3_link}} |
 | | แอป 4 | ตรวจรอยร้าวบนเปลือกไข่ | [app4_cracked_egg.ipynb](notebooks/app4_cracked_egg.ipynb) | {{deck.app4_link}} |
-| | แอป 5 | นับลูกบอลเกมแยกตามสี | [app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) | {{deck.app5_link}} |
-| | แอป 6 | นับนิ้วมือ | [app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) | {{deck.app6_link}} |
+| | แอป 5 | นับลูกบอลบนกระดานเกมแยกตามสี | [app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) | {{deck.app5_link}} |
+| | แอป 6 | นับนิ้วมือจากรูปทรงของมือ | [app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) | {{deck.app6_link}} |
 | | แอป 7 | วิเคราะห์ภาพฟุตบอล | [app7_football.ipynb](notebooks/app7_football.ipynb) | {{deck.app7_link}} |
 | | แอป 8 | ตรวจเส้นแบ่งเลนบนถนน | [app8_lane_lines.ipynb](notebooks/app8_lane_lines.ipynb) | {{deck.app8_link}} |
-| **การบ้าน** | 6 ข้อ | โจทย์ใน [`exercises/`](exercises/) · เฉลยใน [`solutions/`](solutions/) | 6 โจทย์ + 6 เฉลย | {{deck.hw_link}} |
+| การบ้าน | ข้อ 1–6 | โจทย์ทดลองและผลสำหรับตรวจคำตอบ | [โจทย์](exercises/) · [เฉลย](solutions/) | {{deck.hw_link}} |
 
-## เส้นทางการเรียนและเมทริกซ์ความเชื่อมโยง
+## เส้นทางการเรียนและเมทริกซ์แอป × บท
 
-เลือกเรียนได้ 3 แบบตามเป้าหมาย:
-- **เรียนตามลำดับ (แนะนำสำหรับคลาส):** สไลด์ชุดที่ 1 (`01`–`08`) → ชุดที่ 2 (`09`–`17`) → ชุดที่ 3 (`app1`–`app8` + การบ้าน 6 ข้อ)
-- **เริ่มจากโจทย์การบ้าน:** ทำ [HW 1](exercises/hw1_resize_kernels.ipynb) หลังจบบท 11 · ทำ [HW 2](exercises/hw2_denoise_deblur.ipynb), [HW 4](exercises/hw4_thai_text_extract.ipynb), [HW 5](exercises/hw5_egg_crack.ipynb) หลังจบบท 13 · ทำ [HW 6](exercises/hw6_worksheet_scanner.ipynb) หลังจบบท 14 · ทำ [HW 3](exercises/hw3_balloon_count.ipynb) หลังจบบท 15
-- **เริ่มจากแอปพลิเคชัน:** ดูเมทริกซ์ 8×17 ด้านล่างว่าแต่ละแอปในชุดที่ 3 ดึงเทคนิคจากบทที่ 1–17 บทใดบ้าง (`✓` = ใช้ใน pipeline หลัก · `○` = โจทย์ลองทำต่อ · บทที่ 1 เป็นพื้นฐาน array/พิกัดที่ใช้ร่วมกันทุกบท · บทที่ 16–17 เป็น Feature Matching และวิดีโอจึงไม่ได้ใช้ใน 8 แอปภาพนิ่งนี้)
+- **เรียนตามลำดับ** เริ่มจากภาค A–B เพื่ออ่านและเลือกพิกเซล เรียนภาค C–D เพื่อกรองภาพและวัดผล แล้วเปิดภาค E เพื่อดูว่าแต่ละขั้นส่งผลต่อคำตอบของแอปอย่างไร
+- **เริ่มจากการบ้าน** ดูภาพและสิ่งที่ต้องส่งในส่วนการบ้าน แล้วทวนเฉพาะหัวข้อที่ระบุไว้ ข้อ 1 ใช้ถึงบทที่ 11 ข้อ 2, 4 และ 5 ใช้ถึงบทที่ 13 ข้อ 6 ใช้ถึงบทที่ 14 ส่วนข้อ 3 ใช้การแยกลูกโป่งที่ติดกันในหัวข้อ 15.1
+- **เริ่มจากแอป** อ่านตามแถวของแอปในตาราง คอลัมน์ตัวเลขคือบทที่สอนเทคนิคนั้น แล้วใช้แผนที่ต้นแอปเลือกขั้นที่จะรัน
+
+เครื่องหมาย ✓ หมายถึงบทที่ใช้ในขั้นที่รันจริง รวมการเตรียมภาพ การวัดผล และการทดสอบกรณีล้มเหลว เครื่องหมาย ○ หมายถึงเทคนิคเพิ่มเติมในโจทย์ลองทำต่อ ส่วน · ในคอลัมน์บทที่ 1 หมายถึงใช้ความรู้พื้นฐานเรื่องอาร์เรย์ร่วมกัน ช่องว่างหมายถึงไม่มีขั้นที่ชี้ไปยังบทนั้น
 
 | แอปพลิเคชัน | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | การบ้าน |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| **แอป 1** ลูกโป่ง | · | ✓ | ✓ | ✓ | | | ✓ | ✓ | | ○ | | ✓ | ✓ | | ○ | | | [HW 3](exercises/hw3_balloon_count.ipynb) |
-| **แอป 2** สแกนเอกสาร | · | ✓ | | ✓ | | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ | ✓ | ○ | | | | [HW 6](exercises/hw6_worksheet_scanner.ipynb) |
-| **แอป 3** ข้อความไทย | · | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ | ○ | | ✓ | ✓ | | | | | [HW 4](exercises/hw4_thai_text_extract.ipynb) |
-| **แอป 4** รอยร้าวไข่ | · | ✓ | ○ | ✓ | | | ✓ | ✓ | ✓ | ○ | ✓ | ✓ | ✓ | | | | | [HW 5](exercises/hw5_egg_crack.ipynb) |
-| **แอป 5** นับลูกบอลเกม | · | ✓ | ✓ | ✓ | | | ✓ | ✓ | | ✓ | | | | ✓ | ✓ | | | — |
-| **แอป 6** นับนิ้วมือ | · | ✓ | | ✓ | | | ✓ | ✓ | ✓ | | | ✓ | ✓ | | ○ | | | — |
-| **แอป 7** วิเคราะห์ฟุตบอล | · | ✓ | ✓ | ✓ | | | ✓ | ✓ | | ✓ | | ✓ | ✓ | ✓ | | | | — |
-| **แอป 8** เส้นแบ่งเลน | · | ✓ | ✓ | ✓ | ○ | ○ | ✓ | ✓ | ○ | ✓ | ✓ | | | ✓ | | | | — |
+| **แอป 1** ลูกโป่ง | · | ✓ | ✓ | ✓ |  | ○ | ✓ | ✓ |  | ○ | ✓ | ✓ | ✓ |  | ○ |  |  | [HW 3](exercises/hw3_balloon_count.ipynb) |
+| **แอป 2** สแกนเอกสาร | ✓ | ✓ |  | ✓ |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ○ |  |  |  | [HW 6](exercises/hw6_worksheet_scanner.ipynb) |
+| **แอป 3** ข้อความไทย | · | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ○ | ✓ | ✓ | ✓ |  |  |  |  | [HW 4](exercises/hw4_thai_text_extract.ipynb) |
+| **แอป 4** รอยร้าวไข่ | · | ✓ | ✓ | ✓ |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |  | [HW 5](exercises/hw5_egg_crack.ipynb) |
+| **แอป 5** นับลูกบอลเกม | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ |  |  |  | ✓ | ✓ |  |  | — |
+| **แอป 6** นับนิ้วมือ | · | ✓ |  | ✓ |  |  | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ |  | ○ |  |  | — |
+| **แอป 7** วิเคราะห์ฟุตบอล | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ |  | ✓ | ✓ | ✓ |  |  |  | — |
+| **แอป 8** เส้นแบ่งเลน | ✓ | ✓ | ✓ | ✓ | ○ | ○ | ✓ | ✓ | ○ | ✓ | ✓ |  |  | ✓ |  |  |  | — |
 
-### สำหรับผู้สอน: การสร้างเอกสารและสไลด์ซ้ำ
+เครื่องหมาย ○ ที่บทที่ 6 ของแอป 1 มาจากโจทย์ลองทำต่อข้อ 2 ซึ่งใช้ `cv2.resize` ย่อขยายทั้งภาพลูกโป่งและ mask ให้พอดีกับบริเวณที่จะวาง
+
+## สำหรับผู้สอน
+
+รันคำสั่งจากรากของรีโปเพื่อสร้างผลการทดลอง ภาพประกอบ สไลด์ และ README ตามลำดับ สคริปต์สร้างสไลด์เขียนเลขหน้าเริ่มของแต่ละบทลงใน `slides/deck_manifest.json` ให้สคริปต์สุดท้ายนำไปสร้างลิงก์
 
 ```bash
 cd week02
-python tools/run_notebooks.py     # รัน notebook ทั้ง 37 ไฟล์ซ้ำ และเทียบตัวเลขกับ results/*.json
-python tools/check_theory.py      # ตรวจกติกา "ทฤษฎีมาก่อนโค้ด" ในทุกบทและทุกแอป
-python tools/build_slides.py      # สร้างสไลด์ 3 ชุด HTML + slides/deck_manifest.json
-python tools/build_readme.py      # รวม readme_parts/ + results/*.json + deck_manifest.json เป็น README.md
+python3 tools/run_notebooks.py
+python3 tools/compact.py
+python3 tools/build_slides.py
+python3 tools/build_readme.py
 ```

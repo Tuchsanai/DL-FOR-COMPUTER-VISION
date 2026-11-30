@@ -1,113 +1,112 @@
 [
   {
     "type": "explain",
-    "title": "เลื่อน kernel ไปทีละพิกเซลแล้วหาผลรวมถ่วงน้ำหนักในหน้าต่าง",
-    "src": "NB10 C03,C04,C06,C07,C10,C12,C13,C14",
+    "sec": "10.1",
+    "title": "พิกเซลผลลัพธ์หนึ่งจุดมาจากการคูณแล้วบวกค่ารอบจุดนั้น",
+    "img": "f13_convolution_window",
+    "steps": [
+      "ในตาราง “ภาพเข้า” ด้านซ้าย กรอบเหลืองเลือกพิกเซลสามแถวสามคอลัมน์รอบจุดที่จะคำนวณ",
+      "ตารางสีฟ้าตรงกลางคือ kernel หรือตารางน้ำหนัก จับคู่น้ำหนักแต่ละช่องกับพิกเซลตำแหน่งเดียวกันในกรอบเหลือง แล้วบวกผลคูณทั้งหมด",
+      "ตามลูกศรไปยังช่องสีเขียวใน “ภาพออก” ด้านขวา เขียนผลรวมลงช่องนี้ แล้วเลื่อนกรอบบนภาพเข้าไปหนึ่งช่องเพื่อคำนวณจุดถัดไป"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "10.1",
+    "title": "เมื่อหน้าต่างเลื่อนเข้าหาลำต้นกระบองเพชร ค่าเฉลี่ยลดจาก {{ch10.worked_mean_pos1}} เป็น {{ch10.worked_mean_pos2}} และ {{ch10.worked_mean_pos3}}",
     "img": "ch10_conv_worked_grid",
     "steps": [
-      "**เริ่มบนพื้น** หน้าต่าง 3×3 รวมได้ {{ch10.worked_sum_pos1}} หาร 9 แล้วได้ค่าเฉลี่ย {{ch10.worked_mean_pos1}}",
-      "**เลื่อนไปทางขวา** พอหน้าต่างทับลำต้น ผลรวมลดเป็น {{ch10.worked_sum_pos2}} ค่าเฉลี่ยหลังปัดเป็น {{ch10.worked_mean_pos2}}",
-      "**เลื่อนอีกช่อง** ผลรวมเหลือ {{ch10.worked_sum_pos3}} ค่าเฉลี่ยเป็น {{ch10.worked_mean_pos3}} ตรงกับ `cv2.filter2D` ทั้งสามตำแหน่ง"
+      "แต่ละแผงขยายหน้าต่าง 3×3 จากภาพกระบองเพชร 10×10 พิกเซล ซ้ายสุดมีจุดกลางที่ (แถว 2, คอลัมน์ 2) ผลรวม {{ch10.worked_sum_pos1}} หารเก้าได้ {{ch10.worked_mean_pos1}}",
+      "สองแผงกลาง Center (2, 3) และ Center (2, 4) เลื่อนกรอบเข้าไปในลำต้นสีเข้ม ค่าเฉลี่ยหลังปัดเหลือ {{ch10.worked_mean_pos2}} และ {{ch10.worked_mean_pos3}} ตามลำดับ",
+      "แผงขวา Center (0, 0) มีเครื่องหมายคำถามตรงช่องที่เลยขอบ จึงต้องกำหนดค่าในช่องเหล่านี้ก่อนหาค่าเฉลี่ย"
     ],
-    "post": "`cv2.filter2D` คำนวณ correlation ถ้า kernel ไม่สมมาตร ต้องกลับทั้งสองแกนด้วย `cv2.flip(k_asym, -1)` เพื่อคำนวณ convolution"
+    "post": "เมื่อให้ cv2.filter2D ใช้น้ำหนัก 1/9 ทุกช่อง สามตำแหน่งแรกได้ {{ch10.f2d_pos1}}, {{ch10.f2d_pos2}} และ {{ch10.f2d_pos3}} ตรงกับการคำนวณมือ"
+  },
+  {
+    "type": "equation",
+    "sec": "10.1",
+    "title": "filter2D คำนวณ correlation ส่วน convolution กลับ kernel ก่อน",
+    "lead": "ผลต่างของสองสูตรอยู่ที่ทิศของระยะจากจุดกลางหน้าต่าง เลือกพิกเซลฝั่งเดียวกับน้ำหนักในสูตรแรก และฝั่งตรงข้ามในสูตรที่สอง",
+    "tex": [
+      "g(y,x)=\\sum_{i,j} h(i,j)\\,f(y+i,x+j)\\tag{10.1}",
+      "g_{\\rm conv}(y,x)=\\sum_{i,j} h(i,j)\\,f(y-i,x-j)\\tag{10.2}"
+    ],
+    "parts": [
+      [
+        "navy",
+        "(y,x)",
+        "จุดกลางของหน้าต่าง",
+        "y คือแถว และ x คือคอลัมน์ของพิกเซลที่ต้องการหาค่า"
+      ],
+      [
+        "teal",
+        "h(i,j)",
+        "น้ำหนักในหน้าต่าง",
+        "i และ j คือระยะตามแถวและคอลัมน์วัดจากจุดกลาง สำหรับ kernel 3×3 ทั้งสองดัชนีมีค่า −1, 0, 1"
+      ],
+      [
+        "orange",
+        "g(y,x)",
+        "ค่าของภาพออก",
+        "รวมผลคูณทุกคู่ในหน้าต่าง แล้วเก็บไว้ที่แถวและคอลัมน์เดิม"
+      ],
+      [
+        "purple",
+        "f(y-i,x-j)",
+        "convolution",
+        "เท่ากับหมุน kernel 180° ก่อนใช้ cv2.filter2D ถ้าหมุนแล้วน้ำหนักเหมือนเดิม สองสูตรให้ผลเท่ากัน"
+      ]
+    ]
   },
   {
     "type": "explain",
-    "title": "เมื่อหน้าต่างล้นขอบภาพ วิธีเติมพิกเซลรอบนอกจะเปลี่ยนค่าที่มุม",
-    "src": "NB10 C15,C16,C18,C20",
+    "sec": "10.2",
+    "title": "เมื่อหน้าต่างเลยขอบภาพ เราจะนำค่าใดมาเติม?",
     "img": "ch10_border_modes",
     "steps": [
-      "**เติมด้วยศูนย์** `BORDER_CONSTANT` ทำให้ริมภาพมืดลง ค่าเฉลี่ยที่มุมเท่ากับ {{ch10.border_constant_corner}}",
-      "**ยืดพิกเซลริม** `BORDER_REPLICATE` ใช้ค่าริมซ้ำออกไป ค่าเฉลี่ยที่มุมเท่ากับ {{ch10.border_replicate_corner}}",
-      "**สะท้อนภาพ** `BORDER_REFLECT_101` เป็นค่าเริ่มต้น สะท้อนโดยข้ามพิกเซลริม ได้ค่าที่มุม {{ch10.border_reflect_101_corner}}"
+      "แถวบนเรียง Original, constant และ replicate จากซ้ายไปขวา constant เติมพื้นที่นอกภาพด้วยสีดำ",
+      "replicate ยืดพิกเซลริมออกไปเป็นแถบตามขอบอาคาร",
+      "แถวล่าง reflect กับ reflect_101 สะท้อนยอดโดมกลับหัว ทั้งสองภาพคล้ายกัน แต่ reflect ซ้ำพิกเซลริม ส่วน reflect_101 ข้ามพิกเซลริม",
+      "wrap ขวาล่างนำฐานอาคารมาต่อเหนือยอดโดม เพราะใช้ขอบฝั่งตรงข้าม"
     ],
-    "post": "`cv2.copyMakeBorder` ใช้ `BORDER_WRAP` เพื่อเอาพิกเซลจากฝั่งตรงข้ามมาเติมขอบได้ ส่วน `cv2.filter2D` ไม่รองรับโหมดนี้"
-  },
-  {
-    "type": "code",
-    "title": "`filter2D` ใช้ kernel สองมิติ ส่วน kernel ที่แยกแกนได้คำนวณเร็วขึ้น",
-    "src": "NB10 C01,C02,C12,C14,C16,C24,C28",
-    "code": "impulse = np.zeros((5, 5), np.float32); impulse[2, 2] = 1\nk_asym = np.arange(1, 10, dtype=np.float32).reshape(3, 3)\ncorr = cv2.filter2D(impulse, -1, k_asym)\n# กลับ kernel ก่อน = convolution จริง\nconv = cv2.filter2D(impulse, -1, cv2.flip(k_asym, -1))\nrow = np.arange(1, 9, dtype=np.uint8).reshape(1, -1) * 10     # 10 20 ... 80 แทน a..h\nmodes = {\"CONSTANT\": cv2.BORDER_CONSTANT, \"REPLICATE\": cv2.BORDER_REPLICATE,\n         \"REFLECT\": cv2.BORDER_REFLECT, \"REFLECT_101\": cv2.BORDER_REFLECT_101,\n         \"WRAP\": cv2.BORDER_WRAP}\nfor name, m in modes.items():\n    padded = cv2.copyMakeBorder(row, 0, 0, 3, 3, m, value=0)\ng1 = cv2.getGaussianKernel(3, 0)          # เวกเตอร์ 3x1\nk9 = 9\nbox2d = np.ones((k9, k9), np.float32) / k9**2\nbox1d = np.ones(k9, np.float32) / k9\na = cv2.filter2D(taj, cv2.CV_32F, box2d)\nb = cv2.sepFilter2D(taj, cv2.CV_32F, box1d, box1d)\nblur_g = cv2.GaussianBlur(taj_crop, (0, 0), 3)\nunsharp = cv2.addWeighted(taj_crop, 1.5, blur_g, -0.5, 0)  # alpha = 0.5",
-    "copy_code": "import json\nimport time\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj_bgr = cv2.imread(f\"{IMG}/Taj_Mahal.jpg\")\ntaj = cv2.cvtColor(taj_bgr, cv2.COLOR_BGR2GRAY)\ntaj_crop = taj[60:460, 200:600]     # ส่วนโดมและหออะซาน ใช้ดูรายละเอียดของ kernel\n\nimpulse = np.zeros((5, 5), np.float32); impulse[2, 2] = 1\nk_asym = np.arange(1, 10, dtype=np.float32).reshape(3, 3)\ncorr = cv2.filter2D(impulse, -1, k_asym)\n# กลับ kernel ก่อน = convolution จริง\nconv = cv2.filter2D(impulse, -1, cv2.flip(k_asym, -1))\n\nrow = np.arange(1, 9, dtype=np.uint8).reshape(1, -1) * 10     # 10 20 ... 80 แทน a..h\n\nmodes = {\"CONSTANT\": cv2.BORDER_CONSTANT, \"REPLICATE\": cv2.BORDER_REPLICATE,\n         \"REFLECT\": cv2.BORDER_REFLECT, \"REFLECT_101\": cv2.BORDER_REFLECT_101,\n         \"WRAP\": cv2.BORDER_WRAP}\nfor name, m in modes.items():\n    padded = cv2.copyMakeBorder(row, 0, 0, 3, 3, m, value=0)\n    print(f\"{name:>12}: {padded.ravel()[:3]} | ... | {padded.ravel()[-3:]}\")\n\ng1 = cv2.getGaussianKernel(3, 0)          # เวกเตอร์ 3x1\nk9 = 9\nbox2d = np.ones((k9, k9), np.float32) / k9**2\nbox1d = np.ones(k9, np.float32) / k9\na = cv2.filter2D(taj, cv2.CV_32F, box2d)\nb = cv2.sepFilter2D(taj, cv2.CV_32F, box1d, box1d)\n\nblur_g = cv2.GaussianBlur(taj_crop, (0, 0), 3)\nunsharp = cv2.addWeighted(taj_crop, 1.5, blur_g, -0.5, 0)  # alpha = 0.5\n\nR = {}\n\nR[\"sep_max_abs_diff\"] = float(np.abs(a - b).max())\nprint(f\"max |filter2D - sepFilter2D| (9x9 box) = {R['sep_max_abs_diff']:.2e}\")\ndef bench(fn, n=30):\n    fn()  # warm-up\n    t0 = time.perf_counter()\n    for _ in range(n):\n        fn()\n    return (time.perf_counter() - t0) / n * 1000\n\nR[\"ms_filter2d_9x9\"] = round(bench(lambda: cv2.filter2D(taj, -1, box2d)), 3)\nR[\"ms_sepfilter_9x9\"] = round(bench(lambda: cv2.sepFilter2D(taj, -1, box1d, box1d)), 3)\nR[\"sep_speedup_9x9\"] = round(R[\"ms_filter2d_9x9\"] / R[\"ms_sepfilter_9x9\"], 2)\nprint(f\"filter2D 9x9   : {R['ms_filter2d_9x9']:.3f} ms\")\nprint(f\"sepFilter2D 9x9: {R['ms_sepfilter_9x9']:.3f} ms  -> speed-up x{R['sep_speedup_9x9']}\")\n\nwith open(\"../results/ch10.json\", encoding=\"utf-8\") as f:\n    recorded = json.load(f)\nfor key in ['ms_filter2d_9x9', 'ms_sepfilter_9x9', 'sep_speedup_9x9']:\n    print(f\"{key}: รอบนี้ {R[key]} | รอบที่บันทึกใน Notebook {recorded[key]}\")",
-    "post": "kernel 9×9 ใน Notebook ใช้ {{ch10.ms_filter2d_9x9}} ms แบบเต็ม และ {{ch10.ms_sepfilter_9x9}} ms เมื่อแยกสองแกน เร็วขึ้น {{ch10.sep_speedup_9x9}} เท่า"
+    "run": "10.1–10.2",
+    "post": "ถ้าแถวเริ่มด้วย a, b, c, d ขอบซ้ายสามช่องเป็น c, b, a สำหรับ reflect และ d, c, b สำหรับ reflect_101 ซึ่งเป็นค่าเริ่มต้นของ cv2.filter2D"
   },
   {
     "type": "explain",
-    "title": "Kernel ที่ผลรวมเป็นหนึ่งรักษาความสว่างของพื้นเรียบขณะปรับรายละเอียด",
-    "src": "NB10 C21,C23,C24",
+    "sec": "10.3",
+    "title": "น้ำหนักในหน้าต่างทำให้ลายบนโดมจางลงหรือเด่นขึ้นได้",
     "img": "ch10_kernels_smooth_sharpen",
     "steps": [
-      "**วัดภาพเดิม** ใช้ส่วนเบี่ยงเบนมาตรฐานของ Laplacian วัดความคม ต้นฉบับมีค่า {{ch10.lapstd_original}}",
-      "**เฉลี่ยเพื่อลดรายละเอียด** ตัวกรองเฉลี่ย 5×5 ลดค่าลงเหลือ {{ch10.lapstd_mean_5x5}} ส่วน high-pass แสดงรายละเอียดที่ถูกลบ",
-      "**เพิ่มน้ำหนักขอบ** Sharpen ให้ค่า {{ch10.lapstd_sharpen}} ส่วน unsharp mask ให้ {{ch10.lapstd_unsharp}} และ emboss เน้นเงาตามแนวทแยง"
+      "เทียบลายหินใน Original กับ Mean 5x5 และ Gaussian 3x3 ที่อยู่ถัดไป ทั้งสองแผงทำให้รอยต่อระหว่างก้อนหินจางลง",
+      "แผง High-pass (+128) แสดงผลต่างระหว่างภาพต้นฉบับกับภาพเฉลี่ย บริเวณที่ผลต่างเป็นศูนย์จึงเป็นสีเทา",
+      "แถวล่าง Sharpen และ Sharpen 8 ทำให้รอยต่อเด่นขึ้น ส่วน Unsharp mask เพิ่มรายละเอียดกลับให้ภาพเดิม แผง Emboss ขวาสุดมีคู่เส้นสว่างและมืดตามลายหิน"
     ],
-    "post": "$f_{\\mathrm{sharp}}=(1+\\alpha)f-\\alpha\\,\\mathrm{GaussianBlur}(f)$ ดึงส่วนต่างระหว่างภาพเดิมกับภาพเบลอกลับมาเพิ่มความคม"
+    "run": "10.3"
   },
   {
     "type": "explain",
-    "title": "Kernel ผลรวมศูนย์เน้นขอบ ต้องเก็บค่าลบไว้ด้วย `CV_32F`",
-    "src": "NB10 C25,C26,C45,C46",
-    "img": "ch10_kernels_edges",
+    "sec": "10.4–10.5",
+    "title": "ชนิดของสัญญาณรบกวนช่วยเลือกฟิลเตอร์ลดเม็ดรบกวนหรือจุดขาวดำ",
+    "img": "f14_denoise_chooser",
     "steps": [
-      "**ดูสองทิศ** Sobel แนว $x$ เน้นขอบตั้ง แนว $y$ เน้นขอบนอน บริเวณสว่างขึ้นกับมืดลงให้เครื่องหมายตรงข้ามกัน",
-      "**เก็บชนิดเดิม** เมื่อใช้ `ddepth=-1` กับภาพ `uint8` ค่าลบถูกตัด จึงนับขอบได้ {{ch10.edge_px_ddepth_u8:,d}} พิกเซล",
-      "**เก็บทั้งสองขั้ว** เมื่อใช้ `CV_32F` แล้วนับจากขนาดของผลตอบสนอง พบขอบ {{ch10.edge_px_ddepth_32f:,d}} พิกเซล"
-    ],
-    "post": "ถ้าไม่หาร kernel เฉลี่ยด้วยผลรวม สัดส่วนพิกเซลที่อิ่มตัวที่ 255 สูงถึง {{ch10.frac_255_unnormalized}}"
+      "เทียบตัวอย่างสองแถวทางซ้าย Gaussian noise ทำให้ระดับเทาผันผวนเป็นเม็ดละเอียด ส่วน salt-and-pepper noise เป็นจุดขาวดำที่โดดจากพื้น",
+      "ลูกศรจาก Gaussian noise แยกไปที่ “GaussianBlur · เร็ว” และ “bilateralFilter · เก็บขอบ” วิธีหลังลดน้ำหนักของเพื่อนบ้านที่ความสว่างต่างกันมาก",
+      "ลูกศรจาก salt-and-pepper noise ชี้ไปที่ “medianBlur · ลบจุดขาวดำ” วิธีนี้เรียงค่ารอบพิกเซลแล้วเลือกค่ามัธยฐาน (median) จุดขาวหรือดำโดดเดี่ยวจึงมีอิทธิพลน้อย"
+    ]
   },
   {
     "type": "explain",
-    "title": "ชนิดของสัญญาณรบกวนและขอบที่ต้องการเก็บเป็นตัวกำหนดฟิลเตอร์",
-    "src": "NB10 C29,C30,C31,C41,C42",
-    "img": "n10_denoise_filter_chooser",
-    "steps": [
-      "**ลดเม็ดละเอียด** `cv2.GaussianBlur` เฉลี่ยโดยให้น้ำหนักพิกเซลที่อยู่ใกล้จุดกลางมากกว่า",
-      "**เก็บขอบภาพ** `cv2.bilateralFilter` ถ่วงทั้งระยะทางและความต่างของค่าสี จึงลดการเฉลี่ยข้ามขอบ",
-      "**ลบจุดขาวดำ** `cv2.medianBlur` ใช้ค่ากลางของหน้าต่าง จุดที่สว่างหรือมืดผิดปกติจึงมีผลน้อย",
-      "**เทียบค่าเฉลี่ย** `cv2.blur` ทำงานเร็ว แต่ทำให้ขอบเบลอมากที่สุดในภาพทดลอง"
-    ],
-    "post": "ก่อนกรอง Peak Signal-to-Noise Ratio (PSNR) ของภาพที่มี Gaussian noise คือ {{ch10.psnr_noisy_gaussian}} dB และ salt-and-pepper คือ {{ch10.psnr_noisy_saltpepper}} dB"
-  },
-  {
-    "type": "explain",
-    "title": "Bilateral ได้ PSNR สูงสุดบน Gaussian noise ส่วน Median ชนะบนจุดขาวดำ",
-    "src": "NB10 C33,C34,C35,C36",
+    "sec": "10.5",
+    "title": "บนภาพทดลองนี้ bilateral ให้คะแนนสูงสุดเมื่อเติม Gaussian noise ส่วน median เหมาะกับจุดขาวดำ",
     "img": "ch10_denoise_compare",
     "steps": [
-      "**อ่านแถวบน** Gaussian noise ลดลงเมื่อกรองแบบ Gaussian ขนาด 5 ได้ {{ch10.psnr_gaussian_gaussian_k5}} dB",
-      "**ดูขอบโดม** Bilateral ขนาด 5 ยังเก็บขอบชัด และให้ค่าสูงสุดบน Gaussian noise ที่ {{ch10.best_psnr_gaussian}} dB",
-      "**อ่านแถวล่าง** บนจุดขาวดำ Median ขนาด 3 ให้ {{ch10.best_psnr_saltpepper}} dB ส่วน Bilateral ขนาด 3 ให้ {{ch10.psnr_bilateral_saltpepper_k3}} dB"
-    ]
-  },
-  {
-    "type": "code",
-    "title": "ลองฟิลเตอร์สี่ชนิดบนภาพเดียวกันแล้ววัดผลด้วย `cv2.PSNR`",
-    "src": "NB10 C01,C02,C30,C34,C36",
-    "code": "for name, im in noisy.items():\n    print(name, f\"{cv2.PSNR(clean, im):.2f} dB\")\n\ndef filters(k):\n    return {\n        \"mean\": lambda x: cv2.blur(x, (k, k)),\n        \"gaussian\": lambda x: cv2.GaussianBlur(x, (k, k), 0),\n        \"median\": lambda x: cv2.medianBlur(x, k),\n        \"bilateral\": lambda x: cv2.bilateralFilter(x, k, 75, 75),\n    }\n\nks = [3, 5, 7]\ntable = {}\nfor nname, nim in noisy.items():\n    for k in ks:\n        for fname, fn in filters(k).items():\n            v = round(psnr(clean, fn(nim)), 2)\n            table[(nname, fname, k)] = v",
-    "copy_code": "import cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj_bgr = cv2.imread(f\"{IMG}/Taj_Mahal.jpg\")\ntaj = cv2.cvtColor(taj_bgr, cv2.COLOR_BGR2GRAY)\n\nrng = np.random.default_rng(0)\ndef add_gaussian_noise(img, sigma, rng):\n    n = rng.normal(0, sigma, img.shape)\n    return np.clip(img.astype(np.float64) + n, 0, 255).astype(np.uint8)\n\ndef add_salt_pepper(img, amount, rng):\n    out = img.copy()\n    r = rng.random(img.shape)\n    out[r < amount / 2] = 0            # pepper\n    out[r > 1 - amount / 2] = 255      # salt\n    return out\n\ndef psnr(ref, test):\n    mse = np.mean((ref.astype(np.float64) - test.astype(np.float64)) ** 2)\n    return 10 * np.log10(255.0 ** 2 / mse)\n\nclean = taj\nnoisy = {\"gaussian\": add_gaussian_noise(clean, 20, rng), \"saltpepper\": add_salt_pepper(clean, 0.10, rng)}\n\nfor name, im in noisy.items():\n    print(name, f\"{cv2.PSNR(clean, im):.2f} dB\")\n\ndef filters(k):\n    return {\n        \"mean\": lambda x: cv2.blur(x, (k, k)),\n        \"gaussian\": lambda x: cv2.GaussianBlur(x, (k, k), 0),\n        \"median\": lambda x: cv2.medianBlur(x, k),\n        \"bilateral\": lambda x: cv2.bilateralFilter(x, k, 75, 75),\n    }\n\nks = [3, 5, 7]\ntable = {}\nfor nname, nim in noisy.items():\n    for k in ks:\n        for fname, fn in filters(k).items():\n            v = round(psnr(clean, fn(nim)), 2)\n            table[(nname, fname, k)] = v\n\nprint(\"Gaussian / Bilateral บน Gaussian noise ที่ขนาด 5 (dB):\",\n      table[(\"gaussian\", \"gaussian\", 5)], table[(\"gaussian\", \"bilateral\", 5)])",
-    "post": "บน Gaussian noise ที่ขนาด 5 ตัวกรอง Gaussian ได้ {{ch10.psnr_gaussian_gaussian_k5}} dB และ Bilateral ได้ {{ch10.best_psnr_gaussian}} dB"
-  },
-  {
-    "type": "explain",
-    "title": "Bilateral เก็บขอบได้มากที่สุด แต่ใช้เวลามากกว่า Gaussian",
-    "src": "NB10 C37,C40,C41,C42",
-    "img": "ch10_psnr_timing",
-    "steps": [
-      "**วัดขอบหลังเฉลี่ย** ที่ขนาด 5 สัดส่วนความแรงของขอบที่เหลือคือ Mean {{ch10.edge_keep_mean_k5}} และ Gaussian {{ch10.edge_keep_gaussian_k5}}",
-      "**เทียบการเก็บขอบ** Median เหลือ {{ch10.edge_keep_median_k5}} ส่วน Bilateral เหลือ {{ch10.edge_keep_bilateral_k5}} ของความแรงเดิม",
-      "**อ่านเวลา** Bilateral ขนาด 5 ใช้เวลาเป็น {{ch10.bilateral_vs_gaussian_k5}} เท่าของ Gaussian ส่วน Median ขนาด 7 ใช้ {{ch10.ms_median_k7}} ms"
-    ]
-  },
-  {
-    "type": "explain",
-    "title": "บนภาพเอกสารที่เติมจุดขาวดำ Median 3×3 ให้ PSNR สูงที่สุด",
-    "src": "NB10 C43,C44,C50",
-    "img": "ch10_real_noise",
-    "steps": [
-      "**ดูเอกสารก่อนกรอง** ภาพ `word.jpg` ที่เติมจุดขาวดำมี PSNR {{ch10.psnr_word_sp_noisy}} dB เมื่อเทียบกับเอกสารเดิม",
-      "**เทียบการเฉลี่ย** Gaussian ได้ {{ch10.psnr_word_sp_gaussian_k3}} dB ส่วน Bilateral ได้ {{ch10.psnr_word_sp_bilateral_k3}} dB ที่ขนาด 3",
-      "**เลือกค่ากลาง** Median 3×3 ลบจุดออกได้โดยยังเห็นตัวอักษร ให้ PSNR {{ch10.psnr_word_sp_median_k3}} dB"
+      "คอลัมน์ซ้ายแสดงบริเวณโดมเดียวกัน แถวบนเติม Gaussian noise แถวล่างเติมจุดขาวดำ",
+      "คอลัมน์กลางใช้ median ขนาด 5 คอลัมน์ขวาใช้ bilateral ขนาด 5 ตัวเลขคือค่า Peak Signal-to-Noise Ratio (PSNR) เทียบกับภาพสะอาดทั้งภาพ มีหน่วยเป็นเดซิเบล (dB) ค่ายิ่งสูงยิ่งใกล้ต้นฉบับ",
+      "ขวาบน bilateral ได้ {{ch10.psnr_bilateral_gaussian_k5:.2f}} เดซิเบล สูงสุดในชุดทดสอบ Gaussian noise",
+      "แถวล่าง median ลดจุดขาวดำ เหลือจุดน้อยกว่า bilateral คะแนนเป็น {{ch10.psnr_median_saltpepper_k5:.2f}} และ {{ch10.psnr_bilateral_saltpepper_k5:.2f}} เดซิเบลตามลำดับ"
     ],
-    "post": "เมื่อระบุขนาดหน้าต่างให้ `GaussianBlur` หรือ `medianBlur` ต้องใช้ขนาดคี่ โดย `GaussianBlur` รับ (0, 0) เพื่อให้คำนวณขนาดจากค่า sigma ได้"
+    "run": "10.4–10.5",
+    "post": "เมื่อเทียบทุกขนาดในตาราง 10.5 บนภาพจุดขาวดำ median ขนาด 3 ได้คะแนนสูงสุด {{ch10.best_psnr_saltpepper:.2f}} เดซิเบล หัวข้อ 10.6 ให้อ่านและรันเองในโน้ตบุ๊ก"
   }
 ]

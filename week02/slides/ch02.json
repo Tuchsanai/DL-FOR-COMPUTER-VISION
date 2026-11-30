@@ -1,135 +1,67 @@
 [
- {
-  "type": "table",
-  "title": "ตัวเลือกของ `cv2.imread` กำหนดช่องสีและขนาดภาพที่อ่านได้",
-  "head": [
-   "ตัวเลือก",
-   "ผลที่ได้",
-   "ใช้เมื่อ"
-  ],
-  "rows": [
-   [
-    "`IMREAD_COLOR`",
-    "ภาพ BGR สามช่อง",
-    "อ่านภาพสีทั่วไป"
-   ],
-   [
-    "`IMREAD_GRAYSCALE`",
-    "ภาพเทาสองมิติ (สูง, กว้าง)",
-    "ใช้เฉพาะความสว่าง"
-   ],
-   [
-    "`IMREAD_UNCHANGED`",
-    "dragon.png มี {{ch02.dragon_unchanged_channels}} ช่อง รวม alpha",
-    "ต้องเก็บความโปร่งใส"
-   ],
-   [
-    "`IMREAD_REDUCED_COLOR_2`",
-    "ทัชมาฮาลเหลือ {{ch02.taj_reduced2_width}}×{{ch02.taj_reduced2_height}}",
-    "ต้องการภาพสีขนาดครึ่งหนึ่ง"
-   ]
-  ],
-  "post": "Raster เก็บพิกเซล ส่วน vector เก็บคำสั่งวาด · การบีบอัดแบบ lossy ทิ้งรายละเอียด ส่วน lossless กู้ค่าเดิมได้ครบ",
-  "src": "NB02 C03,C04,C05"
- },
- {
-  "type": "code",
-  "title": "เมื่ออ่านภาพไม่ได้ `cv2.imread` คืน `None` จึงต้องตรวจทันที",
-  "code": "flags = [(\"IMREAD_COLOR (1)\", cv2.IMREAD_COLOR),\n         (\"IMREAD_GRAYSCALE (0)\", cv2.IMREAD_GRAYSCALE),\n         (\"IMREAD_UNCHANGED (-1)\", cv2.IMREAD_UNCHANGED),\n         (\"IMREAD_REDUCED_COLOR_2\", cv2.IMREAD_REDUCED_COLOR_2)]\n\ndef load(path, flag=cv2.IMREAD_COLOR):\n    # อ่านภาพและหยุดทันทีพร้อมข้อความที่บอกสาเหตุจริง ถ้าอ่านไม่สำเร็จ\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\ndragon_path = os.path.join(IMG, \"dragon.png\")\nflags = [(\"IMREAD_COLOR (1)\", cv2.IMREAD_COLOR),\n         (\"IMREAD_GRAYSCALE (0)\", cv2.IMREAD_GRAYSCALE),\n         (\"IMREAD_UNCHANGED (-1)\", cv2.IMREAD_UNCHANGED),\n         (\"IMREAD_REDUCED_COLOR_2\", cv2.IMREAD_REDUCED_COLOR_2)]\n\ndef load(path, flag=cv2.IMREAD_COLOR):\n    # อ่านภาพและหยุดทันทีพร้อมข้อความที่บอกสาเหตุจริง ถ้าอ่านไม่สำเร็จ\n    im = cv2.imread(path, flag)\n    if im is None:\n        raise FileNotFoundError(f\"อ่านไฟล์ไม่ได้: {os.path.abspath(path)}\")\n    return im\n\nfor name, fl in flags:\n    print(name, load(taj_path, fl).shape, load(dragon_path, fl).shape)",
-  "post": "เมื่ออ่าน dragon.png แบบคงช่องเดิมจะได้ {{ch02.dragon_unchanged_channels}} ช่อง ส่วนภาพทัชมาฮาลแบบย่อครึ่งมีขนาด {{ch02.taj_reduced2_width}}×{{ch02.taj_reduced2_height}}",
-  "src": "NB02 C02,C05,C07,C08"
- },
- {
-  "type": "explain",
-  "title": "แปลง BGR เป็น RGB ก่อนส่งภาพสีให้ Matplotlib",
-  "img": "ch02_bgr_vs_rgb",
-  "steps": [
-   "**ดูภาพซ้าย** เมื่อส่ง BGR ตรง ๆ ท้องฟ้าสีน้ำเงินกลายเป็นสีส้ม",
-   "**สลับแดงกับน้ำเงิน** `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` จัดช่องให้ตรงกับจอ",
-   "**ตรวจช่องต้นฉบับ** ช่อง 0 คือน้ำเงิน เฉลี่ย {{ch02.taj_mean_ch0_blue}} ช่อง 2 คือแดง เฉลี่ย {{ch02.taj_mean_ch2_red}}"
-  ],
-  "post": "$Y=0.299R+0.587G+0.114B$ · `IMREAD_GRAYSCALE` กับ `COLOR_BGR2GRAY` ให้ค่าเทาต่างกันสูงสุด {{ch02.gray_read_vs_cvt_maxdiff}} ระดับ",
-  "src": "NB02 C10,C11,C12,C13,C14"
- },
- {
-  "type": "code",
-  "title": "เขียนภาพลงไฟล์หรือบัฟเฟอร์ แล้ววัด Peak Signal-to-Noise Ratio (PSNR)",
-  "code": "tmp_jpg = os.path.join(OUT, \"ch02_tmp_q90.jpg\")\ntmp_png = os.path.join(OUT, \"ch02_tmp_lossless.png\")\nok1 = cv2.imwrite(tmp_jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90])\nok2 = cv2.imwrite(tmp_png, img)\nsize_jpg, size_png = os.path.getsize(tmp_jpg), os.path.getsize(tmp_png)\nback_jpg, back_png = cv2.imread(tmp_jpg), cv2.imread(tmp_png)\n\n_, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\ndec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\nprint(round(cv2.PSNR(img, back_jpg), 3))",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimport tempfile\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\nimg = cv2.imread(taj_path)\nq = 90\nwith tempfile.TemporaryDirectory() as OUT:\n    tmp_jpg = os.path.join(OUT, \"ch02_tmp_q90.jpg\")\n    tmp_png = os.path.join(OUT, \"ch02_tmp_lossless.png\")\n    ok1 = cv2.imwrite(tmp_jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90])\n    ok2 = cv2.imwrite(tmp_png, img)\n    size_jpg, size_png = os.path.getsize(tmp_jpg), os.path.getsize(tmp_png)\n    back_jpg, back_png = cv2.imread(tmp_jpg), cv2.imread(tmp_png)\n\n    _, buf = cv2.imencode(\".jpg\", img, [cv2.IMWRITE_JPEG_QUALITY, q])\n    dec = cv2.imdecode(buf, cv2.IMREAD_COLOR)\n    print(round(cv2.PSNR(img, back_jpg), 3))\n\nprint(f\"PNG {size_png:,} bytes, identical: {np.array_equal(back_png, img)}\")\nprint(f\"JPEG {size_jpg:,} bytes, max difference {int(np.abs(back_jpg.astype(int) - img).max())}\")",
-  "post": "PNG {{ch02.file_png_bytes:,d}} ไบต์ ตรงทุกพิกเซล · JPEG คุณภาพ 90 ใช้ {{ch02.file_jpg_q90_bytes:,d}} ไบต์ ต่างสูงสุด {{ch02.roundtrip_jpg_q90_maxdiff}} ระดับ",
-  "src": "NB02 C02,C05,C17,C19,C20,C26"
- },
- {
-  "type": "explain",
-  "title": "JPEG ลดขนาดไฟล์ด้วยการปัดรายละเอียดความถี่สูงให้เป็นศูนย์",
-  "img": "n02_jpeg_pipeline",
-  "steps": [
-   "**แยกความสว่างออกจากสี** แปลงเป็น YCbCr แล้วลดความละเอียดของช่องสี",
-   "**แปลงแต่ละบล็อก** แบ่งภาพเป็นบล็อก 8×8 แล้วใช้ Discrete Cosine Transform (DCT) แยกความถี่",
-   "**ปัดค่าสัมประสิทธิ์** ที่ขั้น Quantization ใช้ $F_q=\\operatorname{round}(F/Q)$ เศษที่ปัดทิ้งกู้คืนไม่ได้",
-   "**บีบชุดตัวเลข** เก็บช่วงค่าซ้ำด้วย run-length แล้วเข้ารหัส Huffman โดยรักษาค่าหลังปัดไว้ครบ"
-  ],
-  "src": "NB02 C22"
- },
- {
-  "type": "explain",
-  "title": "JPEG คุณภาพ {{ch02.jpeg_min_quality_psnr35}} ให้ PSNR เกิน 35 dB และเล็กกว่าภาพดิบ",
-  "img": "ch02_jpeg_quality_curve",
-  "steps": [
-   "**เริ่มคุณภาพ 10** ได้ {{ch02.jpeg_q10_kb}} KB และ PSNR {{ch02.jpeg_q10_psnr}} dB",
-   "**อ่านจุดผ่านเกณฑ์** คุณภาพ {{ch02.jpeg_min_quality_psnr35}} ได้ {{ch02.jpeg_q70_kb}} KB และ {{ch02.jpeg_q70_psnr}} dB",
-   "**เทียบขนาดไฟล์** คุณภาพ 100 ใช้ {{ch02.jpeg_q100_kb}} KB ส่วน PNG ใช้ {{ch02.png_kb}} KB และข้อมูลดิบ {{ch02.raw_kb}} KB"
-  ],
-  "src": "NB02 C22,C23"
- },
- {
-  "type": "explain",
-  "title": "JPEG คุณภาพต่ำทิ้งทั้งรอยบล็อกและระลอกรอบขอบคม",
-  "img": "ch02_jpeg_artifacts",
-  "steps": [
-   "**ดูพื้นท้องฟ้า** รอยต่อของบล็อก 8×8 เห็นเป็นตารางเมื่อบีบอัดหนัก",
-   "**ดูขอบยอดโดม** ระลอกสว่างสลับมืดเกิดตามแนวที่ความสว่างเปลี่ยนฉับพลัน",
-   "**บันทึกซ้ำสิบรอบ** กริดเดิมรักษา PSNR ไว้ใกล้ {{ch02.gen_loss_same_round10_psnr}} dB เลื่อนกริดทุกรอบเหลือ {{ch02.gen_loss_shift_round10_psnr}} dB"
-  ],
-  "post": "`cv2.IMWRITE_PNG_COMPRESSION` 1→9 ยังรักษาค่าพิกเซลครบ ขนาด {{ch02.png_level1_kb}}→{{ch02.png_level9_kb}} KB เวลา {{ch02.png_level1_ms}}→{{ch02.png_level9_ms}} ms",
-  "src": "NB02 C25,C26,C28,C29,C31,C32"
- },
- {
-  "type": "explain",
-  "title": "ช่อง alpha กำหนดว่าพิกเซลของเบื้องหน้าจะบังพื้นหลังเพียงใด",
-  "img": "ch02_alpha",
-  "steps": [
-   "**อ่านความทึบ** `IMREAD_UNCHANGED` เก็บ {{ch02.dragon_unchanged_channels}} ช่อง B, G, R และ alpha",
-   "**แยกพื้นขาว** dragon.png มี alpha {{ch02.dragon_alpha_max}} ทั้งภาพ จึงสร้าง alpha ใหม่ให้พื้นขาวโปร่งใส",
-   "**ผสมสองภาพ** ใช้ $O=\\alpha F+(1-\\alpha)B$ เมื่อ $\\alpha=A/255$ ค่ายิ่งสูงยิ่งเห็นเบื้องหน้า"
-  ],
-  "src": "NB02 C05,C34,C35,C37"
- },
- {
-  "type": "code",
-  "title": "อ่านไฟล์ชื่อไทยด้วย `np.fromfile` แล้วถอดภาพด้วย `cv2.imdecode`",
-  "code": "raw_bytes_file = np.fromfile(taj_path, dtype=np.uint8)\nvia_decode = cv2.imdecode(raw_bytes_file, cv2.IMREAD_COLOR)\n\ncv2.imencode(\n    \".png\", img\n)[1].tofile(path)",
-  "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nimport tempfile\nfrom shutil import copyfile\n\ntaj_path = os.path.join(IMG, \"Taj_Mahal.jpg\")\nwith tempfile.TemporaryDirectory() as folder:\n    source = taj_path\n    taj_path = os.path.join(folder, \"ต้นฉบับ.jpg\")\n    copyfile(source, taj_path)\n    img = cv2.imread(source)\n    path = os.path.join(folder, \"ภาพที่บันทึก.png\")\n    raw_bytes_file = np.fromfile(taj_path, dtype=np.uint8)\n    via_decode = cv2.imdecode(raw_bytes_file, cv2.IMREAD_COLOR)\n\n    cv2.imencode(\n        \".png\", img\n    )[1].tofile(path)\n    saved = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)\n    print(\"อ่านไฟล์ชื่อไทย:\", np.array_equal(via_decode, img), \"เขียนแล้วอ่านกลับ:\", np.array_equal(saved, img))",
-  "post": "คำสั่งคัดลอกทดลองอ่าน JPEG และเขียน PNG ด้วยชื่อภาษาไทย แล้วตรวจว่าพิกเซลตรงกับภาพต้นฉบับ",
-  "src": "NB02 C02,C05,C23,C39,C40"
- },
- {
-  "type": "versus",
-  "title": "เมื่อเก็บ mask เป็น JPEG ค่า 0 และ 255 กลายเป็นระดับเทาเพิ่มขึ้น",
-  "bad": [
-   "JPEG",
-   "บีบอัดแบบสูญเสียข้อมูล",
-   "{{ch02.mask_jpeg_unique_values}} ค่า",
-   "เกิดค่าระหว่าง 0 กับ 255 จำนวน {{ch02.mask_jpeg_nonbinary_pixels:,d}} พิกเซล"
-  ],
-  "good": [
-   "PNG",
-   "บีบอัดแบบรักษาค่าพิกเซล",
-   "{{ch02.mask_png_unique_values}} ค่า",
-   "อ่านกลับได้เฉพาะ 0 และ 255 ตาม mask ต้นฉบับ"
-  ],
-  "post": "เมื่อปลายทางเป็นโฟลเดอร์ที่ไม่มีอยู่ `cv2.imwrite` คืน {{ch02.imwrite_missing_dir_return}} ให้ตรวจค่าที่คืนหลังบันทึก",
-  "src": "NB02 C43,C47"
- }
+  {
+    "type": "code",
+    "sec": "2.2",
+    "title": "เราจะตรวจว่าอ่านภาพสำเร็จและได้ช่องสีที่ต้องการอย่างไร?",
+    "post": "ถ้าอ่านไม่ได้ `imread` คืน `None` ทัชมาฮาลแบบ COLOR ได้ ({{ch02.taj_height}}, {{ch02.taj_width}}, 3) แบบ GRAYSCALE ได้ ({{ch02.taj_height}}, {{ch02.taj_width}}) และแบบย่อครึ่งได้ ({{ch02.taj_reduced2_height}}, {{ch02.taj_reduced2_width}}, 3) ส่วน UNCHANGED อ่านมังกรได้ {{ch02.dragon_unchanged_channels}} ช่อง ช่องที่สี่คือ alpha ซึ่งบอกความทึบ (หัวข้อ 2.6)",
+    "code": "def read_image(path, flag=cv2.IMREAD_COLOR):\n    img = cv2.imread(path, flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้ กรุณาตรวจไฟล์ {os.path.abspath(path)}\")\n    return img\ntaj_path = os.path.join(IMAGE_DIR, \"Taj_Mahal.jpg\")\ndragon_path = os.path.join(IMAGE_DIR, \"dragon.png\")\nread_flags = {\n    \"COLOR\": cv2.IMREAD_COLOR,\n    \"GRAYSCALE\": cv2.IMREAD_GRAYSCALE,\n    \"UNCHANGED\": cv2.IMREAD_UNCHANGED,\n    \"REDUCED_COLOR_2\": cv2.IMREAD_REDUCED_COLOR_2,\n}\ntaj_by_flag = {}\ndragon_by_flag = {}\nfor name, flag in read_flags.items():\n    taj_by_flag[name] = read_image(taj_path, flag)\n    dragon_by_flag[name] = read_image(dragon_path, flag)\n    print(name, taj_by_flag[name].shape, dragon_by_flag[name].shape, sep=\" | \")",
+    "copy_code": "import os\nimport cv2\n\nIMAGE_DIR = \"../../images\"\n\ndef read_image(path, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพและระบุชื่อไฟล์ทันทีเมื่ออ่านไม่ได้\"\"\"\n    img = cv2.imread(path, flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้ กรุณาตรวจไฟล์ {os.path.abspath(path)}\")\n    return img\n\n\ntaj_path = os.path.join(IMAGE_DIR, \"Taj_Mahal.jpg\")\ndragon_path = os.path.join(IMAGE_DIR, \"dragon.png\")\nread_flags = {\n    \"COLOR\": cv2.IMREAD_COLOR,\n    \"GRAYSCALE\": cv2.IMREAD_GRAYSCALE,\n    \"UNCHANGED\": cv2.IMREAD_UNCHANGED,\n    \"REDUCED_COLOR_2\": cv2.IMREAD_REDUCED_COLOR_2,\n}\ntaj_by_flag = {}\ndragon_by_flag = {}\nprint(f\"{'flag':<16} | {'Taj_Mahal.jpg':<16} | dragon.png\")\nfor name, flag in read_flags.items():\n    taj_by_flag[name] = read_image(taj_path, flag)\n    dragon_by_flag[name] = read_image(dragon_path, flag)\n    print(name, taj_by_flag[name].shape, dragon_by_flag[name].shape, sep=\" | \")"
+  },
+  {
+    "type": "explain",
+    "sec": "2.3",
+    "title": "ทำไมท้องฟ้าจึงกลายเป็นสีส้มเมื่อแสดงภาพทัชมาฮาล?",
+    "img": "ch02_bgr_vs_rgb",
+    "steps": [
+      "เทียบท้องฟ้าในสามแผง ภาพซ้าย BGR shown as RGB มีสีส้ม เพราะ OpenCV เรียงช่องน้ำเงิน เขียว แดง (BGR) แต่ Matplotlib อ่านเป็นแดง เขียว น้ำเงิน (RGB)",
+      "แผงกลางใช้ `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)` สลับช่องแดงกับน้ำเงินก่อนแสดง ท้องฟ้ากลับเป็นสีฟ้า",
+      "แผงขวาใช้ `img[:, :, ::-1]` อ่านช่องสีจากหลังมาหน้า สีท้องฟ้าและโดมตรงกับแผงกลาง"
+    ],
+    "run": "2.2–2.3",
+    "post": "หัวข้อ 2.1 เรื่องไฟล์ภาพและพิกเซล ให้อ่านและรันเองในโน้ตบุ๊ก"
+  },
+  {
+    "type": "fig",
+    "sec": "2.5",
+    "title": "JPEG เสียรายละเอียดเมื่อย่อช่องสีและเมื่อปัดค่า",
+    "img": "f04_jpeg_pipeline",
+    "cap": "ซ้ายสุดแยกความสว่าง Y จาก Cb และ Cr (ผลต่างสีน้ำเงินและสีแดงจาก Y) แล้วแบ่งเป็นบล็อก การแปลง DCT ของบล็อก 8×8 แยกส่วนที่เปลี่ยนช้ากับส่วนที่เปลี่ยนเร็ว กรอบประระบุขั้นปัดค่าที่เสียข้อมูลมากที่สุด ก่อนเข้ารหัสทางขวา"
+  },
+  {
+    "type": "explain",
+    "sec": "2.4–2.5",
+    "title": "ต้องตั้งคุณภาพ JPEG เท่าใดจึงถึงเกณฑ์ 35 เดซิเบล?",
+    "img": "ch02_jpeg_quality_curve",
+    "steps": [
+      "เทียบสองกราฟที่ใช้แกนนอน JPEG quality เดียวกัน กราฟซ้าย File size (KiB) วัดขนาดเป็นคิบิไบต์ เส้น JPEG สูงขึ้นตามคุณภาพ ส่วนเส้นประคือขนาด PNG",
+      "ดูกราฟขวา PSNR (dB) วัดความใกล้เคียงกับต้นฉบับเป็นเดซิเบล (dB) ยิ่งสูง ความคลาดเคลื่อนยิ่งน้อย เส้นประคือเกณฑ์ 35 dB",
+      "หาจุดแดงจุดแรกที่ถึงเส้นประ ในบรรดาค่าที่ทดลองคือคุณภาพ {{ch02.jpeg_min_quality_psnr35}} ได้ {{ch02.jpeg_q70_psnr:.2f}} dB ที่ตำแหน่งเดียวกันบนกราฟซ้าย ไฟล์มีขนาด {{ch02.jpeg_q70_kb:.2f}} KiB"
+    ],
+    "post": "PNG ใช้ {{ch02.file_png_bytes:,d}} ไบต์ ถอดกลับได้ตรงทุกค่า ส่วน JPEG คุณภาพ 90 ใช้ {{ch02.file_jpg_q90_bytes:,d}} ไบต์ ค่าช่องสีต่างได้ถึง {{ch02.roundtrip_jpg_q90_maxdiff}} ระดับ วัดขนาดจาก `cv2.imencode` ได้ในหน่วยความจำ"
+  },
+  {
+    "type": "explain",
+    "sec": "2.5",
+    "title": "ยิ่งลดคุณภาพ JPEG รอยบล็อกรอบยอดโดมยิ่งชัด",
+    "img": "ch02_jpeg_artifacts",
+    "steps": [
+      "ใช้ขอบยอดโดมและท้องฟ้าใน Original ซ้ายบนเป็นจุดเทียบ",
+      "ที่ Quality 10 ท้องฟ้าเป็นหย่อมตามบล็อกและขอบยอดโดมมีริ้ว ที่ Quality 30 รอยเหล่านี้จางลง",
+      "Quality 95 ทางขวาให้ขอบใกล้กับต้นฉบับ แผนที่ผลต่างแถวล่างขยายความต่าง 8 เท่าเพื่อให้เห็นชัด ที่ Quality 10 ขอบสว่าง ส่วนที่ Quality 95 เกือบดำ"
+    ],
+    "run": "2.4–2.5"
+  },
+  {
+    "type": "explain",
+    "sec": "2.6",
+    "title": "ช่อง alpha กำหนดว่ามังกรบังพื้นหลังตรงไหน",
+    "img": "ch02_alpha",
+    "steps": [
+      "มังกรซ้ายบนมีพื้นขาวทึบ เพราะ alpha เดิมมีค่า {{ch02.dragon_alpha_min}} ทุกพิกเซล",
+      "แผง New alpha ตรงกลางแถวบนให้ค่า 0 (ดำ โปร่งใส) เมื่อ B, G, R มากกว่า 235 ทุกช่อง ส่วนพิกเซลที่เหลือได้ 255 (ขาว ทึบ)",
+      "แผง Color only ขวาบนเผยสีดำใต้ส่วนโปร่งใส เทียบสองแผงแถวล่าง ช่องกลางตัวมังกรเห็นลายตารางทางซ้ายและท้องฟ้าทางขวา"
+    ],
+    "post": "สูตร (2.6) ให้ α = A/255 แล้วผสมทีละช่องด้วย O = αF + (1 − α)K โดย F คือสีมังกร และ K คือสีพื้นหลัง หัวข้อเสริม 2.7 เรื่องค่าเริ่มต้นของ PNG ให้อ่านและรันเองในโน้ตบุ๊ก",
+    "run": "2.6"
+  }
 ]

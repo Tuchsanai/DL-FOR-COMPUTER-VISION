@@ -1,116 +1,117 @@
 [
   {
     "type": "explain",
-    "title": "Threshold ทั้งห้าแบบกำหนดค่าคนละวิธีให้พิกเซลสองฝั่งของ $T$",
-    "src": "NB09 C03,C04,C06",
-    "img": "ch09_threshold_curves",
+    "sec": "9.1",
+    "title": "ค่าแบ่งความสว่างกำหนดว่าพิกเซลใดเป็นสีขาว",
+    "img": "ch09_binary_step",
     "steps": [
-      "**อ่านจุดแบ่ง** เมื่อ $T=127$ แบบ `THRESH_BINARY` ให้พิกเซล 127 เป็น {{ch09.demo_pixel_127_binary}} และ 128 เป็น {{ch09.demo_pixel_128_binary}}",
-      "**ดูเส้นขั้นบันได** `THRESH_BINARY` ให้สีขาวเมื่อ $I>T$ ส่วน `THRESH_BINARY_INV` สลับขาวกับดำ",
-      "**ดูเส้นทแยง** `THRESH_TRUNC` จำกัดค่าสูงไว้ที่ $T$ ส่วน `THRESH_TOZERO` กับ `THRESH_TOZERO_INV` เก็บค่าเดิมคนละฝั่ง"
+      "อ่านแถบบนจากซ้ายไปขวา ความสว่างของพิกเซลเพิ่มจากดำถึงขาว",
+      "เส้นส้มคั่นพิกเซลที่มีค่าเท่ากับเกณฑ์ T = 127 กับพิกเซลถัดไป",
+      "แถบล่างเป็นผล cv2.threshold โหมด BINARY เมื่อค่าเข้าเท่ากับ T ผลยังเป็น {{ch09.demo_pixel_127_binary}} พอข้ามเส้นส้ม ผลเปลี่ยนเป็น {{ch09.demo_pixel_128_binary}}"
     ]
   },
   {
     "type": "explain",
-    "title": "ค่า threshold ที่เลือกด้วยมือต้องปรับตามความสว่างของภาพ",
-    "src": "NB09 C02,C08,C09,C10,C11",
+    "sec": "9.1–9.2",
+    "title": "ค่าแบ่งเดียวกันเก็บข้อความต่างกันได้อย่างไร?",
     "img": "ch09_five_types",
     "steps": [
-      "**เทียบสองบรรทัด** ที่ $T=127$ หัวข้อสว่างแยกจากพื้น แต่บรรทัดสีเข้มกลืนกับพื้นในภาพสองระดับ",
-      "**ดูค่าที่เก็บไว้** แบบตัดยอดยังเห็นข้อความเข้ม ส่วนอีกสองแบบแยกช่วงสว่างกับช่วงมืดออกจากกัน",
-      "**ขยับจุดแบ่ง** ที่ $T=80, 127, 170, 220$ สัดส่วนพิกเซลขาวแบบไบนารีเท่ากับ {{ch09.white_frac_T80}} / {{ch09.white_frac_T127}} / {{ch09.white_frac_T170}} / {{ch09.white_frac_T220}}"
+      "ซ้ายบนเป็นแถบข้อความเดิม หัวเรื่องสว่างกว่าพื้น ส่วนบรรทัดล่างเข้มกว่าพื้น",
+      "สองแผงถัดไปใช้ BINARY และ BINARY_INV ที่ T = 127 ทั้งคู่เห็นหัวเรื่อง แต่สีของตัวอักษรกับพื้นสลับกัน",
+      "ล่างซ้าย TRUNC ลดค่าที่เกิน T ลงมาที่ T หัวเรื่องจึงจาง แต่ยังเห็นตัวอักษรบรรทัดล่าง",
+      "ล่างกลาง TOZERO เก็บระดับเทาที่สูงกว่า T ล่างขวา TOZERO_INV เก็บค่าที่ไม่เกิน T แต่ละวิธีให้พิกเซลฝั่งที่เหลือเป็นดำ"
+    ],
+    "run": "9.1–9.2",
+    "post": "ลองเปลี่ยนค่าแบ่งในหัวข้อ 9.2 เมื่อใช้ BINARY ที่ T = 80 สัดส่วนพิกเซลสีขาวคือ {{ch09.white_frac_T80:.3f}} แต่ที่ T = 127 เหลือ {{ch09.white_frac_T127:.3f}}"
+  },
+  {
+    "type": "explain",
+    "sec": "9.3",
+    "title": "Otsu เลือกค่าแบ่งที่แยกกลุ่มมืดกับกลุ่มสว่างได้คะแนนสูงสุด",
+    "img": "ch09_otsu_histogram",
+    "steps": [
+      "กราฟซ้าย Text strip histogram นับพิกเซลตามระดับความสว่าง ยอดสูงอยู่ทางซ้ายของเส้นแดง ส่วนยอดเล็กอยู่ใกล้ปลายขวา",
+      "กราฟกลาง Otsu score ให้คะแนนค่าแบ่งแต่ละค่า เส้นแดงผ่านยอดของเส้นสีน้ำเงินที่ T = {{ch09.otsu_text_strip}}",
+      "แผงขวา Binary Otsu ใช้ค่าแบ่งนี้กับแถบข้อความ เหลือหัวเรื่องสีขาวบนพื้นดำ"
     ]
   },
   {
     "type": "equation",
-    "title": "Otsu เลือก threshold ที่ทำให้ความแปรปรวนระหว่างสองกลุ่มสูงสุด",
-    "src": "NB09 C11,C12,C16",
-    "lead": "ลองแบ่ง histogram ที่ค่า $T$ แต่ละค่า แล้วเทียบคะแนนของกลุ่มมืดกับกลุ่มสว่าง",
+    "sec": "9.3",
+    "title": "Otsu ให้น้ำหนักทั้งขนาดกลุ่มและระยะห่างของค่าเฉลี่ย",
+    "lead": "สำหรับค่าแบ่ง T แต่ละค่า ให้กลุ่ม 0 เก็บพิกเซลที่ความสว่างไม่เกิน T และกลุ่ม 1 เก็บพิกเซลที่สว่างกว่า ข้ามค่าแบ่งที่ทำให้กลุ่มใดกลุ่มหนึ่งว่าง",
     "tex": [
-      "\\sigma_B^2(T)=\\textcolor{teal}{\\omega_0\\omega_1}(\\textcolor{orange}{\\mu_0-\\mu_1})^2,\\qquad T^*=\\operatorname*{arg\\,max}_T\\sigma_B^2(T)"
+      "{\\rule[-.8em]{0pt}{1.5em}\\sigma_B^2(T)=\\omega_0\\omega_1(\\mu_0-\\mu_1)^2}",
+      "{\\rule[-.8em]{0pt}{1.5em}T^*=\\operatorname{arg\\,max}_{T}\\;\\sigma_B^2(T)}\\tag{9.4}"
     ],
     "parts": [
       [
         "teal",
         "\\omega_0,\\omega_1",
         "สัดส่วนพิกเซล",
-        "นับพิกเซลแต่ละฝั่งแล้วหารด้วยจำนวนทั้งหมด"
+        "หารจำนวนพิกเซลของแต่ละกลุ่มด้วยจำนวนพิกเซลทั้งหมด ถ้ากลุ่มหนึ่งเล็กมาก ผลคูณจะเล็กตาม"
+      ],
+      [
+        "navy",
+        "\\mu_0,\\mu_1",
+        "ความสว่างเฉลี่ย",
+        "หาค่าเฉลี่ยในแต่ละกลุ่ม ระยะห่างระหว่างค่าเฉลี่ยยิ่งมาก กำลังสองของผลต่างยิ่งมาก"
       ],
       [
         "orange",
-        "\\mu_0,\\mu_1",
-        "ความสว่างเฉลี่ย",
-        "ผลต่างยิ่งมาก ค่าเฉลี่ยของสองกลุ่มยิ่งห่างกัน"
+        "\\sigma_B^2(T),\\;T^*",
+        "คะแนนและค่าแบ่งที่เลือก",
+        "คะแนนคือความแปรปรวนระหว่างกลุ่ม เลือกค่าแบ่งที่ให้คะแนนสูงสุด"
       ]
-    ],
-    "post": "ตัวอย่าง 10 พิกเซลได้ $T=$ {{ch09.otsu_toy_T}} ส่วน Triangle เหมาะกับ histogram ที่มียอดเดียวและหางยาว"
+    ]
   },
   {
     "type": "explain",
-    "title": "ตัดเฉพาะแถบข้อความแล้ว Otsu เลือก threshold คนละค่ากับทั้งภาพ",
-    "src": "NB09 C13,C15,C16,C17,C18",
+    "sec": "9.3",
+    "title": "บริเวณที่ส่งให้ Otsu เปลี่ยนการกระจายความสว่าง ค่าแบ่งจึงเปลี่ยนตาม",
     "img": "ch09_otsu_roi",
     "steps": [
-      "**ใช้ภาพเต็ม** ส่วนสว่างในภาพถ่ายติดเข้ามาด้วยเมื่อ Otsu แบ่งที่ $T=$ {{ch09.otsu_thai_full}}",
-      "**ตัดแถบข้อความ** เมื่อใช้เฉพาะแถบตัวอักษร Otsu ได้ $T=$ {{ch09.otsu_text_strip}} ตรงกับ NumPy ที่ได้ {{ch09.otsu_text_strip_numpy}}",
-      "**เทียบวิธีเลือก** Triangle บนแถบเดียวกันได้ $T=$ {{ch09.triangle_text_strip}} เพราะใช้ระยะจากเส้นฐานของ histogram"
-    ]
-  },
-  {
-    "type": "code",
-    "title": "`cv2.threshold` คืนทั้งค่า threshold ที่ใช้และภาพผลลัพธ์",
-    "src": "NB09 C01,C02,C04,C12,C13,C17",
-    "code": "px = np.array([[10, 100, 127, 128, 200, 255]], dtype=np.uint8)\ntypes = {\"BINARY\": cv2.THRESH_BINARY, \"BINARY_INV\": cv2.THRESH_BINARY_INV,\n         \"TRUNC\": cv2.THRESH_TRUNC, \"TOZERO\": cv2.THRESH_TOZERO,\n         \"TOZERO_INV\": cv2.THRESH_TOZERO_INV}\nfor name, t in types.items():\n    ret, out = cv2.threshold(px, 127, 255, t)\n    print(f\"{name:>12}\", out.ravel())\n\ntoy = np.array([[20, 20, 20, 30, 30, 200, 200, 210, 210, 220]], dtype=np.uint8)\nT_toy, _ = cv2.threshold(toy, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\nT_np, sb_txt, hist_txt = otsu_numpy(thai_txt)\nT_cv, otsu_txt = cv2.threshold(thai_txt, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\nT_toy_tri, _ = cv2.threshold(toy_tri, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_TRIANGLE)",
-    "copy_code": "import cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nthai_bgr = cv2.imread(f\"{IMG}/thai_text1.jpg\")\nthai = cv2.cvtColor(thai_bgr, cv2.COLOR_BGR2GRAY)\nthai_txt = thai[455:600, :]\n\npx = np.array([[10, 100, 127, 128, 200, 255]], dtype=np.uint8)\ntypes = {\"BINARY\": cv2.THRESH_BINARY, \"BINARY_INV\": cv2.THRESH_BINARY_INV,\n         \"TRUNC\": cv2.THRESH_TRUNC, \"TOZERO\": cv2.THRESH_TOZERO,\n         \"TOZERO_INV\": cv2.THRESH_TOZERO_INV}\nprint(f\"{'input':>12}\", px.ravel())\nfor name, t in types.items():\n    ret, out = cv2.threshold(px, 127, 255, t)\n    print(f\"{name:>12}\", out.ravel())\n\ntoy = np.array([[20, 20, 20, 30, 30, 200, 200, 210, 210, 220]], dtype=np.uint8)\nT_toy, _ = cv2.threshold(toy, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\ndef otsu_numpy(gray):\n    hist = np.bincount(gray.ravel(), minlength=256).astype(np.float64)\n    p = hist / hist.sum()\n    i = np.arange(256)\n    w0 = np.cumsum(p)                 # omega_0(T) สำหรับ T = 0..255\n    w1 = 1.0 - w0\n    m = np.cumsum(i * p)              # ผลรวมสะสมของ i * p_i\n    mT = m[-1]                        # ค่าเฉลี่ยของทั้งภาพ\n    with np.errstate(divide=\"ignore\", invalid=\"ignore\"):\n        mu0 = m / w0\n        mu1 = (mT - m) / w1\n        sb = w0 * w1 * (mu0 - mu1) ** 2\n    sb = np.nan_to_num(sb)\n    return int(np.argmax(sb)), sb, hist\n\nT_np, sb_txt, hist_txt = otsu_numpy(thai_txt)\nT_cv, otsu_txt = cv2.threshold(thai_txt, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nprint(\"Otsu (NumPy)  :\", T_np)\nprint(\"Otsu (OpenCV) :\", T_cv)\n\ncounts = {100: 1, 101: 1, 102: 2, 103: 8, 104: 10, 105: 6}\ntoy_tri = np.concatenate([np.full(n, v, np.uint8) for v, n in counts.items()]).reshape(1, -1)\nT_toy_tri, _ = cv2.threshold(toy_tri, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_TRIANGLE)\n\nprint(f\"Otsu ตัวอย่างสิบพิกเซล {T_toy:g} | แถบข้อความ OpenCV {T_cv:g}, NumPy {T_np} | Triangle ตัวอย่าง {T_toy_tri:g}\")",
-    "post": "บนแถบข้อความ Otsu ของ OpenCV ได้ {{ch09.otsu_text_strip}} และ NumPy ได้ {{ch09.otsu_text_strip_numpy}} ส่วน Triangle บนข้อมูลตัวอย่างได้ {{ch09.triangle_toy_T}}"
+      "แผงซ้าย Whole image (BINARY) ใช้ทั้งภาพ ได้ T = {{ch09.otsu_thai_full}} ทั้งภาพถ่ายด้านบนและหัวเรื่องด้านล่างมีส่วนที่เป็นสีขาว",
+      "แผงกลาง Text strip ใช้เฉพาะแถบข้อความ บริเวณที่เลือกศึกษาเรียกว่า region of interest (ROI) แถบนี้ให้ T = {{ch09.otsu_text_strip}} ตรงกับเส้นแดงในกราฟ Otsu score ของหัวข้อ 9.3",
+      "แผงขวา Subtitle (BINARY_INV) เลือกเฉพาะบรรทัดล่าง ได้ T = {{ch09.otsu_subtitle_inv}} การกลับสีทำให้ตัวอักษรเข้มเดิมปรากฏเป็นสีขาว"
+    ],
+    "run": "9.3",
+    "post": "หัวข้อ 9.4 วิธี Triangle ให้อ่านและรันเองในโน้ตบุ๊ก"
   },
   {
     "type": "explain",
-    "title": "เงาทำให้ threshold ค่าเดียวอ่านหมึกผิด การปรับค่าแยกตามตำแหน่งช่วยได้",
-    "src": "NB09 C19,C20,C21,C22,C24",
+    "sec": "9.5",
+    "title": "ในเงามืด กระดาษเองก็อาจตกอยู่ฝั่งเดียวกับหมึก",
+    "img": "ch09_shadow_profile",
+    "steps": [
+      "แผงซ้าย Profile locations วางเส้นสีน้ำเงินบนส่วนสว่างของหน้า และเส้นสีส้มใกล้ขอบล่างที่มีเงา",
+      "แผงขวา Intensity profiles แสดงความสว่างตามสองแนวนั้น ช่วงกระดาษของเส้นน้ำเงินอยู่เหนือเส้นประแดง ส่วนรอยหมึกทำให้กราฟดิ่งลง",
+      "ตามเส้นส้มของแถว 1100 ช่วงกลางของกราฟมียอดกระดาษเหนือเส้นประ แต่ช่วงซ้ายและขวาใกล้สันหนังสือมียอดกระดาษต่ำกว่าเกณฑ์ {{ch09.otsu_scan}} กระดาษในเงาจึงกลายเป็นสีดำเช่นเดียวกับหมึก"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "9.6",
+    "title": "ค่าแบ่งที่ปรับตามบริเวณช่วยให้เห็นบรรทัดในเงา",
+    "img": "f12_global_vs_adaptive",
+    "steps": [
+      "แผงซ้าย “ภาพมีเงา” มีเส้นข้อความทั้งสองด้านของรอยต่อทแยง โดยพื้นด้านขวาล่างมืดกว่า",
+      "ตามลูกศรตรงไปยังแผงกลาง “T ค่าเดียวทั้งภาพ” พื้นที่ในเงากลายเป็นปื้นดำจนเส้นข้อความกลืนไปกับพื้น",
+      "ตามลูกศรโค้งไปยังแผง “T ของแต่ละบริเวณ” เส้นข้อความยังพาดต่อเนื่องผ่านบริเวณที่เคยอยู่ในเงา"
+    ],
+    "post": "ในการคำนวณจริง cv2.adaptiveThreshold เลื่อนหน้าต่างรอบพิกเซลทีละตำแหน่งเพื่อหาเกณฑ์ของจุดกลาง"
+  },
+  {
+    "type": "explain",
+    "sec": "9.6",
+    "title": "ค่าแบ่งตามบริเวณช่วยแยกช่องไฟระหว่างตัวอักษรในเงา",
     "img": "ch09_global_vs_adaptive",
     "steps": [
-      "**เทียบสีกระดาษ** กระดาษฝั่งสว่างมีระดับ {{ch09.paper_level_row200}} ฝั่งซ้ายใต้เงาลดลงเหลือ {{ch09.paper_level_row1100_left}}",
-      "**ใช้ Otsu ทั้งหน้า** สัดส่วนหมึกในกรอบสว่างเป็น {{ch09.ink_bright_global_otsu}} ในกรอบเงาสูงถึง {{ch09.ink_shadow_global_otsu}} เพราะนับกระดาษรวมด้วย",
-      "**ปรับตามตำแหน่ง** Adaptive Gaussian ให้สัดส่วนหมึกในกรอบสว่าง {{ch09.ink_bright_adaptive_gaussian}} และกรอบเงา {{ch09.ink_shadow_adaptive_gaussian}}"
+      "ทั้งสี่แผงขยายส่วนเดียวกันในเงา บนซ้ายใช้ค่าแบ่งคงที่ 127 กระดาษด้านซ้ายกลายเป็นปื้นดำ",
+      "บนขวา Otsu เลือก T = {{ch09.otsu_scan}} จากทั้งหน้า พิกเซลในบริเวณเงานี้กลายเป็นสีดำในสัดส่วน {{ch09.ink_shadow_global_otsu:.3f}}",
+      "แถวล่างใช้ cv2.adaptiveThreshold แบบ MEAN และ GAUSSIAN ทั้งสองแผงเห็นช่องไฟขาวคั่นตัวอักษร แม้กระดาษจะอยู่ในเงา"
     ],
-    "post": "แต่ละตำแหน่งใช้ $T(x,y)=m(x,y)-C$ โดย $m$ คือค่าเฉลี่ยในหน้าต่างรอบพิกเซล ซึ่งถ่วงน้ำหนักได้แบบ Gaussian"
-  },
-  {
-    "type": "code",
-    "title": "`adaptiveThreshold` ใช้หน้าต่างเลขคี่และเลือกวิธีเฉลี่ยได้สองแบบ",
-    "src": "NB09 C01,C02,C20,C22,C26,C28,C35",
-    "code": "T_scan, otsu_scan = cv2.threshold(scan, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nmethods = {\n    \"global_127\": cv2.threshold(scan, 127, 255, cv2.THRESH_BINARY)[1],\n    \"global_otsu\": otsu_scan,\n    \"adaptive_mean\": cv2.adaptiveThreshold(\n        scan, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, 31, 10),\n    \"adaptive_gaussian\": cv2.adaptiveThreshold(\n        scan, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 10),\n}",
-    "copy_code": "import json\nimport time\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\nscan_bgr = cv2.imread(f\"{IMG}/scan.jpeg\")\nscan = cv2.cvtColor(scan_bgr, cv2.COLOR_BGR2GRAY)\n\nT_scan, otsu_scan = cv2.threshold(scan, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nmethods = {\n    \"global_127\": cv2.threshold(scan, 127, 255, cv2.THRESH_BINARY)[1],\n    \"global_otsu\": otsu_scan,\n    \"adaptive_mean\": cv2.adaptiveThreshold(\n        scan, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, 31, 10),\n    \"adaptive_gaussian\": cv2.adaptiveThreshold(\n        scan, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 10),\n}\n\nROI_BRIGHT = (450, 700, 100, 500)    # (แถวเริ่ม, แถวจบ, คอลัมน์เริ่ม, คอลัมน์จบ)\nROI_SHADOW = (950, 1150, 150, 450)\ndef ink(binary, roi):\n    r0, r1, c0, c1 = roi\n    return float((binary[r0:r1, c0:c1] == 0).mean())\n\nR = {}\n\nprint(f\"{'method':>18} | ink bright ROI | ink shadow ROI\")\nfor name, b in methods.items():\n    ib, is_ = ink(b, ROI_BRIGHT), ink(b, ROI_SHADOW)\n    R[f\"ink_bright_{name}\"] = round(ib, 3)\n    R[f\"ink_shadow_{name}\"] = round(is_, 3)\n    print(f\"{name:>18} | {ib:14.3f} | {is_:14.3f}\")\n\ndef bench(fn, n=30):\n    fn()  # warm-up\n    t0 = time.perf_counter()\n    for _ in range(n):\n        fn()\n    return (time.perf_counter() - t0) / n * 1000\nR[\"ms_otsu\"] = round(bench(lambda: cv2.threshold(scan, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)), 3)\nR[\"ms_adaptive_mean\"] = round(bench(lambda: cv2.adaptiveThreshold(scan, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, 31, 10)), 3)\nR[\"ms_adaptive_gaussian\"] = round(bench(lambda: cv2.adaptiveThreshold(scan, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 10)), 3)\n\nwith open(\"../results/ch09.json\", encoding=\"utf-8\") as f:\n    recorded = json.load(f)\nfor key in ['ms_otsu', 'ms_adaptive_mean', 'ms_adaptive_gaussian']:\n    print(f\"{key}: รอบนี้ {R[key]} | รอบที่บันทึกใน Notebook {recorded[key]}\")",
-    "post": "เวลาที่ Notebook วัดได้บนภาพเดียวกันคือ Otsu {{ch09.ms_otsu}} ms, Adaptive Mean {{ch09.ms_adaptive_mean}} ms และ Adaptive Gaussian {{ch09.ms_adaptive_gaussian}} ms"
-  },
-  {
-    "type": "explain",
-    "title": "เลือกหน้าต่างให้กว้างกว่าเส้นอักษร แล้วใช้ $C$ ลดจุดรบกวนบนกระดาษ",
-    "src": "NB09 C25,C26,C27",
-    "img": "ch09_blocksize_C",
-    "steps": [
-      "**ดูมุมซ้ายบน** หน้าต่าง 3 และ $C=0$ ให้สัดส่วนหมึก {{ch09.ink_crop_bs3_c0}} จุดดำกระจายเต็มพื้นกระดาษ",
-      "**อ่านช่องกลาง** หน้าต่าง 31 และ $C=5$ ให้สัดส่วนหมึก {{ch09.ink_crop_bs31_c5}} ยังเห็นเส้นตัวอักษรแยกจากพื้น",
-      "**ดูมุมขวาล่าง** หน้าต่าง 151 และ $C=15$ ให้สัดส่วนหมึก {{ch09.ink_crop_bs151_c15}} หน้าต่างกว้างจนเส้นบางช่วงติดกัน"
-    ]
-  },
-  {
-    "type": "versus",
-    "title": "Threshold ทีละช่องสีให้ {{ch09.n_colors_threshold_on_bgr}} สี แปลงเป็นภาพเทาก่อนจึงได้ mask",
-    "src": "NB09 C02,C03,C29,C30,C31,C32,C33,C34,C35,C36",
-    "bad": [
-      "ส่งภาพ BGR",
-      "แต่ละช่อง B, G, R แยกผ่านเกณฑ์ได้",
-      "{{ch09.n_colors_threshold_on_bgr}} สี",
-      "ในภาพตัวอย่าง พิกเซลสามช่องให้ชุดสีที่ต่างกัน"
-    ],
-    "good": [
-      "แปลงเป็นภาพเทา",
-      "ใช้ความสว่างช่องเดียวเทียบกับ threshold",
-      "2 ระดับ",
-      "เมื่อใช้ `THRESH_BINARY` และกำหนดค่าสูงสุดเป็น 255 พิกเซลมีค่า 0 หรือ 255"
-    ],
-    "post": "`blockSize` ต้องเป็นเลขคี่ที่มากกว่า 1 มิฉะนั้นเกิด `cv2.error` ส่วน `THRESH_OTSU` จะคำนวณค่า threshold เอง"
+    "post": "หน้าต่างกว้าง 31 พิกเซล แบบ MEAN เฉลี่ยเท่ากัน ส่วน GAUSSIAN ให้น้ำหนักใกล้จุดกลางมากกว่า ทั้งคู่ลบ C = 10 จากค่าเฉลี่ยเพื่อหาเกณฑ์",
+    "run": "9.5–9.6"
   }
 ]

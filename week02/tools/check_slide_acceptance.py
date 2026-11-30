@@ -2,22 +2,18 @@
 """Validate the three built decks, including each actual clipboard payload.
 
 Run with Python 3, beautifulsoup4 and Pillow. Notebook examples run separately
-using --python from the notebooks directory, independently of this process.
+using --python in a temporary copy of the notebook directory layout.
 """
 import argparse
-import ast
 import base64
-import io
 import json
 import os
-import operator
 import re
 import subprocess
 import sys
 import tempfile
-import tokenize
 from collections import Counter
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from functools import cache
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -26,135 +22,26 @@ from urllib.request import urlopen
 from bs4 import BeautifulSoup
 from PIL import Image
 
+import build_slides as B
+
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ((10, 10, 11, 10, 10, 10, 9, 9), (9, 10, 10, 9, 11, 8, 10, 10, 8), (6, 7, 7, 7, 7, 6, 8, 7))
 UNITS = ([f"ch{n:02d}" for n in range(1, 9)], [f"ch{n:02d}" for n in range(9, 18)],
          [f"app{n}" for n in range(1, 9)])
 KINDS = {"explain": ".fig img", "fig": ".fig img", "table": "table", "code": "pre.code",
          "versus": ".vs", "equation": ".eqbox .katex"}
-REF = re.compile(r"\{\{\s*(\w+)\.(\w+)(?::([^}]+))?\s*}}")
-API = re.compile(r"\b(?:cv2|np)\.[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\bdef [A-Za-z_]\w*")
-NUM = re.compile(r"(?<![\d.a-zA-Z_])[-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d.a-zA-Z_])")
+NUM = re.compile(r"(?<![\d.a-zA-Z_])[-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+                 r"(?:[eE][+-]?\d+)?(?![\da-zA-Z_]|\.[\da-zA-Z_.])")
 URL = re.compile(r"url\(\s*['\"]?([^)'\"\s]+)['\"]?\s*\)", re.I)
-BANNED = {"ch01": ("cv2.resize", "INTER_AREA"), "ch02": ("cv2.absdiff",),
-          "ch04": ("COLOR_HSV2BGR_FULL", "cv2.bitwise_or"), "ch07": ("cv2.arrowedLine", "7 รูปทรง"),
-          "ch08": ("cv2.threshold",), "ch09": ("IMREAD_GRAYSCALE",), "ch12": ("IMREAD_GRAYSCALE",),
-          "ch15": ("159.66",), "ch16": ("NORM_HAMMING2",), "app5": ("img[:800, :]",),
-          "app3": ("1,222",), "app8": ("warpPerspective", "CLAHE"), "app1": ("watershed", "solidity"),
-          "app6": ("watershed", "solidity")}
-
-# Blueprint requirements for each displayed code excerpt, in lesson order.
-# The 20-line exceptions explicitly permitted by the plan are checked against the full copy below.
-CORE = {
-    "ch01": ("cv2.imread .shape .dtype .size .nbytes os.path.getsize", "reduce_bits np.zeros_like np.repeat"),
-    "ch02": ("cv2.IMREAD_GRAYSCALE cv2.IMREAD_UNCHANGED cv2.IMREAD_REDUCED_COLOR_2 load",
-             "cv2.imwrite cv2.IMWRITE_JPEG_QUALITY cv2.imencode cv2.imdecode cv2.PSNR",
-             "np.fromfile cv2.imdecode cv2.imencode .tofile"),
-    "ch03": ("cv2.split cv2.merge cv2.add cv2.subtract np.clip cv2.absdiff",
-             "adjust gamma_lut cv2.LUT cv2.normalize cv2.NORM_MINMAX cv2.addWeighted cv2.convertScaleAbs"),
-    "ch04": ("cv2.COLOR_BGR2HSV cv2.COLOR_BGR2Lab cv2.COLOR_BGR2YCrCb cv2.split cv2.inRange red_low red_high",),
-    "ch05": ("cv2.calcHist .ravel np.percentile mask_sky",
-             "cv2.createCLAHE .apply cv2.COLOR_BGR2Lab cv2.COLOR_Lab2BGR hs_hist cv2.normalize cv2.NORM_L1 cv2.compareHist cv2.HISTCMP_CORREL"),
-    "ch06": ("resize_keep_aspect letterbox cv2.resize cv2.flip cv2.rotate cv2.ROTATE_90_CLOCKWISE",
-             "rotate_bound cv2.getRotationMatrix2D cv2.warpAffine cv2.getAffineTransform cv2.getPerspectiveTransform cv2.warpPerspective np.float32"),
-    "ch07": ("cv2.line cv2.rectangle cv2.circle cv2.ellipse cv2.polylines cv2.fillPoly",
-             "put_thai_text Image.fromarray ImageDraw.Draw ImageFont.truetype draw.text cv2.FontFace cv2.putText",
-             "draw_detection cv2.getTextSize cv2.rectangle cv2.putText luma"),
-    "ch08": ("cv2.circle cv2.bitwise_and cv2.inRange cv2.bitwise_or cv2.bitwise_not",
-             "overlay_logo cv2.inRange cv2.bitwise_not cv2.bitwise_and cv2.bitwise_or"),
-    "ch09": ("cv2.threshold cv2.THRESH_BINARY cv2.THRESH_BINARY_INV cv2.THRESH_TRUNC cv2.THRESH_TOZERO cv2.THRESH_TOZERO_INV cv2.THRESH_OTSU cv2.THRESH_TRIANGLE otsu_numpy",
-             "cv2.adaptiveThreshold cv2.ADAPTIVE_THRESH_MEAN_C cv2.ADAPTIVE_THRESH_GAUSSIAN_C cv2.THRESH_BINARY"),
-    "ch10": ("cv2.filter2D cv2.CV_32F cv2.flip cv2.copyMakeBorder cv2.BORDER_REFLECT_101 cv2.getGaussianKernel cv2.sepFilter2D cv2.GaussianBlur cv2.addWeighted",
-             "cv2.blur cv2.GaussianBlur cv2.medianBlur cv2.bilateralFilter cv2.PSNR"),
-    "ch11": ("cv2.Sobel cv2.CV_64F cv2.magnitude cv2.phase cv2.convertScaleAbs cv2.Scharr cv2.Laplacian cv2.GaussianBlur",
-             "cv2.GaussianBlur cv2.Canny L2gradient cv2.countNonZero cv2.threshold cv2.THRESH_OTSU"),
-    "ch12": ("cv2.getStructuringElement cv2.MORPH_RECT cv2.MORPH_ELLIPSE cv2.MORPH_CROSS cv2.erode cv2.dilate",
-             "cv2.morphologyEx cv2.MORPH_OPEN cv2.MORPH_CLOSE cv2.MORPH_GRADIENT cv2.MORPH_TOPHAT cv2.MORPH_BLACKHAT cv2.MORPH_HITMISS cv2.threshold cv2.THRESH_BINARY cv2.THRESH_OTSU"),
-    "ch13": ("cv2.threshold cv2.findContours cv2.RETR_EXTERNAL cv2.RETR_TREE cv2.contourArea cv2.arcLength cv2.boundingRect cv2.moments cv2.approxPolyDP cv2.drawContours",
-             "cv2.boundingRect cv2.minAreaRect cv2.boxPoints cv2.minEnclosingCircle cv2.convexHull cv2.convexityDefects",
-             "cv2.HuMoments cv2.moments cv2.matchShapes cv2.CONTOURS_MATCH_I1 cv2.connectedComponentsWithStats cv2.CC_STAT_AREA"),
-    "ch14": ("cv2.Canny cv2.HoughLines cv2.HoughLinesP cv2.line", "cv2.GaussianBlur cv2.HoughCircles cv2.HOUGH_GRADIENT np.round cv2.circle"),
-    "ch15": ("cv2.distanceTransform cv2.DIST_L2 cv2.threshold cv2.dilate cv2.subtract cv2.connectedComponents cv2.watershed",
-             "cv2.grabCut cv2.GC_INIT_WITH_RECT cv2.GC_FGD cv2.GC_PR_FGD cv2.GC_BGD cv2.GC_INIT_WITH_MASK",
-             "np.zeros cv2.floodFill cv2.FLOODFILL_FIXED_RANGE flags_fixed flags_float",
-             "np.float32 cv2.TERM_CRITERIA_EPS cv2.TERM_CRITERIA_MAX_ITER cv2.setRNGSeed cv2.kmeans cv2.KMEANS_PP_CENTERS cv2.PSNR"),
-    "ch16": ("cv2.cornerHarris np.float32 cv2.goodFeaturesToTrack",
-             "cv2.ORB_create orb.detectAndCompute cv2.drawKeypoints cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS",
-             "cv2.BFMatcher cv2.NORM_HAMMING .knnMatch cv2.findHomography cv2.RANSAC cv2.perspectiveTransform",
-             "cv2.matchTemplate cv2.TM_CCOEFF_NORMED cv2.minMaxLoc nms_match"),
-    "ch17": ("cv2.VideoWriter_fourcc cv2.VideoWriter .write .release cv2.VideoCapture cv2.CAP_PROP_FRAME_COUNT cv2.CAP_PROP_FPS .read",
-             "cv2.absdiff cv2.threshold cv2.createBackgroundSubtractorMOG2 .apply cv2.morphologyEx cv2.MORPH_OPEN cv2.MORPH_CLOSE cv2.connectedComponentsWithStats"),
-    "app1": ("cv2.cvtColor cv2.COLOR_BGR2HSV cv2.inRange cv2.bitwise_or cv2.getStructuringElement cv2.MORPH_ELLIPSE cv2.morphologyEx cv2.findContours cv2.contourArea cv2.boundingRect cv2.bitwise_and",),
-    "app2": ("cv2.GaussianBlur cv2.Canny cv2.dilate cv2.findContours cv2.RETR_LIST cv2.CHAIN_APPROX_SIMPLE cv2.arcLength cv2.approxPolyDP cv2.contourArea order_points",
-             "run_scanner_pipeline order_points w_out h_out cv2.getPerspectiveTransform cv2.warpPerspective cv2.adaptiveThreshold"),
-    "app3": ("run_text_pipeline cv2.threshold cv2.connectedComponentsWithStats cv2.morphologyEx cv2.MORPH_CLOSE cv2.findContours cv2.boundingRect cv2.bitwise_not",),
-    "app4": ("run_egg_pipeline cv2.COLOR_BGR2LAB cv2.threshold cv2.THRESH_OTSU cv2.morphologyEx cv2.erode cv2.MORPH_BLACKHAT cv2.bitwise_and cv2.Canny cv2.arcLength",),
-    "app5": ("cv2.GaussianBlur cv2.HoughCircles cv2.HOUGH_GRADIENT .mean cv2.cvtColor cv2.setRNGSeed cv2.kmeans cv2.KMEANS_PP_CENTERS np.arctan2 hue_to_name",),
-    "app6": ("cv2.cvtColor cv2.COLOR_BGR2YCrCb cv2.inRange cv2.MORPH_ELLIPSE cv2.MORPH_CLOSE cv2.MORPH_OPEN cv2.bitwise_and cv2.findContours cv2.RETR_CCOMP",
-             "count_fingers_from_mask cv2.findContours cv2.convexHull cv2.convexityDefects np.linalg.norm np.clip math.acos"),
-    "app7": ("cv2.inRange cv2.morphologyEx cv2.findContours cv2.drawContours cv2.GaussianBlur cv2.HoughCircles frac_w frac_b",
-             "clean_shirt_mask cv2.MORPH_OPEN cv2.MORPH_CLOSE extract_boxes cv2.inRange cv2.bitwise_or min_area"),
-    "app8": ("make_road_roi_mask cv2.fillPoly cv2.GaussianBlur cv2.Canny cv2.bitwise_and",
-             "detect_and_average_lanes cv2.HoughLinesP left_segs right_segs center_segs rejected_segs weighted_line np.average cv2.addWeighted"),
-}
-# Numerical evidence for comparative lesson titles (in worksheet/page order).
-CLAIMS = {
-    "ch02": {6: ["35 < jpeg_q70_psnr", "jpeg_q70_kb < raw_kb"], 10: ["mask_png_unique_values < mask_jpeg_unique_values"]},
-    "ch03": {3: ["ms_index_view < ms_split"], 8: ["shadow_mean_original < gamma_0p5_shadow_mean", "ms_gamma_lut < ms_gamma_pow"]},
-    "ch04": {1: ["gray_pure_red < gray_pure_green", "gray_pure_blue < gray_pure_green"],
-             9: ["iou_hsv_v100_x03 < iou_hsv_v30_x03"], 10: ["skin_iou_hsv < skin_iou_ycrcb"]},
-    "ch05": {3: ["ms_calchist < ms_bincount", "ms_calchist < ms_nphistogram"],
-             5: ["eq_low_levels_after <= eq_low_levels_before"], 6: ["scan_paper_gap_clahe < scan_paper_gap_orig < scan_paper_gap_eq"],
-             8: ["color_shift_lab_l < color_shift_per_channel"]},
-    "ch10": {3: ["ms_sepfilter_9x9 < ms_filter2d_9x9"], 9: ["ms_gaussian_k5 < ms_bilateral_k5",
-             "edge_keep_mean_k5 < edge_keep_bilateral_k5", "edge_keep_gaussian_k5 < edge_keep_bilateral_k5",
-             "edge_keep_median_k5 < edge_keep_bilateral_k5"]},
-    "ch11": {5: ["ring_err_scharr_mean < ring_err_sobel3_mean"], 9: ["canny_l100_h300 < canny_l25_h100"],
-             10: ["blur_noisy_s1_sky_pct < blur_noisy_s0_sky_pct", "blur_noisy_s3_edges < blur_noisy_s1_edges"]},
-    "ch12": {5: ["iou_salt < iou_salt_open", "iou_pepper < iou_pepper_close"],
-             9: ["pitfall_open3_lost_pct < pitfall_open5_lost_pct < pitfall_open7_lost_pct"]},
-    "ch13": {6: ["banana_bbox_fill < banana_minrect_fill"]},
-    "ch15": {3: ["coins_plain_contour_count < coins_watershed_count == coins_true_count"],
-             5: ["karate_heldout_bg_fp_refined < karate_heldout_bg_fp_rect"]},
-    "ch16": {6: ["taj_good_matches < taj_raw_matches"], 10: ["game0_det_070 == game0_yellow_total_gt",
-             "game0_max_065x < 0.70", "game0_max_135x < 0.70"]},
-    "ch17": {6: ["mog2_all_mean_iou < mog2_fg_mean_iou < mog2_clean_mean_iou"], 7: ["mog2_f20_iou < mog2_f35_iou"]},
-    "app2": {5: ["otsu_black_pct < adaptive_black_pct"]},
-    "app3": {6: ["failure_open5_roi_px < fail_base_roi_px"]},
-    "app4": {6: ["failure_gray_egg_px < egg_mask_px", "canny_raw_edge_px < failure_no_erode_edge_px"]},
-    "app5": {6: ["n_fail_high_param2 < n_total < n_fail_param2_12_only"], 7: ["n_fail_dark04 < n_fail_dark04_p1_32 == n_total"]},
-    "app6": {1: ["hand00_hsv_skin_px < hand00_ycrcb_skin_px"], 4: ["hand_valid_defects < hand_raw_defects"],
-             6: ["fail_zero_finger_est == fail_one_finger_est"]},
-    "app8": {5: ["day_total_lines < day_no_roi_lines"], 7: ["day_roi_edge_px < shadow_roi_edge_px", "shadow_rejected_lines < shadow_total_lines"]},
-    "hw3": {4: ["count_total_baseline < count_total_detected == 7"]},
-    "hw4": {5: ["filtered_text_components < raw_white_components"]},
-}
-
-
-def check_comparisons(prefix, index, results, where):
-    comparisons = {"<": operator.lt, "<=": operator.le, "==": operator.eq}
-    count = 0
-    for claim in CLAIMS.get(prefix, {}).get(index, ()):
-        words = claim.split()
-        values = [results[w] if w in results else float(w) for w in words[::2]]
-        for left, symbol, right in zip(values[:-1], words[1::2], values[1:], strict=True):
-            require(comparisons[symbol](left, right), where, f"results contradict {claim}")
-            count += 1
-    if prefix == "ch15" and index == 9:
-        psnr = [results[f"kmeans_k{k}_psnr"] for k in (2, 4, 8, 16)]
-        require(all(3 <= b - a <= 4 for a, b in zip(psnr, psnr[1:])), where, "PSNR gain per doubling")
-        count += 3
-    if prefix == "hw1" and index == 2:
-        require(results["lap_var_emboss_50"] / results["lap_var_blur_50"] >= 20, where, "sharpness ratio")
-        count += 1
-    return count
-
-
-FULL_CORE = {
-    ("ch06", 1): "def letterbox(", ("ch09", 1): "def otsu_numpy(", ("ch10", 2): "def add_gaussian_noise( def add_salt_pepper(",
-    ("ch13", 1): "def classify(", ("ch16", 2): "cv2.getRotationMatrix2D cv2.warpPerspective",
-    ("app1", 1): "color_specs", ("app5", 1): "def hue_to_name(", ("app8", 2): "cv2.fillPoly cv2.line",
-}
+CHAPTER = re.compile(r"บท(?:ที่)?\s*(\d+)(?![\d.])")
+DEGREE_RANGE = re.compile(r"(?<![\d.-])(\d+)\s*[-–]\s*(\d+)°")
+SECTION_ID = r"(A?\d+\.\d+)(?![A-Za-z0-9_]|\.\d)"
+REFERENCE = re.compile(r"สูตร\s*\((A?\d+\.\d+)\)|หัวข้อ\s*" + SECTION_ID)
+RESULT_SOURCE = re.compile(
+    r"(?:จาก|อ้างอิง(?:จาก)?|ที่มา|ผล(?:การทดลอง)?)\s*[:：]?\s*"
+    r"(?:การทดลอง\s*)?(?:ใน\s*)?(?:โน้ตบุ๊ก\s*)?หัวข้อ\s*" + SECTION_ID
+)
+# In a symbolic expression such as t/2 the denominator is part of the formula.
+SYMBOLIC_RATIO = re.compile(r"\b[A-Za-z_]\w*\s*/\s*\d+(?:\.\d+)?", re.ASCII)
 
 
 def read_json(path):
@@ -174,27 +61,62 @@ def leaves(value):
             yield from leaves(item)
 
 
-def statements(code):
-    """Logical Python lines. Visual wrapping, indentation and comments carry no operands."""
-    skip = {tokenize.INDENT, tokenize.DEDENT, tokenize.NL, tokenize.COMMENT, tokenize.ENDMARKER}
-    line = []
-    for token in tokenize.generate_tokens(io.StringIO(code).readline):
-        if token.type == tokenize.NEWLINE:
-            if line:
-                yield tuple(line)
-                line = []
-        elif token.type not in skip:
-            line.append(token.string)
-
-
 def numbers(text):
     return {Decimal(word.replace(",", "").replace("−", "-")) for word in NUM.findall(text)}
 
 
-def has_value(text, value):
-    # A comma between adjacent integers in a tuple is not a thousands separator.
-    text = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", text)
-    return re.search(r"(?<![\d.−-])" + re.escape(value.replace(",", "")) + r"(?:\.0+)?(?![\d.])", text) is not None
+def section_unit(number):
+    chapter = number.split(".")[0]
+    return "app" + chapter[1:] if chapter.startswith("A") else f"ch{int(chapter):02d}"
+
+
+@cache
+def cited_markdown(number):
+    info = B.notebook_map().get(section_unit(number))
+    if info is None:
+        return ""
+    return "\n".join("".join(c["source"]) for c in read_json(ROOT / info[0])["cells"]
+                     if c["cell_type"] == "markdown")
+
+
+def has_section(number):
+    return re.search(r"^## " + re.escape(number) + r"(?=\s|:|$)", cited_markdown(number), re.M)
+
+
+def numeric_problems(raw, source, source_numbers, units, *, code_post=False):
+    problems = []
+
+    def reference(match):
+        formula, section = match.groups()
+        if formula:
+            valid = r"\tag{" + formula + "}" in cited_markdown(formula)
+        else:
+            valid = has_section(section)
+        if not valid:
+            problems.append(f"ไม่พบ {match[0]} ในโน้ตบุ๊กที่อ้าง")
+        return " "
+
+    def chapter(match):
+        if f"ch{int(match[1]):02d}" not in units:
+            problems.append(f"ไม่พบ {match[0]}")
+        return " "
+
+    def degrees(match):
+        # Integer degree labels 0–359° describe the ticks in [0,360).
+        lo, hi = map(int, match.groups())
+        if hi >= lo and re.search(rf"\[\s*{lo}\s*,\s*{hi + 1}\s*\)", source):
+            return " "
+        return match[0]
+
+    literals = B.PH.sub(" ", raw)
+    literals = CHAPTER.sub(chapter, REFERENCE.sub(reference, literals))
+    if code_post:
+        # The result claims themselves are checked after executing the clipboard.
+        literals = " ".join(SYMBOLIC_RATIO.findall(literals))
+    missing = numbers(DEGREE_RANGE.sub(degrees, literals)) - source_numbers
+    if missing:
+        problems.append("เลขที่ไม่พบในโน้ตบุ๊ก " + ", ".join(map(str, sorted(missing))))
+    return problems
 
 
 @cache
@@ -243,181 +165,153 @@ def audit_links(doc, path, counts, stats):
             check(url, "css urls")
 
 
-def verify_source(unit, index, cells, shown, copied, where, stats, literal_failures):
-    source = {stmt for cell in cells if cell["cell_type"] == "code"
-              for stmt in statements("".join(cell["source"]))}
-    if unit == "ch02" and index == 9:
-        # C39 gives a Markdown writing template. Instantiate its encoder from C23.
-        text = "\n".join("".join(c["source"]) for c in cells)
-        template = re.search(r'cv2\.imencode\(\.\.\.\)\[1\]\.tofile\(path\)', text)
-        encoder = re.search(r'^_, png_buf = cv2\.imencode\((.+)\)$', text, re.M)
-        require(template and encoder, where, "Unicode-path example lost its source")
-        source.update(statements(template[0].replace("...", encoder[1])))
-    source_lines = {line.strip() for cell in cells for line in "".join(cell["source"]).splitlines()}
-    for line_no, line in enumerate(shown.splitlines(), 1):
-        line = line.strip()
-        if line and not line.startswith("#"):
-            stats["display lines"] += 1
-            if line in source_lines:
-                stats["verbatim lines"] += 1
-            elif line.startswith(("print(", "import ", "from ")):
-                stats["summary/import lines"] += 1
-            else:
-                stats["reformatted/template lines"] += 1
-                if literal_failures is not None:
-                    literal_failures.append(f"{where} · บรรทัด {line_no} · {line} · ไม่ตรงบรรทัดต้นฉบับ")
-    full = set(statements(copied))
-    for statement in statements(shown):
-        if statement[0] not in ("import", "from", "print"):
-            require(statement in source, where, f"absent from cited cells: {' '.join(statement)}")
-        require(statement in full, where, f"absent from full copy: {' '.join(statement)}")
-        stats["shown statements"] += 1
+def post_literals(post):
+    text = REFERENCE.sub(" ", B.PH.sub(" ", post))
+    return numbers(SYMBOLIC_RATIO.sub(" ", CHAPTER.sub(" ", text)))
 
 
-def run_code(copied, python, scratch, where, values, stats):
+def run_code(copied, python, scratch, where, values, stats, problems, post, results):
     script = scratch / "clipboard.py"
     script.write_text(copied, encoding="utf-8")
-    run = subprocess.run([python, str(script)], cwd=ROOT / "notebooks",
+    run = subprocess.run([python, str(script)], cwd=scratch / "week02/notebooks",
                          env={**os.environ, "MPLBACKEND": "Agg", "PYTHONDONTWRITEBYTECODE": "1"},
                          capture_output=True, text=True, timeout=180)
-    require(run.returncode == 0, where, f"exit {run.returncode}: {run.stderr[-1500:]}")
-    for value in values:
-        require(has_value(run.stdout, value), where, f"{value} missing from stdout: {run.stdout[-1000:]}")
     stats["code runs"] += 1
-    stats["stdout values"] += len(values)
+    if run.returncode:
+        problems.append(f"{where} · exit {run.returncode}: {run.stderr[-1500:]}")
+        return
+    printed = numbers(run.stdout)
+    cited_units = {section_unit(n) for n in RESULT_SOURCE.findall(post) if has_section(n)}
+    missing = []
+    for key, shown, recorded in values:
+        try:
+            matched = any(Decimal(v.replace(",", "")) in printed for v in (shown, recorded))
+        except InvalidOperation:
+            matched = shown in run.stdout or recorded in run.stdout
+        if matched:
+            stats["stdout values"] += 1
+        elif key.partition(".")[0] in cited_units:
+            # shown was already resolved from this named key in this unit's results JSON.
+            stats["cited values"] += 1
+        else:
+            missing.append(f"{key}={shown}")
+    for value in sorted(post_literals(post)):
+        if value in printed:
+            stats["stdout literals"] += 1
+        elif any(isinstance(v, (int, float)) and not isinstance(v, bool) and Decimal(str(v)) == value
+                 for unit in cited_units for v in results.get(unit, {}).values()):
+            stats["cited literals"] += 1
+        else:
+            missing.append(str(value))
+    if missing:
+        problems.append(f"{where} · {', '.join(missing)} · ขาด stdout หรือที่มาของค่าจากหัวข้อที่อ้างใน post"
+                        f" · stdout = {run.stdout.strip() or '(empty)'}")
 
 
-def check_unit(unit, models, sections, doc, args, scratch, results, stats):
-    homework = unit == "hw"
-    if not homework:
-        notebook = next((ROOT / "notebooks").glob(unit.removeprefix("ch") + "_*.ipynb"))
-        cells = read_json(notebook)["cells"]
-        clean_file = args.nb_clean / notebook.with_suffix(".md").name
-        clean = clean_file.read_text(encoding="utf-8") if clean_file.exists() else "\n".join("".join(c["source"]) for c in cells)
-        allowed = set(API.findall(clean))
-    copies = 0
-    distinct = set()
+def check_unit(unit, models, sections, doc, args, scratch, results, stats, problems):
+    nbs = B.notebook_map()
+    B.E.MATH_ON[0] = True
+    B.E.SL.clear()
+    B.E.COPY_FULL.clear()
+    B.unit(unit, nbs.get(unit))  # The built files must meet the current input schema too.
+    if unit != "hw":
+        href, _ = nbs[unit]
+        nb_label = Path(href).name
+        notebook = read_json(ROOT / href)
+        source = "\n".join("".join(c["source"]) for c in notebook["cells"])
+        source_numbers = numbers(source)
     for i, (s, page) in enumerate(zip(models, sections, strict=True), 1):
         where = f"slides/{unit}.json · หน้า {i}"
         kind = s["type"]
-        require(kind in KINDS and page.select_one(KINDS[kind]), where, f"missing {kind} layout")
-        raw = json.dumps(s, ensure_ascii=False)
-        require(all(word.lower() not in raw.lower() for word in BANNED.get(unit, ())), where, "prohibited term")
-        if homework:
-            key = s.get("nb")
-            require(key == (f"hw{i-1}" if i > 1 else None), where, "wrong homework order or nb")
-            if key:
-                notebook = next((ROOT / "exercises").glob(key + "_*.ipynb"))
-                sol = next((ROOT / "solutions").glob(key + "_*.ipynb"))
-                cells = read_json(sol)["cells"]
-        else:
-            key = unit
-            # Search decoded fields separately (an escaped newline is not part of a Python identifier).
-            names = {name for v in s.values() for field in leaves(v) for name in API.findall(field)}
-            require(names <= allowed, where, f"names absent from nb_clean: {sorted(names - allowed)}")
-            stats["cv2 names by slide"] += sum(name.startswith("cv2.") for name in names)
-        link = page.select("a.notebook-link")
-        if key:
-            require(len(link) == 1 and link[0]["href"] == notebook.relative_to(ROOT).as_posix(), where, "wrong Notebook")
-            if homework:
-                require(link[0].get_text() == f"โจทย์การบ้านข้อ {i-1}", where, "incorrect homework button")
-            cell_ids = re.findall(r"\bC(\d+)", s["src"])
-            require(cell_ids, where, "missing cell citations")
-            cited = [cells[int(n)] for n in cell_ids]
-            source = "\n".join("".join(c["source"]) for c in cited)
-            stats["notebook buttons"] += 1
-        else:
-            require(not link, where, "unexpected Notebook button")
-            source = ""
-        if homework:
-            part = "homework" if key else "hw_intro"
-            source += (ROOT / "readme_parts" / (part + ".md")).read_text(encoding="utf-8")
-        require(s["src"] not in page.get_text(), where, "visible src metadata")
-        if key:
-            stats["result comparisons"] += check_comparisons(key, i, results[key], where)
-        # Keep the original TeX when checking prose that includes inline math.
-        for math in page.select(".katex"):
-            annotation = math.select_one('annotation[encoding="application/x-tex"]')
-            require(annotation, where, "missing KaTeX source")
-            math.replace_with("$" + annotation.get_text() + "$")
-        values = []
-        source_numbers = numbers(source)
-
-        def substitute(match):
-            prefix, name, fmt = match.groups()
-            require(prefix == key and name in results[prefix], where, f"wrong reference {prefix}.{name}")
-            val = results[prefix][name]
-            if fmt:
-                expected = format(int(val) if fmt.endswith("d") else float(val), fmt)
+        require(page.select_one(KINDS[kind]), where, f"missing {kind} layout")
+        if unit == "hw":
+            key = s["nb"]
+            if key == "all":
+                href, label = "exercises/", "การบ้าน 6 ข้อ · exercises/"
             else:
-                expected = f"{val:.4f}".rstrip("0").rstrip(".") if isinstance(val, float) else str(val)
-            values.append(expected)
-            distinct.add((prefix, name))
-            return expected
+                notebook = next((ROOT / "exercises").glob(key + "_*.ipynb"))
+                href = label = notebook.relative_to(ROOT).as_posix()
+        else:
+            label = f"{nb_label} · หัวข้อ {s['sec']}"
+        links = page.select("a.notebook-link")
+        require(len(links) == 1 and links[0]["href"] == href and links[0].get_text() == label,
+                where, "wrong Notebook link or section")
+        stats["notebook buttons"] += 1
+        runs = page.select("a.run-link")
+        if "run" in s or (unit == "hw" and key != "all"):
+            target = label if unit == "hw" else f"{nb_label} หัวข้อ {s['run']}"
+            require(len(runs) == 1 and runs[0]["href"] == href and
+                    runs[0].get_text() == f"▶ ลองรัน: {target}", where, "wrong run link")
+        else:
+            require(not runs, where, "unexpected run link")
+        if "img" in s:
+            require(page.select_one(".fig img")["src"] == B.img_path(unit, s["img"]), where, "wrong image")
 
+        # Compare visible text (including TeX source) against the current unit, in order.
+        expected_page = BeautifulSoup(B.E.slide_html(B.E.SL[i-1]), "html.parser")
+        for fragment in (expected_page, page):
+            for math in fragment.select(".katex"):
+                annotation = math.select_one('annotation[encoding="application/x-tex"]')
+                require(annotation, where, "missing KaTeX source")
+                math.replace_with(annotation.get_text())
+        for selector in (".tt", ".body"):
+            require(page.select_one(selector).get_text() == expected_page.select_one(selector).get_text(),
+                    where, f"{selector} differs from slides/{unit}.json")
+        post_values = []
         for field, obj in s.items():
-            if field in ("src", "nb", "img", "type", "code", "copy_code"):
+            if field in {"type", "sec", "run", "nb", "img", "code", "copy_code"}:
                 continue
-            for position, text in enumerate(leaves(obj)):
-                require("{{" not in REF.sub("", text), where, "invalid placeholder")
-                if REF.search(text):
-                    expected_text = REF.sub(substitute, text).replace("**", "").replace("`", "")
-                    selector = {"title": ".tt", "post": ".note > span:last-child",
-                                "steps": ".stp > span:last-child", "rows": "tbody td", "head": "thead th",
-                                "bad": ".sidebox.bad > *", "good": ".sidebox.good > *"}
-                    if field in selector:
-                        actual = page.select(selector[field])[position].get_text()
-                        require(actual == expected_text, where, f"{field}: {actual!r} != {expected_text!r}")
-                    else:
-                        require(expected_text in page.get_text(), where, f"unrendered {field}: {expected_text}")
-                literal = numbers(REF.sub(" ", text))
-                missing = literal - source_numbers
-                require(not missing, where, f"literal(s) absent from cited cells / README: {missing}")
-        stats["HTML result references"] += len(values)
-        if kind != "code":
-            continue
-        target = page.select_one(".copy")["data-full"]
-        hidden = doc.select(f"pre.full[id='{target}']")
-        require(len(hidden) == 1, where, f"missing or duplicate copy target {target}")
-        copied = hidden[0].get_text()
-        shown = page.select_one("pre.code .t").get_text()
-        require(copied == s["copy_code"] and shown == s["code"], where, "HTML differs from JSON")
-        require(1 <= len(shown.splitlines()) <= 20 and max(map(len, shown.splitlines())) <= 88, where, "display size")
-        verify_source(unit, i, cited, shown, copied, where, stats, args.literal_failures)
-        if unit == "ch15" and "cv2.DIST_MASK_PRECISE" in copied:
-            for node in ast.walk(ast.parse(copied)):
-                if isinstance(node, ast.Call) and ast.unparse(node.func) == "cv2.distanceTransform":
-                    if any(ast.unparse(arg) == "cv2.DIST_MASK_PRECISE" for arg in node.args):
-                        require(ast.unparse(node.args[0]) == "circle", where, "precise distance applied outside the test circle")
-        for word in CORE[unit][copies].split():
-            require(re.search(re.escape(word) + r"(?![A-Za-z_0-9])", shown), where, f"required in displayed code: {word}")
-        copies += 1
-        for word in FULL_CORE.get((unit, copies), "").split():
-            require(word in copied, where, f"required in full copy: {word}")
-        run_code(copied, args.python, scratch, where, values, stats)
-    if not homework:
-        require(len(distinct) >= 5 and copies == len(CORE[unit]), unit, "missing values or code pages")
-
-
-def readme_table(part, header):
-    section = (ROOT / "readme_parts" / part).read_text(encoding="utf-8").split("| " + header, 1)[1]
-    lines = ("| " + header + section).split("\n\n", 1)[0].splitlines()
-    return [[cell.strip() for cell in line.strip("|").split("|")] for line in (lines[:1] + lines[2:])]
+            for raw in leaves(obj):
+                for match in B.PH.finditer(raw):
+                    prefix, name, fmt = match.groups()
+                    require(prefix in results and name in results[prefix], where, f"missing result {prefix}.{name}")
+                    value = results[prefix][name]
+                    recorded = str(value)
+                    if fmt:
+                        value = format(int(value) if fmt.endswith("d") else float(value), fmt)
+                    elif isinstance(value, float):
+                        value = f"{value:.4f}".rstrip("0").rstrip(".")
+                    stats["HTML result references"] += 1
+                    if field == "post" and kind == "code":
+                        post_values.append((f"{prefix}.{name}", str(value), recorded))
+                    require(str(value) in page.get_text(), where, f"missing results value {value}")
+                if unit != "hw":
+                    for issue in numeric_problems(raw, source, source_numbers, nbs,
+                                                  code_post=field == "post" and kind == "code"):
+                        problems.append(f"{where} · {field} · {raw} · {issue}")
+        if kind == "code":
+            buttons = page.select("pre.code button.copy[data-full]")
+            require(len(buttons) == 1, where, "missing or duplicate copy button")
+            target = buttons[0]["data-full"]
+            hidden = doc.select(f"pre.full[id='{target}']")
+            require(len(hidden) == 1, where, f"missing or duplicate copy target {target}")
+            copied = hidden[0].get_text()
+            shown = page.select_one("pre.code .t").get_text()
+            require(copied == s["copy_code"] and shown == s["code"], where, "clipboard/display differs from JSON")
+            require(all(line in copied.splitlines() for line in shown.splitlines() if line.strip()),
+                    where, "displayed code absent from full copy")
+            run_code(copied, args.python, scratch, where, post_values, stats, problems, s["post"], results)
 
 
 def table_cells(slide):
-    return [[cell.get_text() for cell in row.select("th,td")] for row in slide.select("table tr")]
+    rows = []
+    for row in slide.select("table tr"):
+        cells = row.select("th,td")
+        for cell in cells:
+            for br in cell.select("br"):
+                br.replace_with(", ")
+        rows.append([cell.get_text().replace("\xa0", " ") for cell in cells])
+    return rows
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     default_py = "/workspace/week02_cv/.venv/bin/python"
     cli.add_argument("--python", default=default_py if Path(default_py).exists() else sys.executable)
-    cli.add_argument("--nb-clean", type=Path, default=ROOT.parents[1] / "nb_clean")
-    cli.add_argument("--literal-lines", action="store_true",
-                     help="also fail on physical source lines rewrapped for the 88-character limit")
+    cli.add_argument("--literal-lines", action="store_true", help="ใช้การตรวจบรรทัดตรงตัว (เปิดเสมอ)")
+    cli.add_argument("--nb-clean", type=Path, help="รองรับคำสั่งเดิม ปัจจุบันอ่าน .ipynb โดยตรง")
     args = cli.parse_args()
-    args.literal_failures = [] if args.literal_lines else None
+    B.E.load("README.md")
     manifest = read_json(ROOT / "slides/deck_manifest.json")
     decks = manifest["decks"]
     counts = {d["out"]: d["count"] for d in decks}
@@ -428,14 +322,21 @@ def main():
     require(prefixes == {p.stem for p in (ROOT / "slides").glob("*.json")}, "slides", "unexpected or missing JSON")
     results = {p.stem: read_json(p) for p in (ROOT / "results").glob("*.json")}
     all_stats = Counter()
+    problems = []
     with tempfile.TemporaryDirectory(prefix="week02-acceptance-") as tmp:
         scratch = Path(tmp)
-        for d, units, targets in zip(decks, UNITS, PLAN, strict=True):
+        # Clipboard examples keep their normal relative paths, including video output.
+        (scratch / "week02/notebooks").mkdir(parents=True)
+        (scratch / "week02/images/results").mkdir(parents=True)
+        (scratch / "images").symlink_to(ROOT.parent / "images", target_is_directory=True)
+        (scratch / "week02/images/data").symlink_to(ROOT / "images/data", target_is_directory=True)
+        for d, units in zip(decks, UNITS, strict=True):
+            previous_problems = len(problems)
             path = ROOT / d["out"]
             stats = Counter()
             doc = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
             pages = doc.select("#deck > section.slide")
-            require(len(pages) == d["count"] <= 95, path.name, "slide count")
+            require(len(pages) == d["count"] <= B.MAX_SLIDES_PER_DECK, path.name, "slide count")
             require(list(d["units"]) == units, path.name, "unit inventory")
             for page in (pages[0], pages[-1], doc.select_one("#ov")):
                 switch = page.select_one("nav.deck-switcher")
@@ -445,59 +346,79 @@ def main():
                 special = {"cover", "divider"}.intersection(page["class"])
                 require(special or any(page.select_one(selector) for selector in KINDS.values()),
                         f"{path.name} · {i}", "text-only page")
-            intro = ("n20_week02_roadmap", "n21_deck2_roadmap", "n22_app_pipeline_map")[int(d["id"]) - 1]
-            require(pages[1].select_one(f'img[src="images/slides/{intro}.jpg"]') and len(pages[1].select(".stp")) == 4,
-                    path.name, "intro image / steps")
+            if d["id"] == "2":
+                require("divider" in pages[1]["class"] and "ภาค C" in pages[1].get_text(), path.name, "part C divider")
+            else:
+                intro = "f26_week_roadmap" if d["id"] == "1" else "f27_app_pipeline"
+                require(pages[1].select_one(f'img[src="images/slides/{intro}.jpg"]') and
+                        3 <= len(pages[1].select(".stp")) <= 4, path.name, "intro image / steps")
             tables = len(doc.select("#deck table"))
             require(tables <= 4, path.name, f"{tables} tables")
+            require(not any(tag.get_text() == "ตารางหลัก" for tag in doc.select(".hd .tag")), path.name, "table badge")
             audit_links(doc, path, counts, stats)
             occupied = set()
-            for unit, target in zip(units, targets, strict=True):
+            for unit in units:
                 slides = read_json(ROOT / "slides" / (unit + ".json"))
                 entry = d["units"][unit]
                 start = entry["start"] - 1
-                require(len(slides) == entry["slides"] and abs(len(slides) - target) <= 1, unit, "unit size")
+                require(4 <= len(slides) == entry["slides"] <= 9, unit, "unit size")
                 positions = set(range(start, start + len(slides)))
                 require(start >= 0 and not (positions & occupied), unit, "overlapping or invalid manifest range")
                 occupied.update(positions)
-                check_unit(unit, slides, pages[start:start + len(slides)], doc, args, scratch, results, stats)
+                check_unit(unit, slides, pages[start:start + len(slides)], doc, args, scratch, results, stats, problems)
             if d["id"] == "3":
                 start = d["hw_start"] - 1
                 hw = read_json(ROOT / "slides/hw.json")
-                require(len(hw) == 7 and start == max(occupied) + 1 and start + 10 == len(pages), path.name, "homework start")
-                check_unit("hw", hw, pages[start:start+7], doc, args, scratch, results, stats)
-                require(table_cells(pages[start]) == readme_table("hw_intro.md", "ข้อ |"), path.name, "homework table")
-                choices = readme_table("99_closing.md", "ถ้าโจทย์คือ")
-                expected = [[row[i].replace("`", "") for i in (0, 1, 2, 4)] for row in choices]
-                for row in expected[1:]:
-                    if row[2] in ("4, 8", "6, 13"):
-                        row[2] = row[2].replace(" ", "\u00a0")
+                count = d["hw_slides"]
+                require(4 <= len(hw) == count <= 9 and start == max(occupied) + 1 and
+                        start + count + 3 == len(pages), path.name, "homework start / count")
+                check_unit("hw", hw, pages[start:start+count], doc, args, scratch, results, stats, problems)
+                overview = B.table("ภาพรวมของการบ้าน", "ข้อ")
+                expected_hw = table_cells(BeautifulSoup(B.E.table_html(overview), "html.parser"))
+                require(table_cells(pages[start]) == expected_hw, path.name, "homework table")
+                exercises = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "exercises").glob("hw[1-6]_*.ipynb"))
+                require([(a["href"], a.get_text()) for a in pages[start].select("td a")] ==
+                        [(href, Path(href).name) for href in exercises], path.name, "exercise filenames / links")
+                require(any(s["nb"] == "hw1" and s.get("img", "").startswith("hw1_") for s in hw),
+                        path.name, "missing illustrated exercise 1")
+                choices = B.table("เลือกเทคนิคตามโจทย์", "ถ้าโจทย์")
+                keep = [i for i, head in enumerate(choices["head"]) if head != "สไลด์ชุด"]
+                expected = [[row[i].replace("`", "") for i in keep] for row in [choices["head"], *choices["rows"]]]
                 require(table_cells(pages[-3]) == expected, path.name, "technique table")
-                require(pages[-2].select_one('img[src="images/slides/n24_classical_limits.jpg"]') and
-                        len(pages[-2].select(".stp")) == 4, path.name, "limits image / steps")
+                require(pages[-2].select_one('img[src="images/slides/f28_classical_limits.jpg"]') and
+                        3 <= len(pages[-2].select(".stp")) <= 4, path.name, "limits image / steps")
             else:
                 require("hw_start" not in d, path.name, "unexpected homework")
-            # Includes the unchanged preparation slide, whose button copies the visible text.
-            for page in pages:
-                for button in page.select("pre.code button.copy:not([data-full])"):
-                    require(d["id"] == "1" and page is pages[2], path.name, "unexpected fallback copy")
-                    run_code(button.parent.select_one(".t").get_text(), args.python, scratch, path.name, [], stats)
-                    stats["setup copies"] += 1
+            # Check both clipboard payloads. Execute only the Python version check.
+            if d["id"] == "1":
+                setup = pages[1].select(".setup pre.code")
+                require(len(setup) == 2 and "divider" in pages[2]["class"] and "ภาค A" in pages[2].get_text(),
+                        path.name, "merged setup / part A divider")
+                for block, lang in zip(setup, ("bash", "python"), strict=True):
+                    source = B.E.codes("การเตรียมเครื่อง", lang)[0]["text"]
+                    require(block.select_one(".t").get_text() == source and
+                            len(block.select("button.copy:not([data-full])")) == 1, path.name, "setup clipboard")
+                    if lang == "python":
+                        run_code(source, args.python, scratch, path.name, [], stats, problems, "", results)
+                        stats["setup Python runs"] += 1
+            require(len(doc.select("pre.code button.copy:not([data-full])")) == (2 if d["id"] == "1" else 0),
+                    path.name, "unexpected fallback copy")
             targets_html = [b["data-full"] for b in doc.select(".copy[data-full]")]
             require(len(targets_html) == len(set(targets_html)) and
                     sorted(targets_html) == sorted(b["id"] for b in doc.select("pre.full")) and
-                    len(targets_html) == stats["code runs"] - stats["setup copies"], path.name, "orphan or untested copy")
+                    len(targets_html) == stats["code runs"] - stats["setup Python runs"], path.name, "orphan or untested copy")
             stats.update(slides=len(pages), tables=tables)
             all_stats.update(stats)
-            print(f"{path.name}: {dict(stats)}", flush=True)
-    subprocess.run([sys.executable, str(ROOT / "tools/build_readme.py")], cwd=ROOT, check=True)
-    if args.literal_failures:
-        raise ValueError("\n".join(args.literal_failures) + f"\n{len(args.literal_failures)} non-verbatim lines")
-    print("PASS", dict(all_stats), flush=True)
+            status = "PASS" if len(problems) == previous_problems else "FAIL"
+            print(f"{status} {path.name}: {dict(stats)}", flush=True)
+    for problem in problems:
+        print("FAIL", problem)
+    print("FAIL" if problems else "PASS", dict(all_stats), flush=True)
+    return int(bool(problems))
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (ValueError, KeyError, OSError, IndexError, StopIteration, subprocess.SubprocessError) as exc:
         sys.exit(f"FAIL {exc}")

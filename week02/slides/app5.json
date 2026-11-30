@@ -1,81 +1,70 @@
 [
- {
-  "type": "explain",
-  "title": "ตัดกระดานลูกบอลแล้วเบลอภาพก่อนหาวงกลม",
-  "img": "app5_roi_and_blur",
-  "steps": [
-   "**เลือกกระดาน** ภาพเต็ม {{app5.image_width}}×{{app5.image_height}} พิกเซลมีเครื่องยิงอยู่ด้านล่าง",
-   "**ตัดภาพด้านบน** เก็บแถวที่ $y < {{app5.roi_y_end}}$ แล้วแปลงเป็นภาพเทา",
-   "**ลดลายบนลูกบอล** เบลอแบบ Gaussian ขนาด 5×5 ที่ $\\sigma=1.5$"
-  ],
-  "src": "App5 C02,C03,C14,C15",
-  "post": "ตัดด้วย `img[:roi_y_end, :].copy()` ถ้าค้นทั้งภาพจะได้ {{app5.n_fail_no_roi}} วง เพราะนับเครื่องยิงและไอคอนด้วย"
- },
- {
-  "type": "explain",
-  "title": "`cv2.HoughCircles` พบ {{app5.n_total}} วงเมื่อกำหนดระยะห่างและรัศมีให้พอดี",
-  "img": "app5_hough_circles",
-  "steps": [
-   "**เว้นระยะศูนย์กลาง** `dp=1.2` และ `minDist=55` พิกเซล",
-   "**กำหนดเกณฑ์** `param1=80` และ `param2=30` ค้นรัศมี 28–46",
-   "**วัดรัศมี** ค่าเฉลี่ย {{app5.radius_mean}} พิกเซล ช่วง {{app5.radius_min}}–{{app5.radius_max}} พิกเซล"
-  ],
-  "src": "App5 C05,C06",
-  "post": "Notebook ใช้เวลาเฉลี่ย {{app5.hough_time_ms}} มิลลิวินาทีต่อภาพในการหาวงกลม"
- },
- {
-  "type": "explain",
-  "title": "การวาง Hue บนวงกลมช่วยให้ K-Means จัดเฉดแดงที่อยู่คนละปลายสเกลไว้ด้วยกัน",
-  "img": "app5_hsv_clusters",
-  "steps": [
-   "**เก็บสีด้านใน** เฉลี่ย BGR ในรัศมี $0.65r$ แล้วแปลงเป็น HSV",
-   "**วาง Hue บนวงกลม** ใช้มุม $\\theta=2\\pi H/180$",
-   "**จัดหกกลุ่ม** ส่ง $(\\cos\\theta,\\sin\\theta)$ ให้ `cv2.kmeans`"
-  ],
-  "src": "App5 C08,C09,C10,C11",
-  "post": "ตั้งชื่อสีด้วยการแปลงศูนย์กลางแต่ละกลุ่มกลับเป็น Hue ผ่าน `np.arctan2` แล้วเทียบช่วงสี"
- },
- {
-  "type": "code",
-  "title": "จากภาพเกมถึงชื่อสีของลูกบอลแต่ละลูก",
-  "code": "roi_y_end = 820\nroi = img[:roi_y_end, :].copy()\nblur_roi = cv2.GaussianBlur(gray_roi, (5, 5), 1.5)\ncircles = cv2.HoughCircles(\n    blur_roi,\n    cv2.HOUGH_GRADIENT,\n    dp=1.2,\n    minDist=55,\n    param1=80,\n    param2=30,\n    minRadius=28,\n    maxRadius=46,\n)\ncv2.circle(mask, (x, y), max(1, int(r * 0.65)), 255, -1)\nmbgr = roi[mask > 0].mean(axis=0)\nmhsv = cv2.cvtColor(np.uint8([[mbgr]]), cv2.COLOR_BGR2HSV)[0, 0]\ncv2.setRNGSeed(0)\n_, labels, centers = cv2.kmeans(feat, K, None, criteria, 10, cv2.KMEANS_PP_CENTERS)\nang = np.arctan2(cy, cx)\nname = hue_to_name(h_center)",
-  "copy_code": "import cv2\nimport numpy as np\nimport time\n\nimg = cv2.imread(\"../../images/game0.jpg\")\n\nh_img, w_img = img.shape[:2]\nroi_y_end = 820\nroi = img[:roi_y_end, :].copy()\n\ngray_roi = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)\nblur_roi = cv2.GaussianBlur(gray_roi, (5, 5), 1.5)\n\nt0 = time.perf_counter()\nn_runs = 20\nfor _ in range(n_runs):\n    circles = cv2.HoughCircles(\n        blur_roi,\n        cv2.HOUGH_GRADIENT,\n        dp=1.2,\n        minDist=55,\n        param1=80,\n        param2=30,\n        minRadius=28,\n        maxRadius=46,\n    )\nhough_ms = (time.perf_counter() - t0) * 1000.0 / n_runs\n\nassert circles is not None, \"No circles detected\"\ncs = np.round(circles[0]).astype(int)\nn_total = len(cs)\nr_mean = float(cs[:, 2].mean())\nr_min = int(cs[:, 2].min())\nr_max = int(cs[:, 2].max())\n\nhsv_means = []\nbgr_means = []\nfor (x, y, r) in cs:\n    mask = np.zeros(gray_roi.shape, dtype=np.uint8)\n    cv2.circle(mask, (x, y), max(1, int(r * 0.65)), 255, -1)\n    mbgr = roi[mask > 0].mean(axis=0)\n    mhsv = cv2.cvtColor(np.uint8([[mbgr]]), cv2.COLOR_BGR2HSV)[0, 0]\n    bgr_means.append(mbgr)\n    hsv_means.append(mhsv)\n\nhsv_means = np.array(hsv_means, dtype=np.float32)\nbgr_means = np.array(bgr_means, dtype=np.float32)\n\nangles = hsv_means[:, 0] * (2.0 * np.pi / 180.0)\nfeat = np.column_stack([np.cos(angles), np.sin(angles)]).astype(np.float32)\n\ncv2.setRNGSeed(0)\nK = 6\ncriteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 1e-4)\n_, labels, centers = cv2.kmeans(feat, K, None, criteria, 10, cv2.KMEANS_PP_CENTERS)\nlabels = labels.ravel()\n\ndef hue_to_name(h_deg):\n    # แปลงค่า Hue (0-179 ใน OpenCV) เป็นชื่อสีภาษาอังกฤษสำหรับแสดงผล\n    if h_deg < 12 or h_deg >= 165:\n        return \"Red\"\n    if h_deg < 40:\n        return \"Yellow\"\n    if h_deg < 80:\n        return \"Green\"\n    if h_deg < 100:\n        return \"Cyan\"\n    if h_deg < 130:\n        return \"Blue\"\n    return \"Purple\"\n\ncolor_order = [\"Yellow\", \"Red\", \"Blue\", \"Purple\", \"Green\", \"Cyan\"]\ncluster_names = {}\ncounts = {}\ncluster_hue_stats = {}\nfor k in range(K):\n    cx, cy = centers[k]\n    ang = np.arctan2(cy, cx)\n    if ang < 0:\n        ang += 2.0 * np.pi\n    h_center = ang * 180.0 / (2.0 * np.pi)\n    name = hue_to_name(h_center)\n    cluster_names[k] = name\n    idx = (labels == k)\n    counts[name] = int(idx.sum())\n    hs_k = hsv_means[idx, 0]\n    cluster_hue_stats[name] = (float(hs_k.min()), float(hs_k.max()), float(h_center))\n\nprint(\"Summary table:\")\nprint(f\"{'Color':<10} {'Count':>6} {'Hue Min':>8} {'Hue Max':>8} {'Center H':>9}\")\nfor nm in color_order:\n    hmin, hmax, hcen = cluster_hue_stats[nm]\n    print(f\"{nm:<10} {counts[nm]:>6d} {hmin:>8.1f} {hmax:>8.1f} {hcen:>9.1f}\")\nprint(f\"{'Total':<10} {sum(counts.values()):>6d}\")",
-  "post": "ในแต่ละวง เฉลี่ยสีเฉพาะด้านในแล้วแปลงเป็น HSV จากนั้นตั้งชื่อจาก Hue ที่ศูนย์กลางของแต่ละกลุ่ม รวม {{app5.n_total}} ลูก",
-  "src": "App5 C01,C03,C06,C09,C11,C13"
- },
- {
-  "type": "explain",
-  "title": "นับลูกบอลได้ {{app5.n_total}} ลูก แยกเป็น 6 สี",
-  "img": "app5_final_count",
-  "steps": [
-   "**อ่านป้ายบนลูกบอล** ตัวอักษรกลางวงระบุสีที่ได้จากกลุ่ม Hue",
-   "**อ่านแท่งจากด้านบน** เหลือง {{app5.n_yellow}} ลูก แดง {{app5.n_red}} ลูก และน้ำเงิน {{app5.n_blue}} ลูก",
-   "**อ่านสามแท่งล่าง** ม่วง {{app5.n_purple}} ลูก เขียว {{app5.n_green}} ลูก และฟ้า {{app5.n_cyan}} ลูก"
-  ],
-  "src": "App5 C11,C13"
- },
- {
-  "type": "explain",
-  "title": "ลดเกณฑ์โหวตแล้วนับเกิน เพิ่มเกณฑ์แล้วลูกบอลหาย",
-  "img": "app5_ablation",
-  "steps": [
-   "**ค้นทั้งภาพ** ได้ {{app5.n_fail_no_roi}} วง เพราะนับเครื่องยิงและไอคอน",
-   "**ลดเกณฑ์โหวต** `param2=12` ได้ {{app5.n_fail_param2_12_only}} วง",
-   "**เพิ่มเกณฑ์โหวต** `param2=75` เหลือ {{app5.n_fail_high_param2}} วง พลาด {{app5.n_missed_high_param2}} ลูก"
-  ],
-  "src": "App5 C14,C15",
-  "post": "ภาพกลางลดระยะห่างระหว่างศูนย์กลางเป็น `minDist=25` ร่วมกับ `param2=12` จึงตรวจได้ถึง {{app5.n_fail_low_param2}} วง"
- },
- {
-  "type": "explain",
-  "title": "เมื่อภาพมืดลง การลดเกณฑ์หาขอบช่วยให้นับลูกบอลได้ครบอีกครั้ง",
-  "img": "app5_failure_cases",
-  "steps": [
-   "**ลดความสว่าง** คูณด้วย 0.40 พบ {{app5.n_fail_dark04}} ลูก พลาด {{app5.n_fail_dark04_missed}} ลูก",
-   "**ดูสีที่หาย** แดง {{app5.n_dark_missed_red}} ลูก น้ำเงิน {{app5.n_dark_missed_blue}} ลูก ม่วง {{app5.n_dark_missed_purple}} ลูก",
-   "**ลดทีละเกณฑ์** `param2=12` พบ {{app5.n_fail_dark04_p2_12}} ลูก ส่วน `param1=32` พบ {{app5.n_fail_dark04_p1_32}} ลูก"
-  ],
-  "src": "App5 C16,C17",
-  "post": "จำนวนกลุ่มก็มีผล เมื่อกำหนด $K=5$ ลูกบอลสีฟ้ากับสีน้ำเงินรวมเป็นกลุ่มเดียว {{app5.n_fail_k5_merged}} ลูก"
- }
+  {
+    "type": "explain",
+    "sec": "A5.5",
+    "title": "บนกระดานมีลูกบอลสีใดมากที่สุด?",
+    "img": "app5_final_count",
+    "steps": [
+      "ซ้าย กระดานที่นำมานับสิ้นสุดที่แถวลูกสีเหลืองด้านล่าง",
+      "อักษรกลางลูกบอกสีที่จำแนกได้ เช่น Y แทน Yellow",
+      "ขวา รวม {{app5.n_total}} ลูก แท่ง Yellow ยาวที่สุดที่ {{app5.n_yellow}} ลูก ส่วน Cyan สั้นที่สุดที่ {{app5.n_cyan}} ลูก"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A5.1",
+    "title": "เราจะเก็บลูกบนกระดานไว้ครบและกันลูกที่ตัวปล่อยออกได้อย่างไร?",
+    "img": "app5_roi_and_blur",
+    "steps": [
+      "ซ้าย กรอบเขียวคือพื้นที่สนใจ (ROI) ขอบล่างอยู่ระหว่างแถวสีเหลืองกับตัวปล่อย",
+      "กลาง ตัดกระดานตามกรอบแล้วแปลงเป็นภาพเทา ยังเห็นจุดสะท้อนบนผิวลูก",
+      "ขวา cv2.GaussianBlur ทำให้จุดสะท้อนนุ่มลง ขอบลูกยังแยกกัน (บทที่ 10)"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A5.2–A5.3",
+    "title": "เมื่อรู้ตำแหน่งวงกลม เราจะเลือกอ่านสีเฉพาะด้านในของลูกได้",
+    "img": "app5_hough_circles",
+    "steps": [
+      "ซ้าย ภาพขยายมุมบนซ้ายของกระดาน เส้นเขียวคือวงที่ cv2.HoughCircles พบจากขอบลูก (บทที่ 14)",
+      "จุดแดงคือศูนย์กลาง ใช้จุดเดิมและลดรัศมีลงเพื่อเว้นขอบที่ชิดลูกข้างเคียง",
+      "ขวา แผ่นสีบนพื้นดำคือพิกเซลด้านในที่นำมาเฉลี่ยสี แต่ละแผ่นตรงกับศูนย์กลางทางซ้าย"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A5.4",
+    "title": "เมื่อวาง Hue บนวงกลม K-Means แบ่งลูกบอลได้ตามสีทั้งหก",
+    "img": "app5_hsv_clusters",
+    "steps": [
+      "ซ้าย H คือโทนสีที่แปลงจากสีเฉลี่ยของแต่ละลูก ให้มุม θ = 2πH/180 พิกัดแนวนอนคือ cos θ และแนวตั้งคือ sin θ",
+      "จุดแดงอยู่ใกล้รอยต่อที่ H วนกลับเป็นศูนย์ สีแดงคนละปลายสเกลจึงอยู่ใกล้กันบนวงกลม",
+      "กำหนด K = 6 ตามสีที่เห็นบนกระดาน cv2.kmeans จัดกลุ่มตามระยะถึงศูนย์กลาง (บทที่ 15) กราฟขวานับลูกในแต่ละช่วง H"
+    ],
+    "run": "A5.1–A5.5"
+  },
+  {
+    "type": "explain",
+    "sec": "A5.6",
+    "title": "ขอบเขตการค้นหาและเกณฑ์รับวงทำให้ผลนับต่างกันอย่างไร?",
+    "img": "app5_ablation",
+    "steps": [
+      "ซ้าย เมื่อค้นทั้งภาพ วงเหลืองคือวงที่พบ วงแดงเน้นลูกที่ตัวปล่อยและไอคอนรูปตาซึ่งอยู่นอกกระดาน รวมทั้งภาพ {{app5.n_fail_no_roi}} วง",
+      "กลาง ลดระยะขั้นต่ำ minDist เป็น 25 และคะแนนขั้นต่ำ param2 เป็น 12 วงแดงคือทุกวงที่พบในภาพขยาย เห็นวงซ้อนบนลูกเดียว รวมทั้งกระดาน {{app5.n_fail_low_param2}} วง",
+      "ขวา เพิ่ม param2 เป็น 75 วงเขียวคือวงที่ผ่านเกณฑ์ในบริเวณเดียวกัน ทั้งกระดานเหลือ {{app5.n_fail_high_param2}} วง จากเดิม {{app5.n_total}} วง"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A5.7",
+    "title": "แสงที่ลดลงทำให้พลาดตำแหน่ง ส่วนจำนวนกลุ่มที่เลือกทำให้ป้ายสีเปลี่ยน",
+    "img": "app5_failure_cases",
+    "steps": [
+      "ซ้าย Dark board ใช้เกณฑ์เดิมกับกระดานที่มืดลง วงเหลืองขาดหายไปหลายแถว ตรวจพบเพียง {{app5.n_fail_dark04}} วง",
+      "กลาง K = 5: mixed group กำหนดจำนวนกลุ่มสี (K) เป็น 5 วงสีฟ้าเน้นทั้งลูกสีน้ำเงินและสีฟ้าอมเขียวที่ถูกรวมกลุ่มเดียวกัน",
+      "ขวา K = 7: split yellow แยกลูกสีเหลืองที่มีตัวคูณออกมาเป็นกลุ่มเล็ก วงแดงล้อมสมาชิก {{app5.n_fail_k7_split}} ลูก"
+    ],
+    "run": "A5.6–A5.7"
+  }
 ]

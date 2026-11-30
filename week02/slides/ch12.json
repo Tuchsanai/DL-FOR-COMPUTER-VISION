@@ -1,100 +1,97 @@
 [
   {
     "type": "explain",
-    "title": "Erosion และ Dilation เป็นฐานของตัวดำเนินการ morphology",
-    "src": "NB12 C03,C06,C15,C24",
-    "img": "n12_morphology_six_ops",
+    "sec": "12.1–12.2",
+    "title": "เมื่อเทียบกับขอบเดิม erode ทำให้ตัว L บางลง ส่วน dilate ทำให้หนาขึ้น",
+    "img": "f17_erode_dilate",
     "steps": [
-      "**ดูความหนาเส้น** Erosion ใช้ค่าต่ำสุดในหน้าต่าง เส้นขาวจึงบางลง ส่วน Dilation ใช้ค่าสูงสุด เส้นจึงหนาขึ้น",
-      "**ลบจุดขาว** Opening กร่อนก่อนแล้วขยายกลับ จุดเล็กนอกตัวอักษรหายไป",
-      "**อุดรูดำ** Closing ขยายก่อนแล้วกร่อนกลับ รูเล็กในเส้นตัวอักษรจึงปิด",
-      "**แยกรายละเอียด** Gradient คือ dilation ลบ erosion ส่วน Top-hat คือภาพลบ opening จึงเหลือจุดสว่างเล็ก"
-    ],
-    "post": "Black-hat ใช้ closing ลบภาพเดิม จึงดึงรายละเอียดมืดที่เล็กกว่า structuring element"
+      "เริ่มที่แผงกลาง รูปตัว L สีฟ้าแทนวัตถุ ตารางเล็กคือ structuring element (SE) หรือแม่แบบระบุตำแหน่งเพื่อนบ้าน จุดดำคือจุดกลางที่วางทับพิกเซลที่จะตรวจ",
+      "ดูแผง “erode → หดเข้า” ทางซ้าย แขนตัว L สีฟ้าอยู่ภายในเส้นประที่แทนขอบเดิมทั้งสองด้าน",
+      "ดูแผง “dilate → ขยายออก” ทางขวา พื้นที่สีฟ้าแผ่ออกไปเลยเส้นประทั้งตามแขนตั้งและแขนนอน"
+    ]
   },
   {
     "type": "explain",
-    "title": "Erosion ทำให้เส้นของอักษรขาวบางลง ส่วน Dilation ทำให้เส้นหนาขึ้น",
-    "src": "NB12 C07,C09,C10",
+    "sec": "12.2",
+    "title": "เมื่อเส้นตัวอักษรสีขาวหนาขึ้น ช่องว่างด้านในจะเล็กลง",
     "img": "ch12_erode_dilate_text",
     "steps": [
-      "**นับพื้นที่เดิม** ข้อความ AI4BA สีขาวกินพื้นที่ {{ch12.ai4ba_px:,d}} พิกเซล",
-      "**กร่อนขอบอักษร** ใช้ structuring element วงรี 3×3 จำนวนสามรอบ พื้นที่ขาวเหลือ {{ch12.ai4ba_erode3_pct}}% ของเดิม",
-      "**ขยายขอบอักษร** เมื่อใช้วงรีเดิมขยายสามรอบ พื้นที่ขาวเพิ่มเป็น {{ch12.ai4ba_dilate3_pct}}% ของเดิม"
+      "ดูช่องดำในตัว A และ B ของแผงซ้าย Original AI4BA แล้วใช้เป็นจุดเทียบกับอีกสองแผง",
+      "แผงกลาง Erode ×3 ใช้ cv2.erode กับแม่แบบวงรี 3×3 สามรอบ ขีดขาวบางลง ช่องดำในตัว A กว้างขึ้น",
+      "แผงขวา Dilate ×3 ใช้ cv2.dilate กับแม่แบบเดียวกันสามรอบ ขีดขาวหนาขึ้น ช่องดำในตัว B เล็กลง"
     ],
-    "post": "$f\\ominus B$ เลือกค่า $\\min$ และ $f\\oplus B$ เลือกค่า $\\max$ ในตำแหน่งที่ structuring element $B$ ครอบคลุม"
-  },
-  {
-    "type": "code",
-    "title": "สร้าง structuring element แล้วใช้ `erode` หรือ `dilate` กับวัตถุขาว",
-    "src": "NB12 C02,C04,C07,C27,C36",
-    "code": "for name, shp in [(\"MORPH_RECT\", cv2.MORPH_RECT),\n                  (\"MORPH_ELLIPSE\", cv2.MORPH_ELLIPSE),\n                  (\"MORPH_CROSS\", cv2.MORPH_CROSS)]:\n    se = cv2.getStructuringElement(shp, (5, 5))\n    print(name, \"(5, 5): จำนวนช่องที่เป็น 1 =\", int(se.sum()))\n\ngrid = np.zeros((7, 7), np.uint8)\ngrid[1:4, 1:4] = 255          # บล็อก 3x3\ngrid[5, 5] = 255              # จุดโดดเดี่ยว\nse3 = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))\ner = cv2.erode(grid, se3)\ndi = cv2.dilate(grid, se3)\nprint(cv2.countNonZero(grid), cv2.countNonZero(er), cv2.countNonZero(di))\n\ninv = cv2.bitwise_not(word_gray)\ndark_ok = int((cv2.erode(inv, se3) > 127).sum())",
-    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nword = load(\"word.jpg\")\nword_gray = cv2.cvtColor(word, cv2.COLOR_BGR2GRAY)\n\nfor name, shp in [(\"MORPH_RECT\", cv2.MORPH_RECT),\n                  (\"MORPH_ELLIPSE\", cv2.MORPH_ELLIPSE),\n                  (\"MORPH_CROSS\", cv2.MORPH_CROSS)]:\n    se = cv2.getStructuringElement(shp, (5, 5))\n    print(name, \"(5, 5): จำนวนช่องที่เป็น 1 =\", int(se.sum()))\n\ngrid = np.zeros((7, 7), np.uint8)\ngrid[1:4, 1:4] = 255          # บล็อก 3x3\ngrid[5, 5] = 255              # จุดโดดเดี่ยว\nse3 = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))\ner = cv2.erode(grid, se3)\ndi = cv2.dilate(grid, se3)\nprint(cv2.countNonZero(grid), cv2.countNonZero(er), cv2.countNonZero(di))\n\ninv = cv2.bitwise_not(word_gray)\ndark_ok = int((cv2.erode(inv, se3) > 127).sum())\n\ndark0 = int((word_gray < 128).sum())\ndark_er = int((cv2.erode(word_gray, se3) < 128).sum())\nprint(f\"1) พิกเซลตัวอักษรของ word.jpg: เดิม {dark0}, erode ภาพเดิม {dark_er} (หนาขึ้น), \"\n      f\"กลับสีแล้ว erode {dark_ok} (บางลงตามที่ตั้งใจ)\")\n\nresults = {}\n\nresults[\"se_rect5_ones\"] = int(cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)).sum())\nresults[\"se_ellipse5_ones\"] = int(cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)).sum())\nresults[\"se_cross5_ones\"] = int(cv2.getStructuringElement(cv2.MORPH_CROSS, (5, 5)).sum())\n\nprint(\"สมาชิกสี่เหลี่ยม / วงรี / กากบาท ที่ขนาด 5×5\",\n      results[\"se_rect5_ones\"], results[\"se_ellipse5_ones\"], results[\"se_cross5_ones\"])",
-    "post": "ที่ขนาด 5×5 สี่เหลี่ยมใช้ {{ch12.se_rect5_ones}} ช่อง วงรีใช้ {{ch12.se_ellipse5_ones}} ช่อง และกากบาทใช้ {{ch12.se_cross5_ones}} ช่อง"
+    "post": "จากเดิม {{ch12.ai4ba_px:,d}} พิกเซลสีขาว การหดเหลือ {{ch12.ai4ba_erode3_px:,d}} พิกเซล ส่วนการขยายเพิ่มเป็น {{ch12.ai4ba_dilate3_px:,d}} พิกเซล"
   },
   {
     "type": "explain",
-    "title": "รูปทรงของ structuring element กำหนดทิศที่ขอบขยาย",
-    "src": "NB12 C12,C13,C32,C33",
+    "sec": "12.2",
+    "title": "รูปร่างและขนาดของแม่แบบกำหนดว่า dilate ขยายเส้นอักษรไปทางใดและมากเพียงใด",
     "img": "ch12_se_shape_size",
     "steps": [
-      "**ดูแถวสี่เหลี่ยม** เมื่อเพิ่มขนาดเป็น 15×15 ขอบขยายถึงมุมทแยง พื้นที่ขาวรวม {{ch12.dilate_rect15_px:,d}} พิกเซล",
-      "**เทียบวงรีกับกากบาท** วงรีขยายรอบทิศได้ {{ch12.dilate_ellipse15_px:,d}} พิกเซล ส่วนกากบาทเน้นตามแกน ได้ {{ch12.dilate_cross15_px:,d}} พิกเซล",
-      "**เทียบเวลาการกร่อน** ที่ขนาด 31×31 สี่เหลี่ยมใช้ {{ch12.ms_erode_rect31}} ms ส่วนวงรีใช้ {{ch12.ms_erode_ellipse31}} ms"
+      "ทั้งเก้าแผงเป็นผล dilate ข้อความเดียวกัน แต่ละแถวใช้แม่แบบรูปเดิม จากซ้ายไปขวาขนาดเพิ่มจาก 5×5 เป็น 9×9 และ 15×15 ช่องดำระหว่างอักษรแคบลง",
+      "เทียบสองแถวบนที่ขนาดเดียวกัน rect ใช้แม่แบบสี่เหลี่ยม ขอบอักษรจึงเป็นเหลี่ยม ส่วน ellipse ใช้วงรี เห็นความโค้งชัดที่เครื่องหมายคำพูด",
+      "แถวล่าง cross ใช้แม่แบบกากบาท การขยายตามแนวนอนและแนวตั้งทำให้ขอบเป็นหยัก ที่ขนาด 15×15 มีพื้นที่ขาว {{ch12.dilate_cross15_px:,d}} พิกเซล เทียบกับ {{ch12.dilate_rect15_px:,d}} ในแผงขวาบน"
+    ],
+    "run": "12.1–12.2"
+  },
+  {
+    "type": "explain",
+    "sec": "12.3",
+    "title": "จุดขาวนอกตัวอักษรกับรูดำในเส้นอักษรต้องแก้คนละวิธี",
+    "img": "ch12_open_close_text",
+    "steps": [
+      "ซ้ายบนมีจุดขาวนอกอักษร ซ้ายล่างมีรูดำในอักษร ค่า IoU (Intersection over Union) คือพื้นที่ขาวที่ผลกับภาพสะอาดมีร่วมกัน หารด้วยพื้นที่ขาวที่รวมกัน",
+      "กลางบน opening หดแล้วขยาย จุดขาวเล็กหายไป IoU เพิ่มจาก {{ch12.iou_salt:.3f}} เป็น {{ch12.iou_salt_open:.3f}}",
+      "กลางล่าง closing ขยายแล้วหด รูดำถูกเติมจนใกล้ภาพสะอาดขวาล่าง IoU เพิ่มจาก {{ch12.iou_pepper:.3f}} เป็น {{ch12.iou_pepper_close:.3f}}",
+      "ขวาบนใช้ closing กับจุดขาวนอกอักษร จุดใกล้กันจึงติดเป็นกลุ่ม IoU ลดเหลือ {{ch12.iou_salt_close:.3f}}"
     ]
   },
   {
     "type": "explain",
-    "title": "ควรลบจุดขาวหรืออุดรูดำก่อน ขึ้นอยู่กับสัญญาณรบกวนที่เด่นกว่า",
-    "src": "NB12 C15,C16,C18,C19",
+    "sec": "12.3",
+    "title": "ควรลบจุดขาวหรืออุดรูดำก่อนเมื่อภาพมีทั้งสองปัญหา?",
     "img": "ch12_open_close_order",
     "steps": [
-      "**เทียบกับภาพสะอาด** Opening บนจุดขาวเพิ่ม Intersection over Union (IoU) จาก {{ch12.iou_salt}} เป็น {{ch12.iou_salt_open}}",
-      "**ลองอุดรูดำ** Closing บนตัวอักษรที่มีรูดำเพิ่ม IoU จาก {{ch12.iou_pepper}} เป็น {{ch12.iou_pepper_close}}",
-      "**ภาพ A จุดขาวมาก** ที่ขนาด 5×5 เปิดแล้วปิดได้ IoU {{ch12.order_A_k5_open_close}} ส่วนปิดแล้วเปิดได้ {{ch12.order_A_k5_close_open}}",
-      "**ภาพ B รูดำมาก** ที่ขนาดเดียวกัน เปิดแล้วปิดได้ {{ch12.order_B_k5_open_close}} ส่วนปิดแล้วเปิดได้ {{ch12.order_B_k5_close_open}}"
+      "เริ่มที่คอลัมน์ซ้ายของภาพหกแผง Case A, input ด้านบนมีจุดขาวหนาแน่นบนพื้น ส่วน Case B, input ด้านล่างมีรูดำถี่ในเนื้ออักษร",
+      "แถวบน Open then close, 5x5 ตรงกลางลบจุดขาวก่อนจึงเหลือพื้นค่อนข้างสะอาด ส่วน Close then open, 5x5 ด้านขวาเชื่อมจุดขาวเป็นกลุ่มใหญ่",
+      "แถวล่างให้ผลกลับกัน แผงกลางหดเส้นอักษรที่มีรูพรุนจนแทบไม่เหลือรูป ส่วนแผงขวาอุดรูก่อนจึงยังอ่าน AI4BA ได้"
     ]
   },
   {
     "type": "explain",
-    "title": "Opening ลบจุดนอกลูกโป่ง แล้ว Closing อุดรูแสงสะท้อนในลูกโป่ง",
-    "src": "NB12 C21,C22",
+    "sec": "12.3",
+    "title": "การลบเศษแล้วอุดรูช่วยให้เลือกส่วนสีแดงของลูกโป่งได้ต่อเนื่อง",
     "img": "ch12_balloon_mask_cleaning",
     "steps": [
-      "**ตรวจ mask ดิบ** สีแดงครอบคลุม {{ch12.balloon_raw_px:,d}} พิกเซล มีจุดรบกวนในบริเวณซ้าย {{ch12.balloon_raw_noise_px:,d}} พิกเซล",
-      "**ลองวงรีขนาด 7** หลัง opening ยังเหลือจุดรบกวนทางซ้าย {{ch12.balloon_k7_noise_px}} พิกเซล",
-      "**เพิ่มขนาดเป็น 15** จุดรบกวนเหลือ {{ch12.balloon_k15_noise_px}} พิกเซล จากนั้น closing เติมรูในบริเวณลูกโป่ง {{ch12.balloon_k15_filled_px}} พิกเซล"
-    ]
-  },
-  {
-    "type": "code",
-    "title": "เปลี่ยนโหมดของ `morphologyEx` เพื่อเลือกสิ่งที่ต้องการดึงจากภาพ",
-    "src": "NB12 C02,C10,C13,C16,C22,C25,C27,C29,C30",
-    "code": "opened = cv2.morphologyEx(salt, cv2.MORPH_OPEN, se_e3)\nclosed = cv2.morphologyEx(pepper, cv2.MORPH_CLOSE, se_e3)\n\nbg = cv2.cvtColor(balloon, cv2.COLOR_BGR2GRAY)\nse9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\nd1 = np.abs(cv2.morphologyEx(bg, cv2.MORPH_GRADIENT, se9).astype(int)\n            - (cv2.dilate(bg, se9).astype(int) - cv2.erode(bg, se9).astype(int))).max()\n\nse15 = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))\ntophat = cv2.morphologyEx(thai_gray, cv2.MORPH_TOPHAT, se15)\nt_top, top_bin = cv2.threshold(tophat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nword = load(\"word.jpg\")\nword_gray = cv2.cvtColor(word, cv2.COLOR_BGR2GRAY)\nblackhat = cv2.morphologyEx(word_gray, cv2.MORPH_BLACKHAT, se15)\nt_bh, bh_bin = cv2.threshold(blackhat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\n# ขาวที่ถูกล้อมด้วยดำ\nk_iso = np.array([[-1, -1, -1], [-1, 1, -1], [-1, -1, -1]], np.int32)\niso = cv2.morphologyEx(salt, cv2.MORPH_HITMISS, k_iso)",
-    "copy_code": "import os\nimport cv2\nimport numpy as np\n\nIMG = \"../../images\"\n\ndef load(name, flag=cv2.IMREAD_COLOR):\n    \"\"\"อ่านภาพจากโฟลเดอร์ IMG และหยุดทันทีถ้าอ่านไม่ได้ (cv2.imread คืน None แทนการแจ้ง error)\"\"\"\n    img = cv2.imread(os.path.join(IMG, name), flag)\n    if img is None:\n        raise FileNotFoundError(f\"อ่านภาพไม่ได้: {name}\")\n    return img\n\nrng = np.random.default_rng(0)\n\ndef make_text(text=\"AI4BA\", w=700, h=300, scale=8, thick=8):\n    img = np.zeros((h, w), np.uint8)\n    (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)\n    cv2.putText(img, text, ((w - tw) // 2, (h + th) // 2), cv2.FONT_HERSHEY_SIMPLEX, scale, 255, thick, cv2.LINE_AA)\n    _, img = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)       # ตัดขอบ anti-aliasing ให้เป็น binary จริง\n    return img\n\ntext = make_text()\nse_e3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))\n\nthai = load(\"thai_text1.jpg\")\nthai_gray = cv2.cvtColor(thai, cv2.COLOR_BGR2GRAY)\n\nH, W = text.shape\nsalt = text.copy()\nys, xs = rng.integers(0, H, 15000), rng.integers(0, W, 15000)\nsalt[ys, xs] = 255                                         # จุดขาว 15,000 จุด (ตามเนื้อหาเดิม)\npepper = text.copy()\npepper[(rng.random(text.shape) < 0.15) & (text > 0)] = 0   # รูดำในตัวอักษร\n\nballoon = load(\"balloon.jpg\")\n\nopened = cv2.morphologyEx(salt, cv2.MORPH_OPEN, se_e3)\nclosed = cv2.morphologyEx(pepper, cv2.MORPH_CLOSE, se_e3)\n\nbg = cv2.cvtColor(balloon, cv2.COLOR_BGR2GRAY)\nse9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))\nd1 = np.abs(cv2.morphologyEx(bg, cv2.MORPH_GRADIENT, se9).astype(int)\n            - (cv2.dilate(bg, se9).astype(int) - cv2.erode(bg, se9).astype(int))).max()\n\nse15 = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))\ntophat = cv2.morphologyEx(thai_gray, cv2.MORPH_TOPHAT, se15)\nt_top, top_bin = cv2.threshold(tophat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nword = load(\"word.jpg\")\nword_gray = cv2.cvtColor(word, cv2.COLOR_BGR2GRAY)\nblackhat = cv2.morphologyEx(word_gray, cv2.MORPH_BLACKHAT, se15)\nt_bh, bh_bin = cv2.threshold(blackhat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n\n# ขาวที่ถูกล้อมด้วยดำ\nk_iso = np.array([[-1, -1, -1], [-1, 1, -1], [-1, -1, -1]], np.int32)\niso = cv2.morphologyEx(salt, cv2.MORPH_HITMISS, k_iso)\n\nprint(\"Hit-or-Miss จุดขาวโดดเดี่ยว\", cv2.countNonZero(iso))",
-    "post": "Hit-or-Miss ใช้ kernel `int32` โดย 1 คือขาว −1 คือดำ และ 0 คือไม่กำหนด พบจุดขาวโดดเดี่ยว {{ch12.hitmiss_salt_isolated_px:,d}} จุด"
-  },
-  {
-    "type": "explain",
-    "title": "Top-hat ดึงรายละเอียดสว่าง ส่วน Black-hat ดึงรายละเอียดมืด",
-    "src": "NB12 C24,C26,C27,C28",
-    "img": "ch12_gradient_tophat_blackhat",
-    "steps": [
-      "**ดูแถวบน** Gradient ให้ขอบลูกโป่ง ส่วน Otsu บนภาพข้อความโดยตรงมีพิกเซลขาวอยู่นอกแถบข้อความ {{ch12.thai_plain_nontext_pct}}%",
-      "**แยกอักษรสว่าง** หลัง top-hat แล้วใช้ Otsu เหลือพิกเซลขาว {{ch12.thai_tophat_px:,d}} พิกเซล อยู่นอกแถบข้อความ {{ch12.thai_tophat_nontext_pct}}%",
-      "**แยกอักษรมืด** ในแถวล่าง black-hat ยกตัวอักษรบน `word.jpg` ให้สว่าง เมื่อตัดด้วย Otsu ได้ {{ch12.word_blackhat_px:,d}} พิกเซล"
+      "แถวบนขยายเศษขาวทางซ้ายของ mask สีแดง แถวล่างขยายรูดำในลูกโป่งหัวใจ สีขาวหมายถึงพิกเซลที่เลือก",
+      "คอลัมน์กลางทำ opening ด้วยแม่แบบวงรี 15×15 เศษขาวหายไปจากภาพบน ส่วนรูกลางหัวใจยังอยู่",
+      "คอลัมน์ขวาทำ closing ต่อ รูดำในหัวใจถูกเติม ขณะที่บริเวณทางซ้ายยังเป็นสีดำ"
     ],
-    "post": "รายละเอียดที่ดึงออกมาได้ต้องเล็กกว่า structuring element ในทิศที่ใช้ตรวจ"
+    "run": "12.3",
+    "post": "หัวข้อ 12.4 นำผล dilate ลบผล erode ของ mask ที่สะอาดแล้ว ผลต่างนี้เรียกว่า morphological gradient และให้แถบขอบลูกโป่ง"
   },
   {
     "type": "explain",
-    "title": "กลับสีข้อความดำก่อนกร่อน และเลือกหน้าต่างให้เล็กกว่าเส้นอักษร",
-    "src": "NB12 C35,C36",
-    "img": "ch12_pitfalls",
+    "sec": "12.4",
+    "title": "Top-hat ดึงหัวเรื่องสว่างออกจากพื้นภาพถ่าย",
+    "img": "ch12_tophat",
     "steps": [
-      "**กร่อนภาพเดิม** อักษรดำบนพื้นขาวหนาขึ้น พื้นที่อักษรเพิ่มจาก {{ch12.pitfall_word_dark_px:,d}} เป็น {{ch12.pitfall_word_erode_dark_px:,d}} พิกเซล",
-      "**กลับสีก่อนกร่อน** เมื่ออักษรกลายเป็นวัตถุขาว การกร่อนทำให้บางลง เหลือ {{ch12.pitfall_word_inv_erode_px}} พิกเซล",
-      "**ดูผลของขนาด** Opening วงรีขนาด 3 / 5 / 7 ลบพิกเซลข้อความไทยไป {{ch12.pitfall_open3_lost_pct}}% / {{ch12.pitfall_open5_lost_pct}}% / {{ch12.pitfall_open7_lost_pct}}% ตามลำดับ"
+      "บนซ้าย หัวเรื่องสว่างอยู่ใต้ภาพถ่าย บนขวาเมื่อใช้ Otsu กับภาพเดิม ส่วนสว่างของคนและเครื่องมือก็ติดมาด้วย",
+      "ล่างซ้าย cv2.morphologyEx แบบ MORPH_TOPHAT ลบผล opening ออกจากภาพเดิม ส่วนสว่างที่แม่แบบ 15×15 ลบไปจึงปรากฏบนพื้นมืด",
+      "ล่างขวาใช้ Otsu หลัง top-hat หัวเรื่องยังอ่านได้ สัดส่วนพิกเซลขาวที่อยู่เหนือแถว 440 ลดจาก {{ch12.thai_plain_nontext_pct:.2f}}% เป็น {{ch12.thai_tophat_nontext_pct:.2f}}%"
     ]
+  },
+  {
+    "type": "explain",
+    "sec": "12.4",
+    "title": "Black-hat เปลี่ยนเส้นอักษรมืดบนพื้นสว่างให้เป็นเส้นสว่าง",
+    "img": "ch12_blackhat",
+    "steps": [
+      "แผงบนเป็นคำสีเข้มบนพื้นสว่าง เลือกแม่แบบสี่เหลี่ยม 15×15 ที่กว้างพอจะเติมเส้นอักษรเมื่อทำ closing",
+      "แผงกลาง cv2.morphologyEx แบบ MORPH_BLACKHAT ใช้ผล closing ลบภาพเดิม เส้นมืดจึงให้ผลต่างสว่าง ภาพนี้ยืดช่วงความสว่างเพื่อแสดงผล",
+      "แผงล่างใช้ Otsu กับค่า black-hat เดิม ได้เกณฑ์ {{ch12.word_blackhat_otsu}} และ mask ที่มีพิกเซลขาว {{ch12.word_blackhat_px:,d}} พิกเซล"
+    ],
+    "post": "บทที่ 13 ใช้ mask ที่แยกวัตถุแล้วเป็นข้อมูลเข้าของ cv2.findContours เพื่อเดินตามขอบวัตถุ หัวข้อ 12.5 และ 12.6 ให้อ่านและรันเองในโน้ตบุ๊ก",
+    "run": "12.4"
   }
 ]

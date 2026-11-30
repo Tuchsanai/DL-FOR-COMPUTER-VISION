@@ -1,66 +1,86 @@
 [
- {
-  "type": "explain",
-  "title": "YCrCb เก็บพื้นที่สีผิวได้มากกว่า HSV ในภาพมือที่มีเงา",
-  "img": "app6_skin_segmentation",
-  "steps": [
-   "**เลือกช่วง YCrCb** จาก [0, 133, 77] ถึง [255, 173, 127]",
-   "**ลดรูและจุดเล็ก** ทำ closing แล้ว opening ด้วยวงรี 7×7",
-   "**เทียบพื้นที่ผิว** YCrCb {{app6.hand00_ycrcb_skin_px:,d}} พิกเซล ส่วน HSV {{app6.hand00_hsv_skin_px:,d}} พิกเซล"
-  ],
-  "src": "App6 C02,C03",
-  "post": "Notebook ใช้เวลาเฉลี่ย {{app6.ycrcb_pipeline_ms}} มิลลิวินาทีต่อภาพ ตั้งแต่แปลงเป็น YCrCb เลือกสีด้วย `cv2.inRange` จนได้หน้ากากสะอาด"
- },
- {
-  "type": "code",
-  "title": "หน้ากาก YCrCb แยกมือออกจากภาพและเก็บรูระหว่างนิ้วไว้",
-  "code": "ycrcb = cv2.cvtColor(hand00, cv2.COLOR_BGR2YCrCb)\nmask_ycrcb_raw = cv2.inRange(ycrcb, np.array([0, 133, 77]), np.array([255, 173, 127]))\nkernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))\nmask_ycrcb_clean = cv2.morphologyEx(mask_ycrcb_raw, cv2.MORPH_CLOSE, kernel)\nmask_ycrcb_clean = cv2.morphologyEx(mask_ycrcb_clean, cv2.MORPH_OPEN, kernel)\n\nhsv = cv2.cvtColor(hand00, cv2.COLOR_BGR2HSV)\nmask_hsv_raw = cv2.inRange(hsv, np.array([0, 30, 60]), np.array([20, 150, 255]))\nmask_hsv_clean = cv2.morphologyEx(mask_hsv_raw, cv2.MORPH_CLOSE, kernel)\nmask_hsv_clean = cv2.morphologyEx(mask_hsv_clean, cv2.MORPH_OPEN, kernel)\npx_ycrcb = int((mask_ycrcb_clean > 0).sum())\npx_hsv = int((mask_hsv_clean > 0).sum())\nskin_extracted = cv2.bitwise_and(hand00, hand00, mask=mask_ycrcb_clean)\n\ncnts_ccomp, hier_ccomp = cv2.findContours(\n    mask_ycrcb_clean, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)\nhole_contours = [cnts_ccomp[i] for i in range(len(cnts_ccomp))\n                 if hier_ccomp[0][i][3] != -1]",
-  "copy_code": "import cv2\nimport numpy as np\nimport time\n\nhand00 = cv2.imread(\"../../images/hand00.jpg\")\n\nt0 = time.perf_counter()\nfor _ in range(20):\n    ycrcb = cv2.cvtColor(hand00, cv2.COLOR_BGR2YCrCb)\n    mask_ycrcb_raw = cv2.inRange(ycrcb, np.array([0, 133, 77]), np.array([255, 173, 127]))\n    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))\n    mask_ycrcb_clean = cv2.morphologyEx(mask_ycrcb_raw, cv2.MORPH_CLOSE, kernel)\n    mask_ycrcb_clean = cv2.morphologyEx(mask_ycrcb_clean, cv2.MORPH_OPEN, kernel)\nskin_ms = (time.perf_counter() - t0) * 1000.0 / 20.0\n\n# เทียบกับ HSV\nhsv = cv2.cvtColor(hand00, cv2.COLOR_BGR2HSV)\nmask_hsv_raw = cv2.inRange(hsv, np.array([0, 30, 60]), np.array([20, 150, 255]))\nmask_hsv_clean = cv2.morphologyEx(mask_hsv_raw, cv2.MORPH_CLOSE, kernel)\nmask_hsv_clean = cv2.morphologyEx(mask_hsv_clean, cv2.MORPH_OPEN, kernel)\n\npx_ycrcb = int((mask_ycrcb_clean > 0).sum())\npx_hsv = int((mask_hsv_clean > 0).sum())\nskin_extracted = cv2.bitwise_and(hand00, hand00, mask=mask_ycrcb_clean)\n\n# นับรูภายในที่ยังเหลืออยู่ใน mask ด้วย RETR_CCOMP\ncnts_ccomp, hier_ccomp = cv2.findContours(\n    mask_ycrcb_clean, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)\nhole_contours = [cnts_ccomp[i] for i in range(len(cnts_ccomp))\n                 if hier_ccomp[0][i][3] != -1]\nhole_areas = sorted([round(float(cv2.contourArea(h)), 1) for h in hole_contours], reverse=True)\nn_large_holes = sum(1 for a in hole_areas if a >= 1000.0)\nn_small_holes = len(hole_areas) - n_large_holes\n\nprint(f\"Skin pixels: YCrCb {px_ycrcb:,}, HSV {px_hsv:,}. Interior holes: {len(hole_contours)}\")",
-  "post": "หน้ากาก YCrCb มี {{app6.hand00_ycrcb_skin_px:,d}} พิกเซล ตรวจพบ {{app6.hand00_hole_count}} รูจากเส้นขอบที่มีเส้นขอบแม่",
-  "src": "App6 C01,C03"
- },
- {
-  "type": "explain",
-  "title": "ช่องว่างระหว่างขอบมือกับ convex hull เผยจุดเว้าที่อาจเป็นร่องนิ้ว",
-  "img": "app6_contour_and_hull",
-  "steps": [
-   "**สร้างเงามือ** กลับขั้วที่ 200 ถมขอบใหญ่สุดได้ {{app6.hand_mask_px:,d}} พิกเซล",
-   "**เทียบขอบมือ** สีเขียวตามขอบจริง สีน้ำเงินขึงรอบปลายนิ้ว",
-   "**นับจุดเว้าดิบ** มี {{app6.hand_raw_defects}} จุด ถ้านับทุกจุดแล้วบวกหนึ่งจะได้ {{app6.hand_fail_unfiltered_fingers}} นิ้ว"
-  ],
-  "src": "App6 C05,C06,C08",
-  "post": "บนภาพลายเส้น hand.jpg ใช้ `cv2.convexityDefects` วัดรอยเว้าระหว่าง contour ของมือกับ convex hull"
- },
- {
-  "type": "explain",
-  "title": "กรองจุดเว้าด้วยมุมและความลึก เหลือ {{app6.hand_valid_defects}} ร่อง จึงนับได้ {{app6.hand_fingers_est}} นิ้ว",
-  "img": "app6_finger_count_result",
-  "steps": [
-   "**วัดมุมที่ก้นร่อง** ใช้กฎโคไซน์ $\\gamma=\\arccos\\frac{b^2+c^2-a^2}{2bc}$ แล้วคัดมุมต่ำกว่า 90°",
-   "**วัดความลึก** หารค่า `d` ด้วย 256 แล้วเลือกเฉพาะร่องที่ลึกกว่า 20 พิกเซล",
-   "**อ่านร่องที่ผ่าน** มุม {{app6.hand_min_defect_angle_deg}}–{{app6.hand_max_defect_angle_deg}}° ความลึก {{app6.hand_min_defect_depth_px}}–{{app6.hand_max_defect_depth_px}} พิกเซล"
-  ],
-  "src": "App6 C06,C08,C09,C15",
-  "post": "หา contour, hull และจุดเว้าเฉลี่ย {{app6.convexity_pipeline_ms}} มิลลิวินาที"
- },
- {
-  "type": "code",
-  "title": "count_fingers_from_mask คัดร่องนิ้วด้วยมุมและความลึก",
-  "code": "def count_fingers_from_mask(mask, angle_thresh=90.0, depth_thresh=20.0):\n    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    cnt = max(cnts, key=cv2.contourArea)\n    hull_pts = cv2.convexHull(cnt, returnPoints=True)\n    hull_idx = cv2.convexHull(cnt, returnPoints=False)\n    defects = cv2.convexityDefects(cnt, hull_idx)\n    if defects is not None:\n        for row in defects.reshape(-1, 4):\n            s, e, f, d = map(int, row)\n            a = float(np.linalg.norm(end - start))\n            b = float(np.linalg.norm(far - start))\n            c = float(np.linalg.norm(end - far))\n            cos_val = np.clip((b * b + c * c - a * a) / (2.0 * b * c), -1.0, 1.0)\n            angle = math.degrees(math.acos(cos_val))\n            depth = d / 256.0\n            if angle < angle_thresh and depth > depth_thresh:\n                valid.append((angle, depth, tuple(map(int, start)),\n                              tuple(map(int, end)), tuple(map(int, far))))\n    n_raw = 0 if defects is None else int(defects.shape[0])\n    return cnt, hull_pts, n_raw, valid, all_deep",
-  "copy_code": "import cv2\nimport numpy as np\nimport math\n\nhand = cv2.imread(\"../../images/hand.jpg\")\n\ngray_hand = cv2.cvtColor(hand, cv2.COLOR_BGR2GRAY)\n_, thresh_hand = cv2.threshold(gray_hand, 200, 255, cv2.THRESH_BINARY_INV)\ncnts_raw, _ = cv2.findContours(thresh_hand, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nouter_hand = max(cnts_raw, key=cv2.contourArea)\n\n# สร้าง mask ทึบของมือจาก contour ภายนอก\nhand_mask = np.zeros_like(gray_hand)\ncv2.drawContours(hand_mask, [outer_hand], -1, 255, -1)\n\ndef count_fingers_from_mask(mask, angle_thresh=90.0, depth_thresh=20.0):\n    cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\n    if not cnts:\n        return None, None, 0, [], []\n    cnt = max(cnts, key=cv2.contourArea)\n    hull_pts = cv2.convexHull(cnt, returnPoints=True)\n    hull_idx = cv2.convexHull(cnt, returnPoints=False)\n    defects = cv2.convexityDefects(cnt, hull_idx)\n    valid = []\n    all_deep = []\n    if defects is not None:\n        for row in defects.reshape(-1, 4):\n            s, e, f, d = map(int, row)\n            start = cnt[s, 0]\n            end = cnt[e, 0]\n            far = cnt[f, 0]\n            a = float(np.linalg.norm(end - start))\n            b = float(np.linalg.norm(far - start))\n            c = float(np.linalg.norm(end - far))\n            if b * c == 0:\n                continue\n            cos_val = np.clip((b * b + c * c - a * a) / (2.0 * b * c), -1.0, 1.0)\n            angle = math.degrees(math.acos(cos_val))\n            depth = d / 256.0\n            if depth > depth_thresh:\n                all_deep.append((angle, depth, tuple(map(int, start)), tuple(map(int, end)), tuple(map(int, far))))\n            if angle < angle_thresh and depth > depth_thresh:\n                valid.append((angle, depth, tuple(map(int, start)),\n                              tuple(map(int, end)), tuple(map(int, far))))\n    n_raw = 0 if defects is None else int(defects.shape[0])\n    return cnt, hull_pts, n_raw, valid, all_deep\n\ncnt_h1, hull_h1, n_raw_h1, valid_h1, _ = count_fingers_from_mask(hand_mask)\nn_fingers_hand = len(valid_h1) + 1\n\nprint(\"Valid defects on hand.jpg:\")\nfor i, (ang, dep, st, en, fr) in enumerate(valid_h1, start=1):\n    print(f\"  Valley {i}: angle={ang:.1f} deg, depth={dep:.1f} px, far={fr}\")\nprint(f\"Estimated fingers = {len(valid_h1)} + 1 = {n_fingers_hand}\")",
-  "post": "start และ end คือจุดบน hull ส่วน far คือก้นร่อง ฟังก์ชันคืนข้อมูลห้าค่า ในภาพนี้มี {{app6.hand_valid_defects}} ร่อง จึงนับได้ {{app6.hand_fingers_est}} นิ้ว",
-  "src": "App6 C01,C03,C06,C09"
- },
- {
-  "type": "explain",
-  "title": "นิ้วที่แตะกันทำให้ร่องปิด มือกำและมือชูนิ้วเดียวจึงอาจนับได้เท่ากัน",
-  "img": "app6_failure_cases",
-  "steps": [
-   "**ดูช่องนิ้วปิด** ภาพมือจริงมี {{app6.hand00_hole_count}} รูที่การตามขอบนอกมองข้าม",
-   "**วัดร่องลึก** พบ {{app6.hand00_deep_defects_over_20px}} ร่องลึกเกิน 20 พิกเซล แต่มุมกว้าง {{app6.hand00_min_deep_angle_deg}}–{{app6.hand00_max_deep_angle_deg}}°",
-   "**นับร่องมุมแคบ** ผ่าน {{app6.hand00_valid_defects}} ร่อง จึงนับได้ {{app6.hand00_fingers_est}} นิ้ว"
-  ],
-  "src": "App6 C03,C11,C12,C15",
-  "post": "ในภาพจำลอง มือกำได้นิ้วประมาณ {{app6.fail_zero_finger_est}} นิ้ว และมือชูนิ้วเดียวได้ {{app6.fail_one_finger_est}} นิ้ว เพราะสูตรบวกหนึ่งแม้ไม่มีร่องนิ้ว"
- }
+  {
+    "type": "explain",
+    "sec": "A6.4",
+    "title": "เรานับนิ้วของมือที่กางออกจากช่องระหว่างนิ้วได้อย่างไร?",
+    "img": "app6_finger_count_result",
+    "steps": [
+      "ซ้าย ภาพลายเส้นแสดงมือเดียวที่กางนิ้ว ไล่ขอบแล้วจะเห็นร่องคั่นนิ้วแต่ละคู่",
+      "กลาง จุดแดงและป้ายองศาแสดงก้นร่องที่ผ่านเกณฑ์ {{app6.hand_valid_defects}} จุด จึงประมาณได้ {{app6.hand_fingers_est}} นิ้ว",
+      "ขวา ด้าน a เชื่อมปลายนิ้ว ด้าน b กับ c พบกันที่มุม γ ตรงจุดแดง"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A6.3",
+    "title": "ขอบมือเว้าเข้าจากกรอบนูนตรงไหนบ้าง?",
+    "img": "app6_contour_and_hull",
+    "steps": [
+      "ซ้าย พื้นที่ขาวใน mask คือมือที่เติมจนทึบ พื้นดำคือพื้นหลัง",
+      "กลาง เส้นเขียวตามขอบมือ ส่วนกรอบนูน (hull) สีน้ำเงินพาดข้ามร่อง จุดที่ขอบเว้าลึกที่สุดระหว่างจุดบน hull คู่หนึ่งเรียกว่า convexity defect (บทที่ 13)",
+      "ขวา cv2.convexityDefects พบ {{app6.hand_raw_defects}} จุด เห็นจุดแดงทั้งในร่องนิ้วและตามข้อมือ"
+    ]
+  },
+  {
+    "type": "equation",
+    "sec": "A6.4",
+    "run": "A6.3–A6.4",
+    "title": "ร่องระหว่างนิ้วต้องทั้งแคบและลึกพอจึงจะนับได้",
+    "lead": "ด้าน a เชื่อมปลายนิ้วสองข้างของร่อง ด้าน b และ c พบกันที่ก้นร่อง (จุดแดง) เป็นมุม γ",
+    "tex": [
+      "\\gamma=\\arccos\\!\\left(\\frac{b^2+c^2-a^2}{2bc}\\right)\\tag{A6.3}",
+      "F=V+1\\tag{A6.4}"
+    ],
+    "parts": [
+      [
+        "teal",
+        "\\gamma",
+        "มุมที่ก้นร่อง",
+        "กฎของโคไซน์ โค้ดจำกัดค่าในวงเล็บไว้ในช่วง −1 ถึง 1 ก่อนเรียก arccos แล้วแปลงเป็นองศา"
+      ],
+      [
+        "navy",
+        "\\gamma<90^\\circ,\\quad\\mathrm{depth}>20\\,\\mathrm{px}",
+        "นับร่องที่ผ่านทั้งสองเกณฑ์",
+        "V คือจำนวนร่องที่ผ่านทั้งสองเกณฑ์ ความลึกคือระยะตั้งฉากจากจุดแดงถึงด้าน a ส่วน F คือจำนวนนิ้วที่ประมาณได้ของมือที่กางนิ้ว"
+      ]
+    ],
+    "post": "หัวข้อ A6.1–A6.2 ให้อ่านและรันเองในโน้ตบุ๊ก เพื่อดูวิธีเติม mask ของมือและเปรียบเทียบจำนวนพิกเซลขาวกับพื้นที่ contour"
+  },
+  {
+    "type": "explain",
+    "sec": "A6.5",
+    "title": "ช่วงสีใดเก็บผิวมือในภาพถ่ายได้ต่อเนื่องกว่า?",
+    "img": "app6_skin_segmentation",
+    "steps": [
+      "ภาพถ่ายต้องแยกผิวมือก่อนหาขอบ ซ้ายสุด Raw YCrCb คือ mask ที่เลือกพิกเซลตามช่วงสีผิว",
+      "YCrCb แยกความสว่างออกจากความต่างสีแดงและน้ำเงิน (บทที่ 4) หลัง closing และ opening ยังเห็นช่องดำระหว่างนิ้วใน Clean YCrCb",
+      "เทียบกับ Clean HSV ซึ่งมีช่องดำแทรกในฝ่ามือมากกว่า ขวาสุด Selected skin ใช้ Clean YCrCb คืนสีต้นฉบับ จึงเห็นทั้งมือและแขนบนพื้นดำ"
+    ],
+    "run": "A6.5",
+    "post": "หัวข้อ A6.6 ให้อ่านและรันเองในโน้ตบุ๊ก เพื่อเทียบผลบนภาพมือทั้งสองภาพกับการนับด้วยตา"
+  },
+  {
+    "type": "explain",
+    "sec": "A6.7",
+    "title": "เมื่อกรองด้วยความลึกอย่างเดียว รอยเว้าที่เปิดกว้างทำให้นับนิ้วเกิน",
+    "img": "app6_ablation",
+    "steps": [
+      "แท่งบนใช้ทั้งมุมและความลึก ได้ {{app6.hand_fingers_est}} นิ้วบนภาพลายเส้นมือเดียว",
+      "Depth only รับรอยเว้าลึกที่เปิดกว้างเพิ่ม จึงได้ {{app6.hand_depth_only_fingers}} นิ้ว ส่วน Angle only ได้ {{app6.hand_angle_only_fingers}} นิ้วในภาพนี้",
+      "แท่งล่างรับรอยเว้าดิบทั้งหมด {{app6.hand_raw_defects}} จุด เมื่อบวกหนึ่งจึงประมาณได้ {{app6.hand_fail_unfiltered_fingers}} นิ้ว"
+    ]
+  },
+  {
+    "type": "explain",
+    "sec": "A6.8",
+    "title": "นิ้วที่แตะกันจนเป็นรู กำปั้น และมือที่ชูนิ้วเดียว ล้วนได้ค่าประมาณ {{app6.hand00_fingers_est}} นิ้ว",
+    "img": "app6_failure_cases",
+    "steps": [
+      "ซ้าย Touching hands: estimate {{app6.hand00_fingers_est}} เส้นเหลืองล้อมช่องที่นิ้วแตะกันจนเป็นรูภายในมือ เส้นขอบนอกสีเขียวจึงตามเข้าไปในรูเหล่านี้ไม่ได้",
+      "กลาง Fist: estimate {{app6.fail_zero_finger_est}} รูปวงกลมขาวแทนกำปั้น ขอบไม่มีร่องระหว่างนิ้ว แต่สูตรยังบวกหนึ่ง",
+      "ขวา One finger: estimate {{app6.fail_one_finger_est}} มีส่วนยื่นแทนนิ้วเดียวและไม่มีร่องที่ผ่านเกณฑ์ จึงได้ผลนับเท่ากับกำปั้น"
+    ],
+    "run": "A6.7–A6.8"
+  }
 ]

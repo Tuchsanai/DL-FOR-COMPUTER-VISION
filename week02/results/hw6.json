@@ -10,5 +10,5 @@
   "grid_cols": 2,
   "n_cells_cropped": 8,
   "cell_mean_w": 227.0,
-  "cell_mean_h": 96.2
+  "cell_mean_h": 96.25
 }

@@ -621,7 +621,7 @@ def cards(items, cols=3):
 
 def eqbox(src, sub=""):
     """กล่องสมการตัวใหญ่ · src = LaTeX 1 สมการ หรือรายการของสมการ (เรียงบนลงล่าง) · sub = คำอธิบายใต้สมการ"""
-    rows = "".join('<div class="row">%s</div>' % tex(x, True) for x in ([src] if isinstance(src, str) else src))
+    rows = "".join('<div class="row fitbox">%s</div>' % tex(x, True) for x in ([src] if isinstance(src, str) else src))
     return '<div class="eqbox">%s%s</div>' % (rows, '<div class="sub">%s</div>' % md(sub) if sub else "")
 
 
@@ -641,7 +641,7 @@ def parts(items, cols=0, numbered=True):
 def equation(title, src, items, lead="", post="", cols=0, numbered=True, sub=""):
     """สไลด์สมการ: บรรทัดนำ + สมการตัวใหญ่ (ใส่สีด้วย tc()) + การ์ดอธิบายทีละส่วน + หมายเหตุ"""
     body = ('<p class="eqlead">%s</p>' % md(lead) if lead else "") + eqbox(src, sub) + parts(items, cols, numbered) + post
-    return slide(title, body, cls="mid", maxfs=1.3)
+    return slide(title, body, cls="equation", maxfs=1.3)
 
 
 def versus(call, bad, good):
@@ -664,7 +664,7 @@ def bars(rows):
     return '<div class="bars">%s</div>' % "".join(out)
 
 
-def tbl(title, t, pre="", post="", tag="ตารางหลัก"):
+def tbl(title, t, pre="", post="", tag=""):
     """ตาราง 1 ตารางจาก README (ใช้เฉพาะจุดที่ผู้ฟังต้องโฟกัสกับข้อมูลรายแถว)"""
     return slide(title, pre + table_html(t) + post, tag=tag)
 
@@ -748,8 +748,8 @@ html,body{margin:0;height:100%;background:#070d18;overflow:hidden;font-family:va
 h2{font-size:36px;line-height:1.22;margin:3px 0 0;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:14px}
 h2 .tt{min-width:0}
 h2 code{font-size:.88em}
-.tag{flex:none;font-size:16px;font-weight:600;color:#b35c0a;white-space:nowrap;align-self:center}
-.tag::before{content:"● ";font-size:.7em;vertical-align:.15em}
+.hd .tag{flex:none;font-size:16px;font-weight:600;color:#b35c0a;white-space:nowrap;align-self:center}
+.hd .tag::before{content:"● ";font-size:.7em;vertical-align:.15em}
 .pg{flex:none;margin-left:auto;font-size:16px;font-weight:500;color:var(--muted);white-space:nowrap}
 .slide .no{display:none;position:absolute;right:26px;bottom:12px;font-size:13px;color:#8796ab}
 .slide .dk{position:absolute;left:72px;bottom:12px;font-size:13px;color:#8796ab}
@@ -880,6 +880,12 @@ pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
 .part h4{font-size:1em;color:var(--navy);line-height:1.3}
 .part p{font-size:.86em;line-height:1.45;color:#2b3648}
 .part .lab{align-self:flex-start;font-family:var(--mono);font-size:.74em;color:#0b6b69;background:var(--teal-soft);border-radius:6px;padding:.12em .5em;margin-top:.15em}
+.equation .eqbox{font-size:1.65em;padding-block:.15em}
+/* KaTeX fractions and matrices can extend past the row's line box. */
+.equation .eqbox .row{padding-block:.15em}
+.equation .eqlead,.equation .part p,.equation .part .sym{font-size:1em}
+.equation .parts{flex:1 0 auto}
+.equation .part{justify-content:safe center}
 /* เทียบ 2 ฝั่ง */
 .vs{display:flex;gap:26px;align-items:stretch}
 .vs .sidebox{flex:1;min-width:0;border-radius:16px;padding:.8em 1em;border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:.4em}
@@ -1014,7 +1020,17 @@ JS = r"""
   const slides=[...deck.querySelectorAll('.slide')];
   const N=slides.length; let cur=0;
   slides.forEach((s,k)=>{ if(!s.classList.contains('cover')){ const n=document.createElement('div'); n.className='no'; n.textContent=(k+1)+' / '+N; s.appendChild(n);} });
-  function fit(){ deck.style.transform='scale('+Math.min(innerWidth/1600,innerHeight/900)+')'; }
+  function fit(){
+    const scale=Math.min(innerWidth/1600,innerHeight/900);
+    deck.style.transform='scale('+scale+')';
+    const overlap=deck.getBoundingClientRect().bottom-document.getElementById('hud').getBoundingClientRect().top;
+    const safe=Math.max(76,Math.ceil((overlap+12)/scale))+'px';
+    if(deck.style.getPropertyValue('--hud-safe')!==safe){
+      deck.style.setProperty('--hud-safe',safe);
+      return true;
+    }
+    return false;
+  }
   /* ปรับขนาดตัวอักษรของแต่ละสไลด์ให้พอดีหน้า: เริ่มที่ค่าสูงสุด แล้วลดจนไม่ล้น */
   function fitSlide(s){
     const body=s.querySelector('.body'); if(!body) return;
@@ -1116,7 +1132,7 @@ JS = r"""
     try{ c.checked=localStorage.getItem(key)==='1'; }catch(e){}
     c.addEventListener('change',()=>{ try{ localStorage.setItem(key,c.checked?'1':'0'); }catch(e){} });
   });
-  addEventListener('resize',fit);
+  addEventListener('resize',()=>{ if(fit()) fitAll(); });
   addEventListener('hashchange',()=>{ const n=parseInt(location.hash.slice(1)); if(n) go(n-1,false); });
   fit(); const start=parseInt(location.hash.slice(1)); go(start?start-1:0,false);
   fitAll();
