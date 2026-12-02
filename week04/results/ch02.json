@@ -1,0 +1,239 @@
+{
+  "depth_runs": {
+    "plain-14": {
+      "first_grad": 0.35945823788642883,
+      "final_train_loss": 0.5862952860457754,
+      "train_acc": 0.6982592344284058,
+      "last5_val_acc": 0.6781955122947693,
+      "best_val_acc": 0.7368420958518982
+    },
+    "res-14": {
+      "first_grad": 0.3522220253944397,
+      "final_train_loss": 0.5405056480051701,
+      "train_acc": 0.6711798906326294,
+      "last5_val_acc": 0.6827067852020263,
+      "best_val_acc": 0.7593985199928284
+    },
+    "plain-56": {
+      "first_grad": 122.86697387695312,
+      "final_train_loss": 0.864130881238491,
+      "train_acc": 0.5744680762290955,
+      "last5_val_acc": 0.4766917288303375,
+      "best_val_acc": 0.5639097690582275
+    },
+    "res-56": {
+      "first_grad": 2.320887804031372,
+      "final_train_loss": 0.5802992137303896,
+      "train_acc": 0.7292069792747498,
+      "last5_val_acc": 0.6872180700302124,
+      "best_val_acc": 0.7218044996261597
+    }
+  },
+  "basicblock_params": {
+    "64->64": 73984,
+    "64->128/2": 230144,
+    "downsample_only": 8448
+  },
+  "identity_block_max_diff": 0.0,
+  "resnet18_params_mine": 11689512,
+  "resnet18_params_torchvision": 11689512,
+  "resnet18_shapes_224": [
+    [
+      "conv1",
+      [
+        64,
+        112,
+        112
+      ]
+    ],
+    [
+      "maxpool",
+      [
+        64,
+        56,
+        56
+      ]
+    ],
+    [
+      "layer1",
+      [
+        64,
+        56,
+        56
+      ]
+    ],
+    [
+      "layer2",
+      [
+        128,
+        28,
+        28
+      ]
+    ],
+    [
+      "layer3",
+      [
+        256,
+        14,
+        14
+      ]
+    ],
+    [
+      "layer4",
+      [
+        512,
+        7,
+        7
+      ]
+    ],
+    [
+      "avgpool",
+      [
+        512
+      ]
+    ],
+    [
+      "fc",
+      [
+        1000
+      ]
+    ]
+  ],
+  "resnet18_shapes_320": [
+    [
+      "conv1",
+      [
+        64,
+        160,
+        160
+      ]
+    ],
+    [
+      "maxpool",
+      [
+        64,
+        80,
+        80
+      ]
+    ],
+    [
+      "layer1",
+      [
+        64,
+        80,
+        80
+      ]
+    ],
+    [
+      "layer2",
+      [
+        128,
+        40,
+        40
+      ]
+    ],
+    [
+      "layer3",
+      [
+        256,
+        20,
+        20
+      ]
+    ],
+    [
+      "layer4",
+      [
+        512,
+        10,
+        10
+      ]
+    ],
+    [
+      "avgpool",
+      [
+        512
+      ]
+    ],
+    [
+      "fc",
+      [
+        1000
+      ]
+    ]
+  ],
+  "resnet18_stage_params": {
+    "conv1": 9408,
+    "layer1": 147968,
+    "layer2": 525568,
+    "layer3": 2099712,
+    "layer4": 8393728,
+    "fc": 513000
+  },
+  "resnet18_logit_max_diff": 0.0,
+  "resnet18_banana_top1": "banana",
+  "resnet18_banana_prob": 0.9997395873069763,
+  "conv_weights_basic_256": 1179648,
+  "conv_weights_bottleneck_256": 69632,
+  "resnet_family": {
+    "resnet18": {
+      "block": "BasicBlock",
+      "blocks": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "params": 11689512,
+      "fc_in": 512,
+      "acc1_v1": 69.758
+    },
+    "resnet34": {
+      "block": "BasicBlock",
+      "blocks": [
+        3,
+        4,
+        6,
+        3
+      ],
+      "params": 21797672,
+      "fc_in": 512,
+      "acc1_v1": 73.314
+    },
+    "resnet50": {
+      "block": "Bottleneck",
+      "blocks": [
+        3,
+        4,
+        6,
+        3
+      ],
+      "params": 25557032,
+      "fc_in": 2048,
+      "acc1_v1": 76.13
+    },
+    "resnet101": {
+      "block": "Bottleneck",
+      "blocks": [
+        3,
+        4,
+        23,
+        3
+      ],
+      "params": 44549160,
+      "fc_in": 2048,
+      "acc1_v1": 77.374
+    },
+    "resnet152": {
+      "block": "Bottleneck",
+      "blocks": [
+        3,
+        8,
+        36,
+        3
+      ],
+      "params": 60192808,
+      "fc_in": 2048,
+      "acc1_v1": 78.312
+    }
+  }
+}

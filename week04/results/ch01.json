@@ -1,0 +1,70 @@
+{
+  "lenet_params": 61706,
+  "lenet_conv_params": 2572,
+  "alexnet": {
+    "params": 61100840,
+    "features": 2469696,
+    "classifier": 58631144,
+    "conv_layers": 5,
+    "fc_layers": 3
+  },
+  "vgg16": {
+    "params": 138357544,
+    "features": 14714688,
+    "classifier": 123642856,
+    "conv_layers": 13,
+    "fc_layers": 3
+  },
+  "vgg16_first_fc_params": 102764544,
+  "vgg16_stages": [
+    [
+      "input",
+      224,
+      3
+    ],
+    [
+      "block1",
+      112,
+      64
+    ],
+    [
+      "block2",
+      56,
+      128
+    ],
+    [
+      "block3",
+      28,
+      256
+    ],
+    [
+      "block4",
+      14,
+      512
+    ],
+    [
+      "block5",
+      7,
+      512
+    ]
+  ],
+  "rf_measured": {
+    "1": 3,
+    "2": 5,
+    "3": 7
+  },
+  "params_3x3_x3": 110592,
+  "params_7x7": 200704,
+  "vgg16_rf": 212,
+  "minivgg_params": 288291,
+  "beans_sizes": {
+    "train": 1034,
+    "validation": 133,
+    "test": 128
+  },
+  "minivgg_val_acc": 0.8947368860244751,
+  "minivgg_best_epoch": 18,
+  "minivgg_train_acc": 0.9245648384094238,
+  "minivgg_test_acc": 0.875,
+  "simplecnn_week03_test_acc": 0.7734
+}

@@ -1,0 +1,207 @@
+{
+  "gradcam_identity": {
+    "class": "banana",
+    "sum_raw_cam": 7.663636207580566,
+    "logit_minus_bias": 7.663637161254883,
+    "abs_diff": 9.5367431640625e-07,
+    "activation_shape": [
+      1,
+      2048,
+      7,
+      7
+    ]
+  },
+  "gradcam_imagenet": {
+    "banana.jpg": [
+      [
+        "banana",
+        0.6542
+      ],
+      [
+        "grocery store",
+        0.0066
+      ],
+      [
+        "orange",
+        0.0059
+      ],
+      [
+        "lemon",
+        0.0034
+      ],
+      [
+        "gondola",
+        0.0026
+      ]
+    ],
+    "football_teamplay.jpeg": [
+      [
+        "soccer ball",
+        0.4056
+      ],
+      [
+        "croquet ball",
+        0.1144
+      ],
+      [
+        "sunscreen",
+        0.0186
+      ],
+      [
+        "ice lolly",
+        0.0183
+      ],
+      [
+        "volleyball",
+        0.0153
+      ]
+    ],
+    "coffee_view.jpeg": [
+      [
+        "coffee mug",
+        0.0977
+      ],
+      [
+        "sandbar",
+        0.0783
+      ],
+      [
+        "cup",
+        0.0592
+      ],
+      [
+        "seashore",
+        0.0538
+      ],
+      [
+        "promontory",
+        0.0477
+      ]
+    ]
+  },
+  "leaf_model": "บทที่ 4 (finetune_layer4)",
+  "leaf_test_acc": 0.96875,
+  "leaf_wrong_indices": [
+    6,
+    66,
+    73,
+    74
+  ],
+  "leaf_cam_examples": [
+    {
+      "index": 0,
+      "true": "angular_leaf_spot",
+      "pred": "angular_leaf_spot",
+      "prob": 0.9228
+    },
+    {
+      "index": 43,
+      "true": "bean_rust",
+      "pred": "bean_rust",
+      "prob": 1.0
+    },
+    {
+      "index": 86,
+      "true": "healthy",
+      "pred": "healthy",
+      "prob": 0.9736
+    },
+    {
+      "index": 6,
+      "true": "angular_leaf_spot",
+      "pred": "bean_rust",
+      "prob": 0.984
+    },
+    {
+      "index": 66,
+      "true": "bean_rust",
+      "pred": "angular_leaf_spot",
+      "prob": 0.8688
+    },
+    {
+      "index": 73,
+      "true": "bean_rust",
+      "pred": "angular_leaf_spot",
+      "prob": 0.7045
+    }
+  ],
+  "deletion_test": {
+    "top10_cells": 0.28038224377178267,
+    "random10_cells": 0.19696807877153333,
+    "bottom10_cells": 0.01659069594461471
+  },
+  "deletion_test_flipped": {
+    "top10_cells": 32,
+    "random10_cells": 29,
+    "bottom10_cells": 3
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "zoo": {
+    "vgg16": {
+      "weights": "VGG16_Weights.IMAGENET1K_V1",
+      "params_m": 138.36,
+      "acc1": 71.592,
+      "file_mb": 527.8,
+      "gflops": 15.47,
+      "images_per_s": 873,
+      "feature_dim": 4096,
+      "beans_val": 0.8947368421052632,
+      "beans_test": 0.890625
+    },
+    "resnet18": {
+      "weights": "ResNet18_Weights.IMAGENET1K_V1",
+      "params_m": 11.69,
+      "acc1": 69.758,
+      "file_mb": 44.7,
+      "gflops": 1.814,
+      "images_per_s": 1230,
+      "feature_dim": 512,
+      "beans_val": 0.9172932330827067,
+      "beans_test": 0.8984375
+    },
+    "resnet50": {
+      "weights": "ResNet50_Weights.IMAGENET1K_V2",
+      "params_m": 25.56,
+      "acc1": 80.858,
+      "file_mb": 97.8,
+      "gflops": 4.089,
+      "images_per_s": 668,
+      "feature_dim": 2048,
+      "beans_val": 0.9172932330827067,
+      "beans_test": 0.90625
+    },
+    "mobilenet_v3_large": {
+      "weights": "MobileNet_V3_Large_Weights.IMAGENET1K_V2",
+      "params_m": 5.48,
+      "acc1": 75.274,
+      "file_mb": 21.1,
+      "gflops": 0.217,
+      "images_per_s": 1079,
+      "feature_dim": 1280,
+      "beans_val": 0.9323308270676691,
+      "beans_test": 0.953125
+    },
+    "efficientnet_b0": {
+      "weights": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+      "params_m": 5.29,
+      "acc1": 77.692,
+      "file_mb": 20.5,
+      "gflops": 0.386,
+      "images_per_s": 837,
+      "feature_dim": 1280,
+      "beans_val": 0.9323308270676691,
+      "beans_test": 0.90625
+    },
+    "convnext_tiny": {
+      "weights": "ConvNeXt_Tiny_Weights.IMAGENET1K_V1",
+      "params_m": 28.59,
+      "acc1": 82.52,
+      "file_mb": 109.1,
+      "gflops": 4.456,
+      "images_per_s": 2219,
+      "feature_dim": 768,
+      "beans_val": 0.9624060150375939,
+      "beans_test": 0.96875
+    }
+  }
+}

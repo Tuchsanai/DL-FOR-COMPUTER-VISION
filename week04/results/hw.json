@@ -1,0 +1,9 @@
+{
+  "q1_params_same": 70400,
+  "q1_params_down": 379392,
+  "q1_max_diff": 0.0,
+  "q2_trainable": 3843,
+  "q2_val_acc": 0.9172932330827067,
+  "q2_test_acc": 0.8515625,
+  "q3_wrong_count": 19
+}
