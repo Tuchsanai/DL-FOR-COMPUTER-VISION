@@ -9,8 +9,8 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
 | [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 80 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 56](week04_Part1_Architectures_Slides.html#56) |
-| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 68 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 20](week04_Part2_Transfer_GradCAM_Slides.html#20) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 40](week04_Part2_Transfer_GradCAM_Slides.html#40) · การบ้าน [ชุด 2 · หน้า 63](week04_Part2_Transfer_GradCAM_Slides.html#63) |
-| **รวม** | **148** | |
+| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 74 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · การบ้าน [ชุด 2 · หน้า 69](week04_Part2_Transfer_GradCAM_Slides.html#69) |
+| **รวม** | **154** | |
 
 สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท
 
