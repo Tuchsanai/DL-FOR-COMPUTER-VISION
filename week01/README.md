@@ -18,7 +18,7 @@
 
 ---
 
-> **สไลด์ประกอบการสอน:** [week01_Slides.html](week01_Slides.html) (71 หน้า เปิดในเบราว์เซอร์ · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย) · ไฟล์เดียวเปิดได้ทุกที่ (ฝังภาพและฟอนต์แล้ว): [week01_Slides_standalone.html](week01_Slides_standalone.html) · PDF: [week01_Slides.pdf](week01_Slides.pdf) · สร้างใหม่ได้ด้วย `python tools/build_slides.py` แล้ว `python tools/make_standalone.py`
+> **สไลด์ประกอบการสอน:** [week01_Slides.html](week01_Slides.html) (71 หน้า เปิดในเบราว์เซอร์ · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย) · PDF (ฝังภาพแล้ว เปิดได้ทุกที่): [week01_Slides.pdf](week01_Slides.pdf)
 
 ## สารบัญ
 

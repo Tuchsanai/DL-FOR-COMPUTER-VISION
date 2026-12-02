@@ -1,1 +1,2 @@
-tools/.fontcache/
+.ipynb_checkpoints/
+__pycache__/
