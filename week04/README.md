@@ -10,10 +10,10 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 |---|---:|---|
 | [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 83 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 59](week04_Part1_Architectures_Slides.html#59) |
 | [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 74 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · การบ้าน [ชุด 2 · หน้า 69](week04_Part2_Transfer_GradCAM_Slides.html#69) |
-| [ชุดที่ 3 · Efficient CNN Architectures](week04_Part3_Efficient_Models_Slides.html) | 16 | MobileNet [ชุด 3 · หน้า 3](week04_Part3_Efficient_Models_Slides.html#3) · SENet [ชุด 3 · หน้า 9](week04_Part3_Efficient_Models_Slides.html#9) · EfficientNet [ชุด 3 · หน้า 12](week04_Part3_Efficient_Models_Slides.html#12) |
-| **รวม** | **173** | |
+| [ชุดที่ 3 · Efficient CNN Architectures](week04_Part3_Efficient_Models_Slides.html) | 46 | นับการคำนวณ [ชุด 3 · หน้า 4](week04_Part3_Efficient_Models_Slides.html#4) · convolution สามแบบ [ชุด 3 · หน้า 7](week04_Part3_Efficient_Models_Slides.html#7) · MobileNet [ชุด 3 · หน้า 13](week04_Part3_Efficient_Models_Slides.html#13) · MobileNetV2 [ชุด 3 · หน้า 19](week04_Part3_Efficient_Models_Slides.html#19) · SENet [ชุด 3 · หน้า 25](week04_Part3_Efficient_Models_Slides.html#25) · EfficientNet [ชุด 3 · หน้า 33](week04_Part3_Efficient_Models_Slides.html#33) |
+| **รวม** | **203** | |
 
-สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท ชุดที่ 3 เป็นเนื้อหาเสริมเรื่อง MobileNet, SENet และ EfficientNet แยกจากสองชุดแรก
+สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท ชุดที่ 3 คู่กับบทเสริมของ README: เริ่มจากวิธีนับการคำนวณ เทียบ convolution ปกติ depthwise และ pointwise ด้วยภาพเคลื่อนไหวและหน้าจำลองที่เลือกแบบได้ แล้วไล่ที่มา ภาพของทั้งโมเดล และโค้ดที่เขียนเองของ MobileNet, MobileNetV2, SE-ResNet-50 และ EfficientNet-B0
 
 ## แผนที่ไฟล์ใน week04/
 
@@ -27,7 +27,7 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 | [03 · โมเดลที่ฝึกมาแล้วและการเตรียมภาพ](notebooks/03_pretrained_models_and_preprocessing.ipynb) | เตรียมภาพด้วยมือให้เท่ากับ `transforms()` ทายภาพในรีโป ทดลองเตรียมผิดทีละแบบ และทำ linear probe กับใบถั่ว |
 | [04 · Transfer learning กับใบถั่ว](notebooks/04_transfer_learning_beans.ipynb) | เทียบการฝึกจากศูนย์ การตรึงโครงข่าย และ fine-tuning สองแบบ เลือกด้วย validation แล้วอ่าน confusion matrix |
 | [05 · Grad-CAM และการเลือกสถาปัตยกรรม](notebooks/05_gradcam_and_model_zoo.ipynb) | เขียน Grad-CAM ตรวจด้วยตัวเลข ทดสอบด้วยการปิดบัง แล้วเทียบหกโมเดลด้านขนาด ความเร็ว และคุณลักษณะ |
-| [05b · MobileNet, SENet และ EfficientNet](notebooks/05b_mobilenet_senet_efficientnet.ipynb) | สร้าง depthwise separable, inverted residual, SE block และ MBConv เอง ไล่รูปทรง แล้วเทียบจำนวนพารามิเตอร์กับ `torchvision` |
+| [05b · MobileNet, SENet และ EfficientNet](notebooks/05b_mobilenet_senet_efficientnet.ipynb) | เทียบ convolution ปกติ depthwise และ pointwise ด้วยการทดลอง นับ Mult-Adds แล้วเขียน MobileNet, MobileNetV2, SE-ResNet-50 และ EfficientNet-B0 เองทั้งโมเดล ตรวจกับ `torchvision` และตัวเลขในเปเปอร์ |
 | [06 · การบ้าน](notebooks/06_homework.ipynb) | เติมส่วนที่เว้นไว้และรันเซลล์ตรวจของแต่ละข้อ |
 | [06 · เฉลยการบ้าน](notebooks/06_homework_solution.ipynb) | เทียบวิธีคิดและผลเมื่อทำฉบับฝึกหัดเสร็จ |
 
@@ -1167,53 +1167,9 @@ $$
 
 ลำดับเป็นไปตามที่ควร ปิดบริเวณที่แผนที่ให้ค่าสูงทำให้ความมั่นใจลดมากที่สุด และปิดบริเวณที่ให้ค่าต่ำมีผลน้อยโดยเฉลี่ย (0.017 แม้ยังมี 3 ภาพที่ความมั่นใจลดเกิน 0.5) แต่ช่องว่างระหว่างการปิดตามแผนที่กับการปิดแบบสุ่มไม่กว้าง (0.280 เทียบกับ 0.197) คำอธิบายที่เป็นไปได้คือหลักฐานที่โมเดลใช้กระจายอยู่ทั่วใบ การปิดสุ่ม 20% จึงมักโดนบางส่วนของหลักฐาน ข้อสรุปที่ตัวเลขรองรับคือ บนชุด test นี้และด้วยวิธีปิดบังนี้ การปิดตาม Grad-CAM ลดความมั่นใจเฉลี่ยมากกว่าการสุ่ม 0.083 แผนที่จึงชี้บริเวณที่เกี่ยวข้องได้ดีกว่าการสุ่ม แต่ไม่ใช่แผนที่ที่ครบถ้วนของสิ่งที่โมเดลใช้
 
-#### โมเดลที่เน้นประสิทธิภาพ: MobileNet, SENet และ EfficientNet
-
-VGG-16 มี 138 ล้านพารามิเตอร์ และ ResNet-152 มี 60 ล้าน โมเดลขนาดนี้รันบนโทรศัพท์ได้ยาก สามโมเดลนี้ตอบคำถามเดียวกันว่า จะได้ความแม่นใกล้เคียงกันด้วยการคำนวณที่น้อยลงมากได้อย่างไร และต่อยอดกันตามลำดับ โน้ตบุ๊กคือ [05b_mobilenet_senet_efficientnet.ipynb](notebooks/05b_mobilenet_senet_efficientnet.ipynb)
-
-**MobileNet (Howard et al., Google, 2017)** แยก convolution เป็นสองขั้น คือ depthwise conv 3×3 ที่ตั้ง `groups` เท่ากับจำนวนช่องเข้า (ตัวกรองหนึ่งตัวต่อหนึ่งช่อง) แล้วตามด้วย pointwise conv 1×1 ที่ผสมข้อมูลข้ามช่อง เปเปอร์รายงานผลบน ImageNet ดังนี้
-
-| โมเดลในเปเปอร์ MobileNet | top-1 accuracy | Mult-Adds (ล้าน) | พารามิเตอร์ (ล้าน) |
-|---|---:|---:|---:|
-| MobileNet-224 | 70.6% | 569 | 4.2 |
-| GoogLeNet | 69.8% | 1,550 | 6.8 |
-| VGG-16 | 71.5% | 15,300 | 138 |
-
-MobileNet แม่นต่ำกว่า VGG-16 ไม่ถึงหนึ่งจุด แต่ใช้การคำนวณน้อยกว่าราว 27 เท่า และพารามิเตอร์น้อยกว่าราว 33 เท่า อัตราส่วนของการคำนวณเทียบกับ convolution ปกติคือ $\frac{1}{N}+\frac{1}{D_K^2}$ โดย $N$ คือจำนวนช่องออก และ $D_K$ คือขนาดกรอบ สำหรับ conv 3×3 จาก 64 เป็น 128 ช่อง น้ำหนักลดจาก 73,728 เหลือ 576 + 8,192 = 8,768 ตัว
-
-**MobileNetV2 (Sandler et al., 2018)** ใช้บล็อก inverted residual คือ ขยายช่องด้วย conv 1×1 (ค่าเริ่มต้น 6 เท่า) ทำ depthwise conv 3×3 ที่ช่องมาก แล้วลดช่องกลับด้วย conv 1×1 ที่ไม่มี ReLU (linear bottleneck) และบวกทางลัดเมื่อ `stride=1` กับช่องเข้าเท่าช่องออก รูปร่างจึงเป็น แคบ → กว้าง → แคบ กลับด้านกับ Bottleneck ของ ResNet เปเปอร์รายงาน top-1 72.0% ด้วย 3.4 ล้านพารามิเตอร์ และ 300 ล้าน Mult-Adds
-
-**SENet (Hu et al., 2017)** เพิ่ม Squeeze-and-Excitation block ที่ให้โครงข่ายคำนวณน้ำหนักของแต่ละช่องจากภาพที่เข้ามา: เฉลี่ยทั้งแผนที่เหลือหนึ่งค่าต่อช่อง ผ่าน `Linear` สองชั้นที่ลดแล้วขยายกลับ (อัตราลด 16) ผ่าน Sigmoid ได้น้ำหนัก 0 ถึง 1 แล้วคูณกลับทีละช่อง ชุดโมเดล SENet ชนะการแข่ง ILSVRC 2017 ด้วย top-5 error 2.251%
-
-| โมเดลในเปเปอร์ SENet | top-1 error | top-5 error | GFLOPs |
-|---|---:|---:|---:|
-| ResNet-50 | 24.80% | 7.48% | 3.86 |
-| SE-ResNet-50 | 23.29% | 6.62% | 3.87 |
-
-**EfficientNet (Tan และ Le, Google, 2019)** ใช้บล็อก MBConv ซึ่งคือ inverted residual ที่เติม SE แล้วเสนอ compound scaling คือขยายความลึก ความกว้าง และขนาดภาพไปพร้อมกันด้วยตัวเลขตัวเดียว $\phi$
-
-$$
-\text{depth}=\alpha^{\phi},\qquad \text{width}=\beta^{\phi},\qquad \text{resolution}=\gamma^{\phi},\qquad \alpha\cdot\beta^{2}\cdot\gamma^{2}\approx 2
-$$
-
-ค่าที่เปเปอร์หาได้คือ $\alpha=1.2,\ \beta=1.1,\ \gamma=1.15$ เพิ่ม $\phi$ ทีละ 1 แล้วการคำนวณเพิ่มราวสองเท่า เปเปอร์พบว่าการขยายทางเดียวทำให้ความแม่นอิ่มตัวเร็ว
-
-| โมเดลในเปเปอร์ EfficientNet | top-1 accuracy | พารามิเตอร์ | FLOPs |
-|---|---:|---:|---:|
-| EfficientNet-B0 | 77.1% | 5.3 ล้าน | 0.39 พันล้าน |
-| ResNet-50 | 76.0% | 26 ล้าน | 4.1 พันล้าน |
-| EfficientNet-B7 | 84.3% | 66 ล้าน | 37 พันล้าน |
-| ResNet-152 | 77.8% | 60 ล้าน | 11 พันล้าน |
-
-![top-1 accuracy บน ImageNet เทียบกับ GFLOPs ของ VGG, ResNet, MobileNet และ EfficientNet จาก torchvision](images/results/ch05b_accuracy_vs_gflops.png)
-
-กราฟใช้ตัวเลขที่ `torchvision` บันทึกไว้กับน้ำหนักชุด `IMAGENET1K_V1` ซึ่งฝึกด้วยสูตรที่ต่างจากเปเปอร์เล็กน้อย จึงไม่เท่ากับตารางข้างบนทุกตัว ที่การคำนวณเท่ากัน EfficientNet อยู่เหนือ ResNet และ VGG
-
-**แหล่งที่มา** Howard et al., *MobileNets*, arXiv:1704.04861 (ตารางที่ 8) · Sandler et al., *MobileNetV2*, arXiv:1801.04381 (ตารางที่ 4) · Hu et al., *Squeeze-and-Excitation Networks*, arXiv:1709.01507 (ตารางที่ 2) · Tan และ Le, *EfficientNet*, arXiv:1905.11946 (ตารางที่ 2)
-
 #### เลือกสถาปัตยกรรม
 
-ResNet ไม่ใช่ตัวเลือกเดียว `torchvision` มีโครงข่ายที่ออกแบบด้วยเป้าหมายต่างกัน
+ResNet ไม่ใช่ตัวเลือกเดียว `torchvision` มีโครงข่ายที่ออกแบบด้วยเป้าหมายต่างกัน ที่มาและโค้ดของ MobileNet, SENet และ EfficientNet อยู่ใน[บทเสริม](#บทเสริม--โมเดลที่เน้นประสิทธิภาพ-mobilenet-senet-และ-efficientnet)
 
 | โมเดล | แนวคิดหลัก |
 |---|---|
@@ -1334,6 +1290,559 @@ def throughput(model, batch=32, repeats=20, device="cuda"):
 1. ทำ Grad-CAM กับ `layer3` ของโมเดลใบถั่ว (แผนที่ 14×14) เทียบกับ `layer4` บนภาพเดิม แผนที่ละเอียดขึ้นแลกกับอะไร และความสัมพันธ์ที่ว่าผลรวมของแผนที่ก่อน ReLU เท่ากับ $y^c-b^c$ ยังใช้ได้หรือไม่
 2. ทำการทดสอบปิดบังอีกครั้งโดยเปลี่ยนจำนวนช่องที่ปิดเป็น 5, 10, 20 และ 30 วาดกราฟความมั่นใจที่ลดลงของสามเกณฑ์ ช่องว่างระหว่าง Grad-CAM กับการสุ่มกว้างที่สุดที่จำนวนใด
 3. วัดความเร็วของหกโมเดลอีกครั้งด้วย batch 1 และบน CPU ลำดับของโมเดลเปลี่ยนจากตารางอย่างไร
+
+---
+
+## บทเสริม — โมเดลที่เน้นประสิทธิภาพ: MobileNet, SENet และ EfficientNet
+
+โน้ตบุ๊ก: [05b_mobilenet_senet_efficientnet.ipynb](notebooks/05b_mobilenet_senet_efficientnet.ipynb) · สไลด์: [ชุดที่ 3 · Efficient CNN Architectures](week04_Part3_Efficient_Models_Slides.html)
+
+บทที่ 1 และ 2 ไล่จาก LeNet ถึง ResNet ซึ่งทุกก้าวมีเป้าหมายเดียวคือความแม่นที่สูงขึ้น บทเสริมนี้ตามเส้นทางอีกสายหนึ่งที่เริ่มหลัง ResNet คือทำให้โมเดล **คุ้มกับการคำนวณ** มากขึ้น ทุกโมเดลในบทนี้เขียนเองทั้งโมเดล แล้วตรวจกับ `torchvision` หรือกับตัวเลขในเปเปอร์ ไม่มีการฝึกโมเดล
+
+### E.1 ทำไมต้องมีโมเดลกลุ่มนี้
+
+หลังปี 2015 ทางลัดของ ResNet ทำให้ฝึกโครงข่ายที่ลึกมากได้ งานวิจัยจึงเพิ่มความแม่นด้วยการทำโมเดลให้ลึกและกว้างขึ้นเรื่อย ๆ ผลคือโมเดลที่ต้องใช้ GPU ขนาดใหญ่ ขณะที่งานจำนวนมากต้องรันบนโทรศัพท์ หุ่นยนต์ กล้อง หรือรถยนต์ ซึ่งมีหน่วยความจำ กำลังคำนวณ และพลังงานจำกัด และต้องตอบทันที ตารางนี้ใช้ตัวเลขที่ `torchvision` บันทึกไว้กับน้ำหนักชุด `IMAGENET1K_V1`
+
+| โมเดลใน torchvision | พารามิเตอร์ (ล้าน) | GFLOPs | ขนาดภาพ | top-1 accuracy |
+|---|---:|---:|---:|---:|
+| VGG-16 (2014) | 138.4 | 15.47 | 224 | 71.59% |
+| ResNet-50 (2015) | 25.6 | 4.09 | 224 | 76.13% |
+| ResNet-152 (2015) | 60.2 | 11.51 | 224 | 78.31% |
+| MobileNetV2 (2018) | 3.5 | 0.30 | 224 | 71.88% |
+| EfficientNet-B0 (2019) | 5.3 | 0.39 | 224 | 77.69% |
+
+EfficientNet-B0 แม่นกว่า ResNet-50 โดยใช้การคำนวณไม่ถึงหนึ่งในสิบ คำถามของบทนี้คือ ผู้ออกแบบทำอย่างไร คำตอบมาจากสี่งานที่ต่อยอดกัน แต่ละงานเริ่มจากคำถามหนึ่งข้อ และหยิบชิ้นส่วนจากงานก่อนหน้ามาใช้
+
+| โมเดล | ปี | คำถามที่ตั้งต้น | สิ่งที่หยิบมาจากงานก่อนหน้า | แนวคิดใหม่ |
+|---|---|---|---|---|
+| MobileNet | 2017 | convolution ปกติแพงเพราะอะไร และลดได้เท่าใด | โครงเรียบแบบ VGG และ depthwise separable convolution ของ Sifre (2014) | ใช้ depthwise separable ทั้งโครงข่าย |
+| MobileNetV2 | 2018 | ทำไมบล็อกที่มีช่องน้อยจึงเสียข้อมูล | ทางลัดของ ResNet และ depthwise separable ของ MobileNet | inverted residual และ linear bottleneck |
+| SENet | 2017 | ทุกช่องควรสำคัญเท่ากันกับทุกภาพหรือไม่ | บล็อกของ ResNet | SE block ที่ถ่วงน้ำหนักช่องตามภาพ |
+| EfficientNet | 2019 | ถ้าจะขยายโมเดล ควรขยายทางใด | inverted residual ของ MobileNetV2 และ SE ของ SENet | compound scaling |
+
+#### นับการคำนวณ: Mult-Adds และ GFLOPs
+
+จำนวนพารามิเตอร์บอกขนาดไฟล์และหน่วยความจำ แต่ไม่ได้บอกว่าโมเดลทำงานหนักเพียงใด ตัวเลขที่ใช้วัดงานคือ **Mult-Adds** คือจำนวนครั้งของการคูณแล้วบวกที่ต้องทำกับภาพหนึ่งภาพ ค่าออกหนึ่งค่าของ convolution มาจากการคูณน้ำหนักกับอินพุตในกรอบ $K\times K$ ของทุกช่องที่ตัวกรองเห็น แล้วบวกกัน จึงใช้ $K\times K\times C_{in}/\text{groups}$ ครั้ง และชั้นหนึ่งมีค่าออก $C_{out}\times H_{out}\times W_{out}$ ค่า
+
+$$
+\text{Mult-Adds}=H_{out}\times W_{out}\times C_{out}\times K\times K\times\frac{C_{in}}{\text{groups}}
+$$
+
+`Linear` ใช้ `in_features × out_features` ครั้ง `torchvision` รายงานค่าเดียวกันนี้ในหน่วยพันล้านครั้ง เรียกว่า **GFLOPs** ฟังก์ชันนี้นับด้วย forward hook แบบเดียวกับที่ Grad-CAM ใช้ในบทที่ 5
+
+```python
+def count_madds(model, size=224):
+    """นับ Mult-Adds ของ Conv2d และ Linear ทุกชั้น เมื่อป้อนภาพ size × size หนึ่งภาพ
+    คืน (ผลรวม, รายการ (ชั้น, จำนวน) ของแต่ละชั้น)"""
+    rows, hooks = [], []
+
+    def conv_hook(m, inputs, out):
+        k = m.kernel_size[0] * m.kernel_size[1]
+        per_value = k * m.in_channels // m.groups      # การคูณต่อค่าออกหนึ่งค่า
+        rows.append((m, out.shape[1] * out.shape[2] * out.shape[3] * per_value))
+
+    def linear_hook(m, inputs, out):
+        rows.append((m, m.in_features * m.out_features))
+
+    for m in model.modules():
+        if isinstance(m, nn.Conv2d):
+            hooks.append(m.register_forward_hook(conv_hook))
+        elif isinstance(m, nn.Linear):
+            hooks.append(m.register_forward_hook(linear_hook))
+    with torch.inference_mode():
+        model.eval()(torch.zeros(1, 3, size, size))
+    for h in hooks:
+        h.remove()
+    return sum(v for _, v in rows), rows
+```
+
+สูตรนี้อธิบายข้อสังเกตสองข้อที่จะใช้ต่อ ข้อแรก ต้นทุนของ convolution ปกติเป็น **ผลคูณ** ของขนาดกรอบ ช่องเข้า และช่องออก ข้อสอง เมื่อเพิ่มจำนวนช่องของทั้งโครงข่ายสองเท่า ทั้ง $C_{in}$ และ $C_{out}$ เพิ่มพร้อมกัน การคำนวณจึงเพิ่มสี่เท่า และเมื่อเพิ่มด้านของภาพสองเท่า ทั้ง $H$ และ $W$ เพิ่มพร้อมกัน การคำนวณก็เพิ่มสี่เท่าเช่นกัน
+
+### E.2 Convolution สามแบบ: ปกติ depthwise และ pointwise
+
+![convolution ปกติ depthwise และ pointwise](images/slides/n16-three-convs.jpg)
+
+convolution ปกติทำสองหน้าที่พร้อมกันในตัวกรองเดียว
+
+1. **มองเพื่อนบ้าน** รวมข้อมูลจากพิกเซลรอบ ๆ ในกรอบ $K\times K$ (ข้อมูลเชิงพื้นที่)
+2. **ผสมช่อง** รวมข้อมูลจากทุกช่องเข้า (ข้อมูลข้ามช่อง)
+
+ตัวกรองหนึ่งตัวจึงมีน้ำหนัก $K\times K\times C_{in}$ และต้องมีตัวกรอง $C_{out}$ ตัว แนวคิดของ depthwise separable convolution คือแยกสองหน้าที่นี้เป็นสองชั้นที่ทำต่อกัน
+
+| แบบ | คำสั่ง | มองเพื่อนบ้าน | ผสมช่อง | รูปทรงของ weight | เปลี่ยนจำนวนช่องได้ |
+|---|---|---|---|---|---|
+| ปกติ | `nn.Conv2d(c_in, c_out, 3, padding=1)` | ใช่ | ใช่ | [c_out, c_in, 3, 3] | ได้ |
+| depthwise | `nn.Conv2d(c, c, 3, padding=1, groups=c)` | ใช่ | ไม่ แต่ละช่องมีตัวกรองของตัวเอง | [c, 1, 3, 3] | ไม่ได้ |
+| pointwise | `nn.Conv2d(c_in, c_out, 1)` | ไม่ กรอบมีพิกเซลเดียว | ใช่ | [c_out, c_in, 1, 1] | ได้ |
+
+- **depthwise convolution** มีตัวกรอง 3×3 หนึ่งตัวต่อหนึ่งช่อง ตัวกรองของช่องใดเลื่อนบนแผนที่ของช่องนั้นเท่านั้น เอาต์พุตมีจำนวนช่องเท่าอินพุต ข้อมูลของช่องต่าง ๆ ยังไม่ถูกรวมกัน
+- **pointwise convolution** คือ convolution ที่กรอบมีขนาด 1×1 ค่าออกหนึ่งค่าเป็นผลรวมถ่วงน้ำหนักของทุกช่อง ณ พิกเซลเดียวกัน ไม่เกี่ยวกับพิกเซลข้างเคียง ทำหน้าที่เหมือน `Linear` ที่ใช้กับทุกพิกเซล และเป็นตัวกำหนดจำนวนช่องออก
+
+**อาร์กิวเมนต์ `groups`** ของ `nn.Conv2d` แบ่งช่องเข้าและช่องออกเป็นกลุ่มเท่า ๆ กัน ตัวกรองของกลุ่มใดเห็นเฉพาะช่องเข้าของกลุ่มนั้น มิติที่สองของ weight จึงเป็น `c_in / groups` ค่าเริ่มต้น `groups=1` คือทุกตัวกรองเห็นทุกช่อง เมื่อ `groups` เท่ากับจำนวนช่องเข้า ตัวกรองแต่ละตัวเห็นเพียงช่องเดียว ซึ่งคือ depthwise convolution สำหรับ `nn.Conv2d(4, 4, 3, groups=g)`
+
+| `groups` | รูปทรงของ weight | จำนวนน้ำหนัก |
+|---:|---|---:|
+| 1 | [4, 4, 3, 3] | 144 |
+| 2 | [4, 2, 3, 3] | 72 |
+| 4 | [4, 1, 3, 3] | 36 |
+
+**การทดลองยืนยัน** โน้ตบุ๊กสร้าง convolution สามแบบที่รับ 3 ช่องและให้ 3 ช่อง แล้วเปลี่ยนอินพุตสองวิธี คือเปลี่ยนเฉพาะช่องเข้าที่ 0 และเปลี่ยนเพียงพิกเซลเดียว แล้วดูว่าเอาต์พุตส่วนใดเปลี่ยน
+
+| แบบที่ทดลอง | จำนวนน้ำหนัก | เปลี่ยนช่องเข้าที่ 0 แล้วช่องออกใดเปลี่ยน | เปลี่ยนหนึ่งพิกเซล แล้วเอาต์พุตเปลี่ยนกี่ตำแหน่ง |
+|---|---:|---|---:|
+| ปกติ 3×3 | 81 | ช่อง 0 เปลี่ยน, ช่อง 1 เปลี่ยน, ช่อง 2 เปลี่ยน | 9 |
+| depthwise 3×3 | 27 | ช่อง 0 เปลี่ยน, ช่อง 1 ไม่เปลี่ยน, ช่อง 2 ไม่เปลี่ยน | 9 |
+| pointwise 1×1 | 9 | ช่อง 0 เปลี่ยน, ช่อง 1 เปลี่ยน, ช่อง 2 เปลี่ยน | 1 |
+
+depthwise ไม่ผสมช่อง และ pointwise ไม่มองเพื่อนบ้าน เมื่อนำมาต่อกันจึงได้ครบทั้งสองหน้าที่
+
+**ทำไมแยกแล้วถูกกว่า** ตัวอย่าง conv 3×3 จาก 64 เป็น 128 ช่อง บนแผนที่ 56×56
+
+| แบบที่เทียบ | น้ำหนัก | Mult-Adds |
+|---|---:|---:|
+| ปกติ: 128 × 64 × 3 × 3 | 73,728 | 231,211,008 |
+| depthwise: 64 × 1 × 3 × 3 | 576 | 1,806,336 |
+| pointwise: 128 × 64 × 1 × 1 | 8,192 | 25,690,112 |
+| depthwise + pointwise | 8,768 | 27,496,448 |
+
+ต้นทุนของแบบปกติเป็นผลคูณ $K^2\times C_{in}\times C_{out}$ ส่วนแบบแยกเป็นผลบวก $K^2\times C_{in}+C_{in}\times C_{out}$ เปเปอร์ MobileNet เขียนอัตราส่วนไว้ว่า
+
+$$
+\frac{\text{depthwise separable}}{\text{convolution ปกติ}}=\frac{1}{N}+\frac{1}{D_K^{2}}
+$$
+
+โดย $N$ คือจำนวนช่องออก และ $D_K$ คือขนาดกรอบ ในตัวอย่างนี้ $\frac{1}{128}+\frac{1}{9}=0.1189$ คือเหลือ 11.9% หรือน้อยลงราว 8.4 เท่า ตรงกับที่นับได้จากชั้นจริง ต้นทุนที่เหลือเกือบทั้งหมดอยู่ในชั้น pointwise ส่วน depthwise ซึ่งทำงานมองเพื่อนบ้านทั้งหมดใช้น้ำหนักเพียง 576 ตัว สิ่งที่แลกมาคือ แบบแยกแทนตัวกรองได้น้อยรูปแบบกว่าแบบปกติ ความแม่นจึงลดลงเล็กน้อย ดังตารางในหัวข้อถัดไป
+
+### E.3 MobileNet (2017)
+
+**ที่มา** Howard et al. (Google) สังเกตว่าแนวโน้มของงานวิจัยคือทำโครงข่ายให้ลึกและซับซ้อนขึ้นเพื่อความแม่น ซึ่งไม่ได้ทำให้โมเดลเล็กหรือเร็วขึ้น ขณะที่งานอย่างหุ่นยนต์ รถขับเอง และ augmented reality ต้องตอบทันทีบนเครื่องที่มีกำลังคำนวณจำกัด **แรงบันดาลใจ** คือ depthwise separable convolution ซึ่ง Sifre เสนอในวิทยานิพนธ์ปี 2014 และถูกใช้ในบางชั้นของตระกูล Inception กับใน Xception MobileNet นำมาใช้เป็นชิ้นส่วนหลักของทั้งโครงข่าย
+
+**สิ่งที่ต่างจาก VGG** โครงยังเรียบแบบ VGG คือซ้อนบล็อกต่อกันโดยไม่มีทางลัด แต่ต่างสามจุด
+
+- แทน conv 3×3 ปกติด้วยบล็อก separable: depthwise 3×3 → BN → ReLU → pointwise 1×1 → BN → ReLU
+- ย่อแผนที่ด้วย `stride=2` ในชั้น depthwise แทน max pooling
+- จบด้วย global average pooling และ `Linear` ตัวเดียว แทน `Linear` ขนาดใหญ่สามชั้นของ VGG
+
+เปเปอร์เทียบโครงเดียวกันที่ใช้ convolution ปกติทั้งหมดกับแบบ separable และเทียบกับโมเดลอื่นบน ImageNet
+
+| โมเดลในเปเปอร์ MobileNet | top-1 accuracy | Mult-Adds (ล้าน) | พารามิเตอร์ (ล้าน) |
+|---|---:|---:|---:|
+| MobileNet-224 | 70.6% | 569 | 4.2 |
+| MobileNet ที่ใช้ convolution ปกติ | 71.7% | 4,866 | 29.3 |
+| GoogLeNet | 69.8% | 1,550 | 6.8 |
+| VGG-16 | 71.5% | 15,300 | 138 |
+
+การแยก convolution ทำให้ความแม่นลดลง 1.1 จุด แต่การคำนวณลดลงราว 8.6 เท่า และเมื่อเทียบกับ VGG-16 ความแม่นต่ำกว่าไม่ถึงหนึ่งจุด ด้วยการคำนวณน้อยกว่าราว 27 เท่า เปเปอร์ยังเสนอตัวคูณความกว้างและตัวคูณขนาดภาพสำหรับย่อโมเดลลงอีก ซึ่งเป็นต้นทางของคำถามที่ EfficientNet ตอบในภายหลัง
+
+![โครงของ MobileNet จากรูปทรงที่วัดได้ในโน้ตบุ๊ก](images/results/ch05b_arch_mobilenet.png)
+
+| ส่วน | ชั้น | รูปทรงที่ออก |
+|---|---|---|
+| ชั้นแรก | conv 3×3 ปกติ stride 2 → BN → ReLU | [1, 32, 112, 112] |
+| บล็อก separable 13 บล็อก | depthwise 3×3 → BN → ReLU → pointwise 1×1 → BN → ReLU | [1, 64, 112, 112] ถึง [1, 1024, 7, 7] |
+| ส่วนท้าย | average pooling ทั้งแผนที่ → `Linear(1024, 1000)` | [1, 1024] → [1, 1000] |
+
+**โค้ด** โมเดลทั้งสี่ของบทนี้ใช้แบบแผน conv → BatchNorm → ฟังก์ชันกระตุ้น ซ้ำหลายสิบครั้ง จึงเขียนเป็นฟังก์ชันไว้ใช้ร่วมกัน `padding=k // 2` ทำให้ด้านไม่เปลี่ยนเมื่อ `stride=1` และ `bias=False` เพราะ BatchNorm ที่ตามมามีค่า β ต่อช่องทำหน้าที่แทนไบแอส
+
+```python
+def conv_bn_act(c_in, c_out, k, stride=1,
+                groups=1, act=nn.ReLU):
+    """conv k×k → BatchNorm → ฟังก์ชันกระตุ้น"""
+    layers = [
+        nn.Conv2d(c_in, c_out, k, stride,
+                  padding=k // 2, groups=groups,
+                  bias=False),
+        nn.BatchNorm2d(c_out),
+    ]
+    if act is not None:
+        layers.append(act())
+    return nn.Sequential(*layers)
+```
+
+บล็อกทั้ง 13 บล็อกมีแบบแผนเดียวกัน ต่างกันเพียงจำนวนช่องออกและ stride โค้ดจึงเก็บสองค่านี้ของแต่ละบล็อกไว้ในรายการ `cfg` แล้ววน `for` สร้างบล็อก ตัวแปร `c_in` จำช่องออกของบล็อกก่อนหน้าเพื่อใช้เป็นช่องเข้าของบล็อกถัดไป
+
+```python
+def separable(c_in, c_out, stride):
+    return nn.Sequential(
+        conv_bn_act(c_in, c_in, 3, stride,
+                    groups=c_in),          # depthwise
+        conv_bn_act(c_in, c_out, 1))       # pointwise
+
+class MobileNetV1(nn.Module):
+    # (ช่องออก, stride) ของบล็อก separable 13 บล็อก
+    cfg = [(64, 1), (128, 2), (128, 1), (256, 2),
+           (256, 1), (512, 2), (512, 1), (512, 1),
+           (512, 1), (512, 1), (512, 1),
+           (1024, 2), (1024, 1)]
+
+    def __init__(self, num_classes=1000):
+        super().__init__()
+        layers = [conv_bn_act(3, 32, 3, stride=2)]
+        c_in = 32
+        for c_out, stride in self.cfg:
+            layers.append(
+                separable(c_in, c_out, stride))
+            c_in = c_out
+        self.features = nn.Sequential(*layers)
+        self.pool = nn.AdaptiveAvgPool2d(1)
+        self.fc = nn.Linear(1024, num_classes)
+
+    def forward(self, x):
+        x = self.features(x)
+        x = self.pool(x).flatten(1)
+        return self.fc(x)
+```
+
+**ผลการตรวจ** ส่งเทนเซอร์ [1, 3, 224, 224] ผ่านโมเดล ได้รูปทรง [1, 3, 224, 224] → [1, 32, 112, 112] → [1, 64, 112, 112] → [1, 128, 56, 56] → [1, 256, 28, 28] → [1, 512, 14, 14] → [1, 1024, 7, 7] แล้วออกเป็น [1, 1000]
+
+| สิ่งที่ตรวจ | โมเดลที่เขียนเอง | เปเปอร์ |
+|---|---:|---:|
+| ชั้นที่มีน้ำหนัก (นับ depthwise และ pointwise แยกกัน) | 28 | 28 |
+| พารามิเตอร์ | 4,231,976 | 4.2 ล้าน |
+| Mult-Adds | 568,740,352 | 569 ล้าน |
+| สัดส่วน Mult-Adds ของ conv 1×1 | 94.86% | 94.86% |
+| สัดส่วน Mult-Adds ของ depthwise | 3.06% | 3.06% |
+| สัดส่วนพารามิเตอร์ของ conv 1×1 | 74.59% | 74.59% |
+| สัดส่วนพารามิเตอร์ของ `Linear` | 24.33% | 24.33% |
+
+งานเกือบทั้งหมดของ MobileNet จึงอยู่ใน conv 1×1 ซึ่งเป็นการคูณเมทริกซ์ที่ไลบรารีคำนวณได้เร็ว (สัดส่วน Mult-Adds ของ conv 3×3 ชั้นแรกที่นับได้คือ 1.91% ตารางในเปเปอร์พิมพ์ 1.19% ซึ่งทำให้ผลรวมของคอลัมน์นั้นไม่ถึง 100%)
+
+### E.4 MobileNetV2 (2018)
+
+**ปัญหาที่ตั้งต้น** MobileNet รุ่นแรกไม่มีทางลัด และทุกชั้นตามด้วย ReLU Sandler et al. ตั้งข้อสังเกตว่า ReLU ตัดค่าลบทิ้ง ถ้าแผนที่มีช่องน้อย ข้อมูลที่เสียไปกู้คืนไม่ได้ แต่ถ้าแผนที่มีช่องมาก ข้อมูลเดียวกันยังเหลืออยู่ในช่องอื่น
+
+โน้ตบุ๊กทดลองตามรูปที่ 1 ของเปเปอร์ นำจุดบนเส้นเกลียวในระนาบ (2 มิติ) มาขยายเป็น $n$ มิติด้วยเมทริกซ์สุ่ม ผ่าน ReLU แล้วให้ชั้น linear ที่ดีที่สุด (least squares) กู้เส้นเกลียวเดิมคืน เปเปอร์ฉายกลับด้วยเมทริกซ์ผกผันของเมทริกซ์สุ่ม ในที่นี้ใช้ least squares เพื่อวัดเป็นตัวเลขได้
+
+![เส้นเกลียวที่กู้คืนหลังขยายเป็น n มิติแล้วผ่าน ReLU](images/results/ch05b_relu_dimensions.png)
+
+| จำนวนมิติ n ก่อนผ่าน ReLU | 2 | 3 | 5 | 15 | 30 |
+|---|---:|---:|---:|---:|---:|
+| ระยะคลาดเคลื่อนเฉลี่ยเทียบกับขนาดของเส้นเกลียว | 57.0% | 40.6% | 21.4% | 0.6% | 0.1% |
+
+ตัวเลขเป็นค่าเฉลี่ยจากเมทริกซ์สุ่ม 200 ชุด เมื่อ $n$ น้อย เส้นเกลียวบางส่วนถูกยุบรวมกันและกู้คืนไม่ได้ เมื่อ $n$ มาก กู้คืนได้เกือบสมบูรณ์ การออกแบบจึงมีสองข้อ
+
+1. **ถ้าจะใช้ ReLU ให้ใช้ตอนที่ช่องมาก** จึงขยายช่องก่อนทำ depthwise
+2. **ตรงที่ช่องน้อยไม่ใช้ ReLU** ชั้นลดกลับเป็น linear ล้วน เรียกว่า **linear bottleneck**
+
+บล็อกของ MobileNetV2 มีสี่ขั้น
+
+1. **ขยาย** conv 1×1 เพิ่มช่อง 6 เท่า → BN → ReLU6
+2. **depthwise** conv 3×3 ที่ช่องมาก → BN → ReLU6 ทำได้ในราคาถูกเพราะเป็น depthwise
+3. **ลดกลับ** conv 1×1 → BN ไม่มีฟังก์ชันกระตุ้น
+4. **ทางลัด** บวกอินพุตกลับเมื่อ `stride=1` และช่องเข้าเท่าช่องออก ซึ่งเป็นแนวคิดจาก ResNet
+
+`ReLU6` คือ $\min(\max(x,0),6)$ เปเปอร์เลือกใช้เพราะค่าที่มีขอบบนทนต่อการคำนวณความละเอียดต่ำบนอุปกรณ์เล็ก
+
+| สิ่งที่เทียบ | Bottleneck ของ ResNet | Inverted residual ของ MobileNetV2 |
+|---|---|---|
+| รูปร่างของจำนวนช่อง | กว้าง → แคบ → กว้าง เช่น 256 → 64 → 256 | แคบ → กว้าง → แคบ เช่น 24 → 144 → 24 |
+| ชั้นกลาง | conv 3×3 ปกติ จึงลดช่องก่อนเพื่อให้ถูก | depthwise 3×3 ซึ่งถูกอยู่แล้ว จึงขยายช่องก่อนได้ |
+| ทางลัดเชื่อมระหว่าง | ส่วนที่กว้าง | ส่วนที่แคบ จึงใช้หน่วยความจำน้อย |
+| ชั้นสุดท้ายของสาขาหลัก | BN แล้วบวก แล้ว ReLU | BN แล้วบวก ไม่มี ReLU |
+
+```python
+class InvertedResidual(nn.Module):
+    def __init__(self, c_in, c_out, stride=1, expand=6):
+        super().__init__()
+        mid = c_in * expand
+        self.use_shortcut = stride == 1 and c_in == c_out
+        layers = []
+        if expand != 1:
+            layers.append(conv_bn_act(
+                c_in, mid, 1, act=nn.ReLU6))
+        layers.append(conv_bn_act(
+            mid, mid, 3, stride, groups=mid,
+            act=nn.ReLU6))
+        layers.append(conv_bn_act(
+            mid, c_out, 1, act=None))
+        self.block = nn.Sequential(*layers)
+
+    def forward(self, x):
+        out = self.block(x)
+        if self.use_shortcut:
+            out = x + out
+        return out
+```
+
+บล็อกแรกของโมเดลใช้ `expand=1` จึงไม่มีชั้นขยาย โค้ดจึงมี `if expand != 1` `InvertedResidual(24, 24)` รับ [1, 24, 56, 56] ขยายเป็น [1, 144, 56, 56] ผ่าน depthwise ได้ [1, 144, 56, 56] ลดกลับเป็น [1, 24, 56, 56] แล้วบวกทางลัด มี 8,832 พารามิเตอร์ เท่ากับบล็อกเดียวกันของ `torchvision`
+
+**ประกอบทั้งโมเดล** ตารางที่ 2 ของเปเปอร์กำหนดโมเดลด้วยสี่ตัวเลขต่อหนึ่งช่วง คือ ตัวคูณขยาย t จำนวนช่องออก c จำนวนบล็อก n และ stride ของบล็อกแรก s โค้ดเก็บตารางนี้ไว้ใน `cfg` แล้ววนสองชั้น ชั้นนอกวนตามช่วง ชั้นในวนตามจำนวนบล็อก มีเพียงบล็อกแรกของช่วง (`i == 0`) ที่ใช้ stride s
+
+| ช่วงของ MobileNetV2 | t | c | n | s | รูปทรงที่ออก |
+|---|---:|---:|---:|---:|---|
+| conv 3×3 | – | 32 | 1 | 2 | [1, 32, 112, 112] |
+| 1 | 1 | 16 | 1 | 1 | [1, 16, 112, 112] |
+| 2 | 6 | 24 | 2 | 2 | [1, 24, 56, 56] |
+| 3 | 6 | 32 | 3 | 2 | [1, 32, 28, 28] |
+| 4 | 6 | 64 | 4 | 2 | [1, 64, 14, 14] |
+| 5 | 6 | 96 | 3 | 1 | [1, 96, 14, 14] |
+| 6 | 6 | 160 | 3 | 2 | [1, 160, 7, 7] |
+| 7 | 6 | 320 | 1 | 1 | [1, 320, 7, 7] |
+| conv 1×1 | – | 1280 | 1 | 1 | [1, 1280, 7, 7] |
+
+![โครงของ MobileNetV2 จากรูปทรงที่วัดได้ในโน้ตบุ๊ก](images/results/ch05b_arch_mobilenetv2.png)
+
+```python
+class MobileNetV2(nn.Module):
+    # (ขยาย t, ช่องออก c, จำนวนบล็อก n, stride s)
+    cfg = [(1, 16, 1, 1), (6, 24, 2, 2), (6, 32, 3, 2),
+           (6, 64, 4, 2), (6, 96, 3, 1), (6, 160, 3, 2),
+           (6, 320, 1, 1)]
+
+    def __init__(self, num_classes=1000):
+        super().__init__()
+        layers = [conv_bn_act(3, 32, 3, 2,
+                              act=nn.ReLU6)]
+        c_in = 32
+        for t, c, n, s in self.cfg:
+            for i in range(n):
+                layers.append(InvertedResidual(
+                    c_in, c, s if i == 0 else 1, t))
+                c_in = c
+        layers.append(conv_bn_act(320, 1280, 1,
+                                  act=nn.ReLU6))
+        self.features = nn.Sequential(*layers)
+        self.classifier = nn.Sequential(
+            nn.Dropout(0.2),
+            nn.Linear(1280, num_classes))
+
+    def forward(self, x):
+        x = self.features(x)
+        x = x.mean((2, 3))
+        return self.classifier(x)
+```
+
+**ผลการตรวจ** โมเดลที่เขียนเองมี 17 บล็อก และ 3,504,872 พารามิเตอร์ เท่ากับ `models.mobilenet_v2` เมื่อคัดลอกน้ำหนักจาก `torchvision` มาใส่ตามลำดับ คะแนนดิบของสองโมเดลต่างกันมากสุด 0.0 และนับ Mult-Adds ได้ 300,774,272 ครั้ง เปเปอร์รายงาน top-1 72.0% ด้วย 3.4 ล้านพารามิเตอร์ และ 300 ล้าน Mult-Adds คือแม่นกว่า MobileNet รุ่นแรก (70.6%) ด้วยการคำนวณราวครึ่งเดียว
+
+### E.5 SENet (2017)
+
+**ปัญหาที่ตั้งต้น** งานก่อนหน้าปรับปรุงโครงข่ายด้านพื้นที่ เช่น กรอบหลายขนาดของ Inception Hu et al. หันมาดูความสัมพันธ์ระหว่างช่อง convolution รวมข้อมูลเชิงพื้นที่และข้ามช่องภายในกรอบเล็ก ๆ เท่านั้น จึงมีข้อจำกัดสองข้อ ชั้นต้น ๆ ไม่เห็นข้อมูลระดับทั้งภาพ และทุกช่องถูกส่งต่อด้วยน้ำหนักเท่ากันกับทุกภาพ ทั้งที่ช่องที่ตรวจขนสัตว์ควรสำคัญกับภาพสุนัขมากกว่าภาพรถ
+
+**Squeeze-and-Excitation block** ทำสองขั้น
+
+1. **squeeze** global average pooling สรุปแผนที่ทั้งแผ่นของแต่ละช่องเหลือค่าเดียว ได้ข้อมูลระดับทั้งภาพ
+2. **excitation** `Linear` สองชั้นที่ลดเหลือ $C/r$ แล้วขยายกลับ (เปเปอร์ใช้ $r=16$ เพื่อให้มีพารามิเตอร์น้อย) ตามด้วย sigmoid ได้น้ำหนัก 0 ถึง 1 หนึ่งค่าต่อช่อง แล้วคูณกลับทีละช่อง
+
+น้ำหนักนี้คำนวณใหม่จากภาพที่เข้ามาทุกครั้ง เปเปอร์เรียกว่า feature recalibration เปรียบได้กับเครื่องผสมเสียงที่ปรับระดับของแต่ละช่องเสียงตามเพลงที่กำลังเล่น การคูณเทนเซอร์ [1, C, 1, 1] กับ [1, C, H, W] ทำได้ด้วย broadcasting คือ PyTorch ขยายแกนที่มีขนาด 1 ให้เท่ากับอีกฝั่ง น้ำหนักหนึ่งค่าจึงคูณกับทุกตำแหน่งของช่องนั้น
+
+```python
+class SEBlock(nn.Module):
+    def __init__(self, channels, r=16):
+        super().__init__()
+        self.pool = nn.AdaptiveAvgPool2d(1)
+        self.fc1 = nn.Linear(channels, channels // r)
+        self.fc2 = nn.Linear(channels // r, channels)
+
+    def forward(self, x):
+        s = self.pool(x).flatten(1)
+        s = torch.relu(self.fc1(s))
+        s = torch.sigmoid(self.fc2(s))
+        return x * s[:, :, None, None]
+```
+
+`SEBlock(64)` รับ [1, 64, 56, 56] บีบเป็น [1, 64] ลดเป็น [1, 4] ขยายกลับเป็น [1, 64] แล้วคูณกลับได้ [1, 64, 56, 56] ทั้งบล็อกมี 580 พารามิเตอร์
+
+**ใส่ SE block ใน ResNet-50** SE block ไม่ใช่โมเดลใหม่ทั้งตัว แต่เป็นชิ้นส่วนที่เสียบเข้าโมเดลเดิมได้ ใน ResNet เปเปอร์วางไว้ที่สาขาหลักของบล็อก ก่อนบวกกับทางลัด คือ $y=\mathrm{ReLU}(\mathrm{SE}(F(x))+x)$ ทางลัดจึงยังส่ง $x$ เดิมผ่านไปได้ โค้ดนี้เขียน Bottleneck และ ResNet-50 เอง มีสวิตช์ `use_se` เพื่อเทียบสองแบบ
+
+```python
+class SEBottleneck(nn.Module):
+    def __init__(self, c_in, mid, stride=1, use_se=True):
+        super().__init__()
+        c_out = mid * 4
+        self.body = nn.Sequential(
+            conv_bn_act(c_in, mid, 1),
+            conv_bn_act(mid, mid, 3, stride),
+            conv_bn_act(mid, c_out, 1, act=None))
+        self.se = SEBlock(c_out) if use_se else None
+        self.shortcut = None
+        if stride != 1 or c_in != c_out:
+            self.shortcut = conv_bn_act(
+                c_in, c_out, 1, stride, act=None)
+
+    def forward(self, x):
+        identity = x
+        if self.shortcut is not None:
+            identity = self.shortcut(x)
+        out = self.body(x)
+        if self.se is not None:
+            out = self.se(out)
+        return torch.relu(out + identity)
+
+class SEResNet50(nn.Module):
+    # (ช่องกลาง, จำนวนบล็อก, stride ของบล็อกแรก)
+    cfg = [(64, 3, 1), (128, 4, 2),
+           (256, 6, 2), (512, 3, 2)]
+
+    def __init__(self, num_classes=1000, use_se=True):
+        super().__init__()
+        layers = [conv_bn_act(3, 64, 7, 2),
+                  nn.MaxPool2d(3, 2, 1)]
+        c_in = 64
+        for mid, n, s in self.cfg:
+            for i in range(n):
+                layers.append(SEBottleneck(
+                    c_in, mid, s if i == 0 else 1,
+                    use_se))
+                c_in = mid * 4
+        self.features = nn.Sequential(*layers)
+        self.fc = nn.Linear(2048, num_classes)
+
+    def forward(self, x):
+        x = self.features(x)
+        x = x.mean((2, 3))
+        return self.fc(x)
+```
+
+| โมเดลในเปเปอร์ SENet | top-1 error | top-5 error | GFLOPs |
+|---|---:|---:|---:|
+| ResNet-50 | 24.80% | 7.48% | 3.86 |
+| SE-ResNet-50 | 23.29% | 6.62% | 3.87 |
+
+**ผลการตรวจ** เมื่อปิด SE โมเดลที่เขียนเองมี 25,557,032 พารามิเตอร์ เท่ากับ `models.resnet50` เมื่อเปิด SE มี 28,088,024 พารามิเตอร์ เพิ่ม 2,530,992 ตัว หรือ 9.9% ตรงกับที่เปเปอร์ระบุว่าเพิ่มราว 2.5 ล้านตัว หรือราวร้อยละสิบ บล็อก `SEBottleneck(256, 64)` มี 78,864 พารามิเตอร์ (ไม่มี SE 70,400) Mult-Adds ที่นับได้เพิ่มจาก 4.09 เป็น 4.09 พันล้านครั้ง หรือ 0.06% เพราะ SE ทำงานบนเวกเตอร์หนึ่งค่าต่อช่อง ไม่ได้ทำบนแผนที่ทั้งแผ่น ชุดโมเดล SENet ชนะการแข่ง ILSVRC 2017 ด้วย top-5 error 2.251%
+
+### E.6 EfficientNet (2019)
+
+**ปัญหาที่ตั้งต้น** งานก่อนหน้าได้ความแม่นเพิ่มด้วยการขยายโมเดลทางใดทางหนึ่ง เช่น ResNet-18 ถึง ResNet-152 เพิ่มความลึก ส่วน MobileNet มีตัวคูณความกว้างและตัวคูณขนาดภาพ Tan และ Le (Google) ถามว่ามีวิธีขยายที่เป็นหลักการหรือไม่ แล้วทำสองอย่าง
+
+- หาโมเดลตั้งต้น **EfficientNet-B0** ด้วย neural architecture search คือให้โปรแกรมค้นหาโครงข่ายโดยให้คะแนนทั้งความแม่นและการคำนวณ ได้โมเดลที่ประกอบจากบล็อก **MBConv**
+- ขยายโมเดลตั้งต้นด้วย **compound scaling**
+
+**MBConv** คือ inverted residual ของ MobileNetV2 ที่เติม SE ของ SENet และใช้ `SiLU` ($x\times\mathrm{sigmoid}(x)$ คล้าย ReLU แต่โค้งเรียบ) แทน ReLU6 ส่วน SE วางหลัง depthwise ตอนที่ช่องยังมาก และจำนวนช่องกลางของ SE คิดจากช่องเข้าของบล็อกหารสี่ SE ในที่นี้เขียนด้วย conv 1×1 แทน `Linear` เพราะเมื่อแผนที่เป็น 1×1 สองแบบให้ผลเท่ากัน และไม่ต้องคลี่แล้วเติมแกนกลับ
+
+```python
+class SE2d(nn.Module):
+    """SE ที่ใช้ conv 1×1 แทน Linear"""
+    def __init__(self, channels, squeeze):
+        super().__init__()
+        self.fc1 = nn.Conv2d(channels, squeeze, 1)
+        self.fc2 = nn.Conv2d(squeeze, channels, 1)
+
+    def forward(self, x):
+        s = x.mean((2, 3), keepdim=True)
+        s = F.silu(self.fc1(s))
+        s = torch.sigmoid(self.fc2(s))
+        return x * s
+
+class MBConv(nn.Module):
+    def __init__(self, c_in, c_out, k, stride, expand):
+        super().__init__()
+        mid = c_in * expand
+        self.use_shortcut = stride == 1 and c_in == c_out
+        layers = []
+        if expand != 1:
+            layers.append(conv_bn_act(
+                c_in, mid, 1, act=nn.SiLU))
+        layers.append(conv_bn_act(
+            mid, mid, k, stride, groups=mid,
+            act=nn.SiLU))
+        layers.append(
+            SE2d(mid, max(1, c_in // 4)))
+        layers.append(conv_bn_act(
+            mid, c_out, 1, act=None))
+        self.block = nn.Sequential(*layers)
+
+    def forward(self, x):
+        out = self.block(x)
+        if self.use_shortcut:
+            out = x + out
+        return out
+```
+
+`MBConv(16, 24, 3, 2, 6)` รับ [1, 16, 112, 112] ขยายเป็น [1, 96, 112, 112] ผ่าน depthwise ที่ stride 2 ได้ [1, 96, 56, 56] ผ่าน SE ได้รูปทรงเดิม แล้วลดกลับเป็น [1, 24, 56, 56] มี 6,004 พารามิเตอร์ เท่ากับบล็อกเดียวกันของ `torchvision`
+
+| ช่วงของ EfficientNet-B0 | บล็อก | กรอบ | ช่องออก | จำนวนบล็อก | รูปทรงที่ออก |
+|---|---|---|---:|---:|---|
+| conv 3×3 | – | 3×3 | 32 | 1 | [1, 32, 112, 112] |
+| 1 | MBConv1 | 3×3 | 16 | 1 | [1, 16, 112, 112] |
+| 2 | MBConv6 | 3×3 | 24 | 2 | [1, 24, 56, 56] |
+| 3 | MBConv6 | 5×5 | 40 | 2 | [1, 40, 28, 28] |
+| 4 | MBConv6 | 3×3 | 80 | 3 | [1, 80, 14, 14] |
+| 5 | MBConv6 | 5×5 | 112 | 3 | [1, 112, 14, 14] |
+| 6 | MBConv6 | 5×5 | 192 | 4 | [1, 192, 7, 7] |
+| 7 | MBConv6 | 3×3 | 320 | 1 | [1, 320, 7, 7] |
+| conv 1×1 | – | 1×1 | 1280 | 1 | [1, 1280, 7, 7] |
+
+ตัวเลขหลัง MBConv คือตัวคูณขยาย บางช่วงใช้กรอบ 5×5 ซึ่งทำได้ในราคาถูกเพราะเป็น depthwise
+
+![โครงของ EfficientNet-B0 จากรูปทรงที่วัดได้ในโน้ตบุ๊ก](images/results/ch05b_arch_efficientnet_b0.png)
+
+```python
+class EfficientNetB0(nn.Module):
+    # (ขยาย, กรอบ k, stride, ช่องออก, จำนวนบล็อก)
+    cfg = [(1, 3, 1, 16, 1), (6, 3, 2, 24, 2),
+           (6, 5, 2, 40, 2), (6, 3, 2, 80, 3),
+           (6, 5, 1, 112, 3), (6, 5, 2, 192, 4),
+           (6, 3, 1, 320, 1)]
+
+    def __init__(self, num_classes=1000):
+        super().__init__()
+        layers = [conv_bn_act(3, 32, 3, 2,
+                              act=nn.SiLU)]
+        c_in = 32
+        for t, k, s, c, n in self.cfg:
+            for i in range(n):
+                layers.append(MBConv(
+                    c_in, c, k, s if i == 0 else 1, t))
+                c_in = c
+        layers.append(conv_bn_act(320, 1280, 1,
+                                  act=nn.SiLU))
+        self.features = nn.Sequential(*layers)
+        self.classifier = nn.Sequential(
+            nn.Dropout(0.2),
+            nn.Linear(1280, num_classes))
+
+    def forward(self, x):
+        x = self.features(x)
+        x = x.mean((2, 3))
+        return self.classifier(x)
+```
+
+**ผลการตรวจ** โมเดลที่เขียนเองมี 16 บล็อก และ 5,288,548 พารามิเตอร์ เท่ากับ `models.efficientnet_b0` คะแนนดิบต่างจาก `torchvision` มากสุด 0.0 เมื่อใช้น้ำหนักชุดเดียวกัน และนับ Mult-Adds ได้ 385,814,752 ครั้ง หรือ 0.39 พันล้านครั้ง `torchvision` ใช้ stochastic depth ระหว่างฝึกด้วย ซึ่งไม่มีพารามิเตอร์และไม่ทำงานในโหมด `eval()` จึงไม่ได้ใส่ในโค้ดนี้
+
+**Compound scaling** โมเดลหนึ่งตัวขยายได้สามทาง คือลึกขึ้น (บล็อกมากขึ้น) กว้างขึ้น (ช่องมากขึ้น) และภาพใหญ่ขึ้น เปเปอร์สรุปข้อสังเกตสองข้อ ขยายทางใดทางหนึ่งแล้วแม่นขึ้น แต่ผลที่ได้เพิ่มลดลงเรื่อย ๆ เมื่อโมเดลใหญ่ขึ้น และต้องขยายทั้งสามทางอย่างสมดุลจึงจะได้ทั้งความแม่นและประสิทธิภาพ เหตุผลคือภาพที่ใหญ่ขึ้นต้องการชั้นที่ลึกขึ้นเพื่อให้ receptive field ครอบคลุมภาพ และต้องการช่องมากขึ้นเพื่อเก็บรายละเอียดที่เพิ่มมา จึงเสนอให้ขยายทั้งสามด้วยตัวเลขตัวเดียว $\phi$
+
+$$
+\text{depth}=\alpha^{\phi},\qquad \text{width}=\beta^{\phi},\qquad \text{resolution}=\gamma^{\phi},\qquad \alpha\cdot\beta^{2}\cdot\gamma^{2}\approx 2
+$$
+
+ค่าที่เปเปอร์หาได้คือ $\alpha=1.2,\ \beta=1.1,\ \gamma=1.15$ ซึ่งให้ $\alpha\cdot\beta^{2}\cdot\gamma^{2}=1.92$ ตัว $\beta$ และ $\gamma$ ยกกำลังสองด้วยเหตุผลจากสูตร Mult-Adds ในหัวข้อ E.1 ความลึกเพิ่มการคำนวณตามสัดส่วน ส่วนความกว้างและขนาดภาพเพิ่มตามกำลังสอง โน้ตบุ๊กตรวจข้อหลังกับ EfficientNet-B0 ที่เขียนเอง เมื่อเพิ่มด้านของภาพจาก 224 เป็น 448 การคำนวณเพิ่ม 3.99 เท่า เงื่อนไขข้างบนจึงทำให้เพิ่ม $\phi$ ทีละ 1 แล้วการคำนวณเพิ่มราวสองเท่า
+
+| โมเดลในเปเปอร์ EfficientNet | top-1 accuracy | พารามิเตอร์ | FLOPs |
+|---|---:|---:|---:|
+| EfficientNet-B0 | 77.1% | 5.3 ล้าน | 0.39 พันล้าน |
+| ResNet-50 | 76.0% | 26 ล้าน | 4.1 พันล้าน |
+| EfficientNet-B7 | 84.3% | 66 ล้าน | 37 พันล้าน |
+| ResNet-152 | 77.8% | 60 ล้าน | 11 พันล้าน |
+
+ตระกูล B1 ถึง B7 คือ B0 ที่ขยายด้วย compound scaling ทีละขั้น ตารางนี้ใช้ตัวเลขของน้ำหนักชุด `IMAGENET1K_V1` ใน `torchvision`
+
+| ตระกูล EfficientNet ใน torchvision | พารามิเตอร์ (ล้าน) | GFLOPs | ขนาดภาพ | top-1 accuracy |
+|---|---:|---:|---:|---:|
+| EfficientNet-B0 | 5.3 | 0.39 | 224 | 77.69% |
+| EfficientNet-B1 | 7.8 | 0.69 | 240 | 78.64% |
+| EfficientNet-B2 | 9.1 | 1.09 | 288 | 80.61% |
+| EfficientNet-B3 | 12.2 | 1.83 | 300 | 82.01% |
+| EfficientNet-B4 | 19.3 | 4.39 | 380 | 83.38% |
+| EfficientNet-B5 | 30.4 | 10.27 | 456 | 83.44% |
+| EfficientNet-B6 | 43.0 | 19.07 | 528 | 84.01% |
+| EfficientNet-B7 | 66.3 | 37.75 | 600 | 84.12% |
+
+![top-1 accuracy บน ImageNet เทียบกับ GFLOPs ของ VGG, ResNet, MobileNet และ EfficientNet จาก torchvision](images/results/ch05b_accuracy_vs_gflops.png)
+
+น้ำหนักใน `torchvision` ฝึกด้วยสูตรที่ต่างจากเปเปอร์เล็กน้อย ตัวเลขจึงไม่เท่ากับตารางในเปเปอร์ทุกตัว ที่การคำนวณเท่ากัน EfficientNet อยู่เหนือ ResNet และ VGG
+
+### E.7 สรุป: สี่โมเดลต่างจากงานก่อนหน้าอย่างไร
+
+| โมเดลที่สรุป | ปัญหาที่แก้ | แนวคิด | สิ่งที่ต่างในโค้ด |
+|---|---|---|---|
+| MobileNet (2017) | convolution ปกติใช้การคำนวณมาก | แยกเป็น depthwise แล้ว pointwise | `nn.Conv2d(c, c, 3, groups=c)` ตามด้วย `nn.Conv2d(c, c_out, 1)` |
+| MobileNetV2 (2018) | ReLU ทำลายข้อมูลเมื่อช่องน้อย และรุ่นแรกไม่มีทางลัด | inverted residual และ linear bottleneck | conv 1×1 ขยาย 6 เท่า ชั้นลดกลับไม่มีฟังก์ชันกระตุ้น บวกทางลัดเมื่อรูปทรงเท่ากัน |
+| SENet (2017) | ทุกช่องสำคัญเท่ากันกับทุกภาพ | คำนวณน้ำหนักของแต่ละช่องจากภาพ | เฉลี่ยทั้งแผนที่ → `Linear` สองชั้น → Sigmoid → คูณกลับ |
+| EfficientNet (2019) | ไม่รู้ว่าควรขยายโมเดลทางใด | MBConv และ compound scaling | inverted residual ที่เติม SE และใช้ SiLU แล้วขยายลึก กว้าง และขนาดภาพพร้อมกัน |
+
+MobileNet และ EfficientNet มีใน `torchvision.models` พร้อมน้ำหนัก ImageNet (SE block อยู่ในบล็อกของ MobileNetV3 และ EfficientNet) ใช้ทำ transfer learning แบบเดียวกับ ResNet-18 ในบทที่ 4 ได้ โดยเปลี่ยนชั้นจำแนกที่ `model.classifier[-1]`
+
+**แหล่งที่มา** Howard et al., *MobileNets*, arXiv:1704.04861 (ตารางที่ 1, 2, 4 และ 8) · Sandler et al., *MobileNetV2*, arXiv:1801.04381 (รูปที่ 1 ตารางที่ 2 และ 4) · Hu et al., *Squeeze-and-Excitation Networks*, arXiv:1709.01507 (ตารางที่ 2) · Tan และ Le, *EfficientNet*, arXiv:1905.11946 (ตารางที่ 1 และ 2)
 
 ---
 
