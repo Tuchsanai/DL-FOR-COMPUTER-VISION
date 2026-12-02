@@ -8,11 +8,11 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
-| [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 62 | convolution ทำอะไร [ชุด 1 · หน้า 7](week04_Part1_Architectures_Slides.html#7) · LeNet ถึง VGG [ชุด 1 · หน้า 15](week04_Part1_Architectures_Slides.html#15) · ResNet และ residual block [ชุด 1 · หน้า 38](week04_Part1_Architectures_Slides.html#38) |
+| [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 68 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 6](week04_Part1_Architectures_Slides.html#6) · convolution ทำอะไร [ชุด 1 · หน้า 11](week04_Part1_Architectures_Slides.html#11) · LeNet ถึง VGG [ชุด 1 · หน้า 20](week04_Part1_Architectures_Slides.html#20) · ResNet และ residual block [ชุด 1 · หน้า 44](week04_Part1_Architectures_Slides.html#44) |
 | [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 67 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 20](week04_Part2_Transfer_GradCAM_Slides.html#20) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 40](week04_Part2_Transfer_GradCAM_Slides.html#40) · การบ้าน [ชุด 2 · หน้า 62](week04_Part2_Transfer_GradCAM_Slides.html#62) |
-| **รวม** | **129** | |
+| **รวม** | **135** | |
 
-สไลด์เริ่มด้วยการอธิบาย convolution พร้อมภาพตัวอย่างและโค้ด จากนั้นแต่ละโมเดลเรียงเป็น ทฤษฎี → รูปของแต่ละชั้นเทียบกับโค้ด PyTorch → ผลการทดลอง
+สไลด์เริ่มด้วยประวัติของสี่โครงข่ายและผลแข่ง ImageNet ตามด้วยการอธิบาย convolution ด้วยแอนิเมชัน เมทริกซ์เทียบโค้ด และภาพตัวอย่าง (หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่) จากนั้นแต่ละโมเดลเรียงเป็น ทฤษฎี → รูปของแต่ละชั้นเทียบกับโค้ด PyTorch → ผลการทดลอง
 
 ## แผนที่ไฟล์ใน week04/
 
@@ -32,6 +32,33 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 อ่านแนวคิดของแต่ละบทก่อนเปิดเซลล์ตัวอย่าง แล้วรันโน้ตบุ๊กจากบนลงล่างโดยใช้ `notebooks/` เป็นโฟลเดอร์ทำงาน รันบทที่ 4 ก่อนบทที่ 5 เพราะบทที่ 5 เปิดโมเดลใบถั่วที่บทที่ 4 บันทึกไว้
 
 **สภาพแวดล้อมที่ใช้รัน** โน้ตบุ๊กทุกเล่มรันครบใน container `deep_vision_5090_vllm` (NVIDIA GeForce RTX 5090, PyTorch 2.14, torchvision 0.29) บทที่ 0 ไม่มีการฝึกโมเดลและรันจบในไม่กี่วินาที บทที่ใช้เวลานานที่สุดคือบทที่ 2 ราว 5 นาที และบทที่ 4 ราว 4 นาที ครั้งแรกที่รันต้องต่ออินเทอร์เน็ตเพื่อดาวน์โหลดชุด `AI-Lab-Makerere/beans` และไฟล์น้ำหนักจาก `torchvision` การฝึกบน GPU ไม่ให้ผลซ้ำกันทุกหลักทศนิยม ตัวเลข accuracy ของผู้เรียนจึงอาจต่างจากในตารางได้เล็กน้อย
+
+---
+
+## ประวัติย่อ — จาก LeNet ถึง ResNet
+
+สี่โครงข่ายที่บทที่ 1 และ 2 จะเปิดดูทีละชั้น เกิดขึ้นในช่วงสิบเจ็ดปี แต่ละตัวแก้ข้อจำกัดของตัวก่อนหน้า
+
+- **LeNet-5 (1998)** LeCun, Bottou, Bengio และ Haffner ใช้ convolution สองชั้นสลับกับการย่อ ตามด้วย Linear สามชั้น อ่านตัวเลขเขียนมือขนาด 32×32 มีพารามิเตอร์ราว 60,000 ตัว และผิด 0.95% บนชุดทดสอบ MNIST ระบบที่ใช้โครงข่ายแบบนี้ถูกนำไปอ่านเช็คธนาคาร แบบแผน convolution → ย่อ → Linear ยังใช้ถึงปัจจุบัน
+- **AlexNet (2012)** Krizhevsky, Sutskever และ Hinton ขยายแบบแผนเดียวกันเป็น convolution ห้าชั้นและ Linear สามชั้น รวม 60 ล้านพารามิเตอร์ ใช้ ReLU และ dropout และฝึกบน GPU GTX 580 สองตัวเป็นเวลาห้าถึงหกวัน ชนะการแข่ง ImageNet (ILSVRC) ด้วย top-5 error 16.4% ขณะที่อันดับสองได้ 26.2%
+- **VGG (2014)** Simonyan และ Zisserman ใช้ conv 3×3 อย่างเดียว แล้วซ้อนให้ลึกถึง 16 และ 19 ชั้น VGG-16 มี 138 ล้านพารามิเตอร์ และใช้เวลาฝึกสองถึงสามสัปดาห์ต่อหนึ่งโครงข่ายบน GPU สี่ตัว ได้อันดับสองของปีด้วย top-5 error 7.3%
+- **ResNet (2015)** He, Zhang, Ren และ Sun เพิ่มทางลัดที่บวกอินพุตของบล็อกกลับเข้าที่เอาต์พุต ทำให้ฝึกโครงข่าย 152 ชั้นได้ ชนะด้วย top-5 error 3.57% ซึ่งต่ำกว่าค่าประมาณของคนที่ 5.1%
+
+ตารางนี้คือผลของการแข่ง ILSVRC ด้านการจำแนกภาพ 1,000 คลาส top-5 error คือสัดส่วนของภาพทดสอบที่คำตอบถูกไม่อยู่ในห้าอันดับแรกที่โมเดลทาย
+
+| ปี | ทีม | โครงข่าย | ชั้นที่มีน้ำหนัก | top-5 error |
+|---|---|---|---:|---:|
+| 2010 | NEC-UIUC | คุณลักษณะที่ออกแบบด้วยมือ | – | 28.2% |
+| 2011 | XRCE | คุณลักษณะที่ออกแบบด้วยมือ | – | 25.8% |
+| 2012 | SuperVision | AlexNet | 8 | 16.4% |
+| 2013 | Clarifai | ZFNet ฉบับปรับปรุง | 8 | 11.7% |
+| 2014 | VGG (อันดับสอง) | VGG | 19 | 7.3% |
+| 2014 | GoogLeNet | GoogLeNet | 22 | 6.7% |
+| 2015 | MSRA | ResNet | 152 | 3.57% |
+
+ตัวเลขในตารางเป็นผลของชุดโมเดลหลายตัวที่แต่ละทีมส่งแข่ง จึงต่างจาก accuracy ของโมเดลเดี่ยวใน `torchvision` ที่บทที่ 2 และ 5 ใช้ จำนวนพารามิเตอร์ที่นับจากโค้ดของบทนี้อยู่ในบทที่ 1 และ 2
+
+**แหล่งที่มา** LeCun et al., *Gradient-Based Learning Applied to Document Recognition*, Proc. IEEE 1998 · Krizhevsky et al., *ImageNet Classification with Deep Convolutional Neural Networks*, NeurIPS 2012 · Simonyan & Zisserman, *Very Deep Convolutional Networks for Large-Scale Image Recognition*, arXiv:1409.1556 · He et al., *Deep Residual Learning for Image Recognition*, arXiv:1512.03385 · Russakovsky et al., *ImageNet Large Scale Visual Recognition Challenge*, IJCV 2015 (ผลแข่งรายปีและค่าประมาณของคน)
 
 ---
 
