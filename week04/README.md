@@ -8,9 +8,9 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
-| [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 80 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 56](week04_Part1_Architectures_Slides.html#56) |
+| [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 83 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 59](week04_Part1_Architectures_Slides.html#59) |
 | [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 74 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · การบ้าน [ชุด 2 · หน้า 69](week04_Part2_Transfer_GradCAM_Slides.html#69) |
-| **รวม** | **154** | |
+| **รวม** | **157** | |
 
 สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท
 
@@ -223,6 +223,23 @@ torch.cat([b, b]).shape               # [2, 3, 224, 224]   ต่อตามแ
 | `stride` | 1 | ระยะเลื่อนของกรอบ S | ด้านของเอาต์พุตเล็กลงราว S เท่า |
 | `padding` | 0 | จำนวนแถวศูนย์ที่เติมแต่ละด้าน P | ด้านที่กรอบเลื่อนได้เพิ่มขึ้น 2P |
 | `bias` | `True` | มีไบแอสหนึ่งตัวต่อตัวกรองหรือไม่ | ไม่เปลี่ยนรูปทรง เปลี่ยนเฉพาะจำนวนพารามิเตอร์ |
+
+**อ่านป้ายในภาพ architecture เป็นอาร์กิวเมนต์ของ `nn.Conv2d`** ภาพของโครงข่ายในเปเปอร์และในบทนี้เขียนชั้น convolution แบบย่อ เช่น “conv 11×11 /4” หรือ “3×3, 64” แต่ละส่วนของป้ายตรงกับอาร์กิวเมนต์หนึ่งตัว
+
+| ป้ายในภาพ | พบที่ | โค้ด | รูปทรงเข้า → ออก |
+|---|---|---|---|
+| conv 11×11 /4 | AlexNet ชั้นแรก | `nn.Conv2d(3, 96, kernel_size=11, stride=4, padding=2)` | 3×224×224 → 96×55×55 |
+| conv 5×5 | AlexNet ชั้นที่สอง | `nn.Conv2d(96, 256, kernel_size=5, padding=2)` | 96×27×27 → 256×27×27 |
+| 7×7, 64, /2 | ResNet ชั้นแรก | `nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3)` | 3×224×224 → 64×112×112 |
+| 3×3, 64 | ResNet ในบล็อก | `nn.Conv2d(64, 64, kernel_size=3, padding=1)` | 64×56×56 → 64×56×56 |
+| 3×3, 128, /2 | ResNet บล็อกที่ย่อครึ่ง | `nn.Conv2d(64, 128, kernel_size=3, stride=2, padding=1)` | 64×56×56 → 128×28×28 |
+| 1×1, 64 | Bottleneck ลดช่อง | `nn.Conv2d(256, 64, kernel_size=1)` | 256×56×56 → 64×56×56 |
+
+- ตัวเลข **K×K** คือ `kernel_size`
+- ตัวเลขหลังจุลภาค หรือจำนวนช่องที่เขียนใต้กองแผ่นถัดไป คือ `out_channels`
+- **/S** คือ `stride` ถ้าไม่เขียน แปลว่า `stride=1`
+- `in_channels` ไม่เขียนในป้าย เพราะต้องเท่ากับจำนวนช่องที่ออกจากชั้นก่อนหน้าเสมอ
+- `padding` มักไม่เขียนในป้าย ชั้นที่ต้องการคงขนาดใช้ `padding = (K − 1) / 2` คือ 1 สำหรับ 3×3, 2 สำหรับ 5×5, 3 สำหรับ 7×7 และ 0 สำหรับ 1×1
 
 ### 0.3 โค้ดตัวอย่าง
 
@@ -450,12 +467,12 @@ nn.AdaptiveAvgPool2d(1)(
     torch.randn(1, 512, 7, 7)).shape                 # [1, 512, 1, 1]   เฉลี่ยทั้งแผนที่
 ```
 
-**`nn.BatchNorm2d` ปรับสเกลทีละช่อง** ตัวอย่างนี้มีสองช่องที่ค่าต่างกันสิบเท่า หลัง BatchNorm ทั้งสองช่องมีค่าเฉลี่ย 0 และส่วนเบี่ยงเบน 1 เท่ากัน ชั้นถัดไปจึงได้รับค่าในช่วงเดียวกันเสมอ ซึ่งทำให้ฝึกโครงข่ายลึกได้เสถียรขึ้น
+**`nn.BatchNorm2d` ปรับสเกลทีละช่อง** ตัวอย่างนี้มีสองช่องที่ค่าต่างกันสิบเท่า (ช่องที่ 1 คือช่องที่ 0 คูณสิบ) หลัง BatchNorm ทั้งสองช่องมีค่าเฉลี่ย 0 และส่วนเบี่ยงเบน 1 เท่ากัน ชั้นถัดไปจึงได้รับค่าในช่วงเดียวกันเสมอ ซึ่งทำให้ฝึกโครงข่ายลึกได้เสถียรขึ้น
 
 ```python
 bn = nn.BatchNorm2d(2)                               # 2 ช่อง  พารามิเตอร์ γ, β ช่องละตัว รวม 4
 x = torch.tensor([[[1., 3], [5, 7]],                 # ช่องที่ 0  ค่าเฉลี่ย 4   ส่วนเบี่ยงเบน 2.24
-                  [[10., 20], [30, 40]]])[None]      # ช่องที่ 1  ค่าเฉลี่ย 25  ส่วนเบี่ยงเบน 11.18
+                  [[10., 30], [50, 70]]])[None]      # ช่องที่ 1  ค่าเฉลี่ย 40  ส่วนเบี่ยงเบน 22.36
 print(x.shape)                                       # [1, 2, 2, 2]
 y = bn(x)                                            # [1, 2, 2, 2]  รูปทรงเท่าเดิม
 print(y[0, 0].flatten())                             # [-1.34, -0.45, 0.45, 1.34]
@@ -981,7 +998,7 @@ augmentation ใช้กับชุดฝึกเท่านั้น ชุ
 | `torchvision.transforms.v2` `RandomResizedCrop`, `RandomHorizontalFlip`, `ColorJitter` | data augmentation ของชุดฝึก |
 | `v2.ToImage()`, `v2.ToDtype(torch.float32, scale=True)`, `v2.Normalize` | แปลงภาพ PIL เป็นเทนเซอร์ 0–1 แล้ว normalize |
 | `copy.deepcopy(model.state_dict())`, `load_state_dict` | เก็บและโหลดกลับน้ำหนักของ epoch ที่ validation ดีที่สุด |
-| `torch.save({...}, path)` | บันทึก `state_dict` พร้อมชื่อคลาสสำหรับบทที่ 5 |
+| `torch.save({...}, path)` | บันทึก `state_dict` พร้อมชื่อคลาส เพื่อใช้ต่อตอนทำ Grad-CAM |
 
 ### 4.3 โค้ดตัวอย่าง
 
