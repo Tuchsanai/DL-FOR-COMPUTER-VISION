@@ -9,8 +9,8 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
 | [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 83 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 59](week04_Part1_Architectures_Slides.html#59) |
-| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 74 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · การบ้าน [ชุด 2 · หน้า 69](week04_Part2_Transfer_GradCAM_Slides.html#69) |
-| **รวม** | **157** | |
+| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 85 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · MobileNet, SENet และ EfficientNet [ชุด 2 · หน้า 60](week04_Part2_Transfer_GradCAM_Slides.html#60) · การบ้าน [ชุด 2 · หน้า 80](week04_Part2_Transfer_GradCAM_Slides.html#80) |
+| **รวม** | **168** | |
 
 สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท
 
@@ -26,6 +26,7 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 | [03 · โมเดลที่ฝึกมาแล้วและการเตรียมภาพ](notebooks/03_pretrained_models_and_preprocessing.ipynb) | เตรียมภาพด้วยมือให้เท่ากับ `transforms()` ทายภาพในรีโป ทดลองเตรียมผิดทีละแบบ และทำ linear probe กับใบถั่ว |
 | [04 · Transfer learning กับใบถั่ว](notebooks/04_transfer_learning_beans.ipynb) | เทียบการฝึกจากศูนย์ การตรึงโครงข่าย และ fine-tuning สองแบบ เลือกด้วย validation แล้วอ่าน confusion matrix |
 | [05 · Grad-CAM และการเลือกสถาปัตยกรรม](notebooks/05_gradcam_and_model_zoo.ipynb) | เขียน Grad-CAM ตรวจด้วยตัวเลข ทดสอบด้วยการปิดบัง แล้วเทียบหกโมเดลด้านขนาด ความเร็ว และคุณลักษณะ |
+| [05b · MobileNet, SENet และ EfficientNet](notebooks/05b_mobilenet_senet_efficientnet.ipynb) | สร้าง depthwise separable, inverted residual, SE block และ MBConv เอง ไล่รูปทรง แล้วเทียบจำนวนพารามิเตอร์กับ `torchvision` |
 | [06 · การบ้าน](notebooks/06_homework.ipynb) | เติมส่วนที่เว้นไว้และรันเซลล์ตรวจของแต่ละข้อ |
 | [06 · เฉลยการบ้าน](notebooks/06_homework_solution.ipynb) | เทียบวิธีคิดและผลเมื่อทำฉบับฝึกหัดเสร็จ |
 
@@ -1164,6 +1165,50 @@ $$
 ![ความมั่นใจที่ลดลงเมื่อปิด 10 จาก 49 ช่องตามเกณฑ์สามแบบ](images/results/ch05_deletion_test.png)
 
 ลำดับเป็นไปตามที่ควร ปิดบริเวณที่แผนที่ให้ค่าสูงทำให้ความมั่นใจลดมากที่สุด และปิดบริเวณที่ให้ค่าต่ำมีผลน้อยโดยเฉลี่ย (0.017 แม้ยังมี 3 ภาพที่ความมั่นใจลดเกิน 0.5) แต่ช่องว่างระหว่างการปิดตามแผนที่กับการปิดแบบสุ่มไม่กว้าง (0.280 เทียบกับ 0.197) คำอธิบายที่เป็นไปได้คือหลักฐานที่โมเดลใช้กระจายอยู่ทั่วใบ การปิดสุ่ม 20% จึงมักโดนบางส่วนของหลักฐาน ข้อสรุปที่ตัวเลขรองรับคือ บนชุด test นี้และด้วยวิธีปิดบังนี้ การปิดตาม Grad-CAM ลดความมั่นใจเฉลี่ยมากกว่าการสุ่ม 0.083 แผนที่จึงชี้บริเวณที่เกี่ยวข้องได้ดีกว่าการสุ่ม แต่ไม่ใช่แผนที่ที่ครบถ้วนของสิ่งที่โมเดลใช้
+
+#### โมเดลที่เน้นประสิทธิภาพ: MobileNet, SENet และ EfficientNet
+
+VGG-16 มี 138 ล้านพารามิเตอร์ และ ResNet-152 มี 60 ล้าน โมเดลขนาดนี้รันบนโทรศัพท์ได้ยาก สามโมเดลนี้ตอบคำถามเดียวกันว่า จะได้ความแม่นใกล้เคียงกันด้วยการคำนวณที่น้อยลงมากได้อย่างไร และต่อยอดกันตามลำดับ โน้ตบุ๊กคือ [05b_mobilenet_senet_efficientnet.ipynb](notebooks/05b_mobilenet_senet_efficientnet.ipynb)
+
+**MobileNet (Howard et al., Google, 2017)** แยก convolution เป็นสองขั้น คือ depthwise conv 3×3 ที่ตั้ง `groups` เท่ากับจำนวนช่องเข้า (ตัวกรองหนึ่งตัวต่อหนึ่งช่อง) แล้วตามด้วย pointwise conv 1×1 ที่ผสมข้อมูลข้ามช่อง เปเปอร์รายงานผลบน ImageNet ดังนี้
+
+| โมเดลในเปเปอร์ MobileNet | top-1 accuracy | Mult-Adds (ล้าน) | พารามิเตอร์ (ล้าน) |
+|---|---:|---:|---:|
+| MobileNet-224 | 70.6% | 569 | 4.2 |
+| GoogLeNet | 69.8% | 1,550 | 6.8 |
+| VGG-16 | 71.5% | 15,300 | 138 |
+
+MobileNet แม่นต่ำกว่า VGG-16 ไม่ถึงหนึ่งจุด แต่ใช้การคำนวณน้อยกว่าราว 27 เท่า และพารามิเตอร์น้อยกว่าราว 33 เท่า อัตราส่วนของการคำนวณเทียบกับ convolution ปกติคือ $\frac{1}{N}+\frac{1}{D_K^2}$ โดย $N$ คือจำนวนช่องออก และ $D_K$ คือขนาดกรอบ สำหรับ conv 3×3 จาก 64 เป็น 128 ช่อง น้ำหนักลดจาก 73,728 เหลือ 576 + 8,192 = 8,768 ตัว
+
+**MobileNetV2 (Sandler et al., 2018)** ใช้บล็อก inverted residual คือ ขยายช่องด้วย conv 1×1 (ค่าเริ่มต้น 6 เท่า) ทำ depthwise conv 3×3 ที่ช่องมาก แล้วลดช่องกลับด้วย conv 1×1 ที่ไม่มี ReLU (linear bottleneck) และบวกทางลัดเมื่อ `stride=1` กับช่องเข้าเท่าช่องออก รูปร่างจึงเป็น แคบ → กว้าง → แคบ กลับด้านกับ Bottleneck ของ ResNet เปเปอร์รายงาน top-1 72.0% ด้วย 3.4 ล้านพารามิเตอร์ และ 300 ล้าน Mult-Adds
+
+**SENet (Hu et al., 2017)** เพิ่ม Squeeze-and-Excitation block ที่ให้โครงข่ายคำนวณน้ำหนักของแต่ละช่องจากภาพที่เข้ามา: เฉลี่ยทั้งแผนที่เหลือหนึ่งค่าต่อช่อง ผ่าน `Linear` สองชั้นที่ลดแล้วขยายกลับ (อัตราลด 16) ผ่าน Sigmoid ได้น้ำหนัก 0 ถึง 1 แล้วคูณกลับทีละช่อง ชุดโมเดล SENet ชนะการแข่ง ILSVRC 2017 ด้วย top-5 error 2.251%
+
+| โมเดลในเปเปอร์ SENet | top-1 error | top-5 error | GFLOPs |
+|---|---:|---:|---:|
+| ResNet-50 | 24.80% | 7.48% | 3.86 |
+| SE-ResNet-50 | 23.29% | 6.62% | 3.87 |
+
+**EfficientNet (Tan และ Le, Google, 2019)** ใช้บล็อก MBConv ซึ่งคือ inverted residual ที่เติม SE แล้วเสนอ compound scaling คือขยายความลึก ความกว้าง และขนาดภาพไปพร้อมกันด้วยตัวเลขตัวเดียว $\phi$
+
+$$
+\text{depth}=\alpha^{\phi},\qquad \text{width}=\beta^{\phi},\qquad \text{resolution}=\gamma^{\phi},\qquad \alpha\cdot\beta^{2}\cdot\gamma^{2}\approx 2
+$$
+
+ค่าที่เปเปอร์หาได้คือ $\alpha=1.2,\ \beta=1.1,\ \gamma=1.15$ เพิ่ม $\phi$ ทีละ 1 แล้วการคำนวณเพิ่มราวสองเท่า เปเปอร์พบว่าการขยายทางเดียวทำให้ความแม่นอิ่มตัวเร็ว
+
+| โมเดลในเปเปอร์ EfficientNet | top-1 accuracy | พารามิเตอร์ | FLOPs |
+|---|---:|---:|---:|
+| EfficientNet-B0 | 77.1% | 5.3 ล้าน | 0.39 พันล้าน |
+| ResNet-50 | 76.0% | 26 ล้าน | 4.1 พันล้าน |
+| EfficientNet-B7 | 84.3% | 66 ล้าน | 37 พันล้าน |
+| ResNet-152 | 77.8% | 60 ล้าน | 11 พันล้าน |
+
+![top-1 accuracy บน ImageNet เทียบกับ GFLOPs ของ VGG, ResNet, MobileNet และ EfficientNet จาก torchvision](images/results/ch05b_accuracy_vs_gflops.png)
+
+กราฟใช้ตัวเลขที่ `torchvision` บันทึกไว้กับน้ำหนักชุด `IMAGENET1K_V1` ซึ่งฝึกด้วยสูตรที่ต่างจากเปเปอร์เล็กน้อย จึงไม่เท่ากับตารางข้างบนทุกตัว ที่การคำนวณเท่ากัน EfficientNet อยู่เหนือ ResNet และ VGG
+
+**แหล่งที่มา** Howard et al., *MobileNets*, arXiv:1704.04861 (ตารางที่ 8) · Sandler et al., *MobileNetV2*, arXiv:1801.04381 (ตารางที่ 4) · Hu et al., *Squeeze-and-Excitation Networks*, arXiv:1709.01507 (ตารางที่ 2) · Tan และ Le, *EfficientNet*, arXiv:1905.11946 (ตารางที่ 2)
 
 #### เลือกสถาปัตยกรรม
 

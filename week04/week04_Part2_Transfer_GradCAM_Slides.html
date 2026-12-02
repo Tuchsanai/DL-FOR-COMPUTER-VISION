@@ -640,8 +640,11 @@ optimizer = torch.optim.Adam([                   <span class="tk-c"># (2)</span>
 <section class="slide " data-title="ปิดบริเวณที่แผนที่บอกว่าสำคัญ แล้วดูว่าความมั่นใจลดลงจริงหรือไม่" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.25"><header class="hd"><div class="kicker">ทดสอบแผนที่ด้วยการปิดบัง</div><h2><span class="tt">ปิดบริเวณที่แผนที่บอกว่าสำคัญ แล้วดูว่าความมั่นใจลดลงจริงหรือไม่</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/slides/n10-masking.jpg" alt="ปิดบริเวณที่แผนที่บอกว่าสำคัญ แล้วดูว่าความมั่นใจลดลงจริงหรือไม่" width="1536" height="727"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>จาก 49 ช่องของแผนที่ ปิดพื้นที่ที่ตรงกับ <b>10 ช่อง</b> ราว 20% ของภาพ</span></div><div class="stp"><span class="n">2</span><span>เทียบสามเกณฑ์ที่ปิดพื้นที่เท่ากัน: <b>top cells</b> คือช่องที่ Grad-CAM ให้ค่าสูงสุด <b>random cells</b> คือสุ่ม และ <b>bottom cells</b> คือช่องที่ให้ค่าต่ำสุด</span></div><div class="stp"><span class="n">3</span><span>วัดว่าความน่าจะเป็นของคลาสที่โมเดลทาย <b>ลดลงเท่าใด</b> เฉลี่ยทั้งชุด test</span></div><div class="stp"><span class="n">4</span><span>ถ้าแผนที่ชี้บริเวณที่โมเดลใช้จริง การปิดตามค่าสูงสุดต้องลดมากที่สุด</span></div></div></div></div></section>
 <section class="slide " data-title="ลำดับเป็นไปตามที่ควร แต่ช่องว่างระหว่าง Grad-CAM กับการสุ่มไม่กว้าง" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.10"><header class="hd"><div class="kicker">ทดสอบแผนที่ด้วยการปิดบัง</div><h2><span class="tt">ลำดับเป็นไปตามที่ควร แต่ช่องว่างระหว่าง Grad-CAM กับการสุ่มไม่กว้าง</span><span class="tag">results/ch05.json</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/results/ch05_deletion_test.png" alt="ลำดับเป็นไปตามที่ควร แต่ช่องว่างระหว่าง Grad-CAM กับการสุ่มไม่กว้าง" width="700" height="420"></div><p class="cap">ปิดตามค่าสูงสุดลดความมั่นใจเฉลี่ย <b>0.280</b> สุ่ม 0.197 และค่าต่ำสุด 0.017</p></div></section>
 <section class="slide mid" data-title="Grad-CAM ชี้บริเวณที่เกี่ยวข้องได้ดีกว่าการสุ่ม แต่ไม่ใช่แผนที่ที่ครบถ้วน" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.40"><header class="hd"><div class="kicker">ทดสอบแผนที่ด้วยการปิดบัง</div><h2><span class="tt">Grad-CAM ชี้บริเวณที่เกี่ยวข้องได้ดีกว่าการสุ่ม แต่ไม่ใช่แผนที่ที่ครบถ้วน</span><span class="tag">results/ch05.json</span></h2></header><div class="body"><div class="tiles"><div class="tile "><div class="num">0.280</div><div class="k">ปิดตามค่าสูงสุด</div><div class="s">32 จาก 128 ภาพ ลดเกิน 0.5</div></div><div class="tile "><div class="num">0.197</div><div class="k">ปิดแบบสุ่ม</div><div class="s">29 จาก 128 ภาพ ลดเกิน 0.5</div></div><div class="tile ok"><div class="num">0.017</div><div class="k">ปิดตามค่าต่ำสุด</div><div class="s">3 จาก 128 ภาพ ลดเกิน 0.5</div></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>ต่างจากการสุ่ม 0.083 คำอธิบายที่เป็นไปได้คือหลักฐานที่โมเดลใช้กระจายอยู่ทั่วใบ การปิดสุ่ม 20% จึงมักโดนบางส่วนของหลักฐาน</span></div></div></section>
-<section class="slide " data-title="MobileNet แยก convolution เป็นสองขั้นเพื่อลดการคำนวณ" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.25"><header class="hd"><div class="kicker">เลือกสถาปัตยกรรม</div><h2><span class="tt">MobileNet แยก convolution เป็นสองขั้นเพื่อลดการคำนวณ</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/slides/n11-depthwise.jpg" alt="MobileNet แยก convolution เป็นสองขั้นเพื่อลดการคำนวณ" width="1536" height="899"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>convolution ปกติ</b> ตัวกรองหนึ่งตัวครอบคลุมทุกช่องเข้าพร้อมกัน</span></div><div class="stp"><span class="n">2</span><span><b>depthwise 3×3</b> กรองเชิงพื้นที่ทีละช่อง แต่ละช่องมีตัวกรองของตัวเอง</span></div><div class="stp"><span class="n">3</span><span><b>pointwise 1×1</b> ผสมผลของทุกช่องเข้าด้วยกัน</span></div><div class="stp"><span class="n">4</span><span>MobileNetV3 ต่อยอดด้วย inverted residual, squeeze-and-excitation และ Hardswish</span></div></div></div></div></section>
-<section class="slide " data-title="Depthwise separable convolution ทีละขั้น" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.12"><header class="hd"><div class="kicker">เลือกสถาปัตยกรรม</div><h2><span class="tt">Depthwise separable convolution ทีละขั้น</span><span class="tag">เดินทีละชั้น · 05_gradcam_and_model_zoo.ipynb · A3</span></h2></header><div class="body"><style>
+<section class="slide divider photo" style="background-image:url(images/slides/s07-ch5.jpg)" data-title="MobileNet, SENet และ EfficientNet" data-group="โมเดลที่เน้นประสิทธิภาพ"><div class="shade"></div><div class="inner"><div class="small"></div><div class="big"></div><h1>MobileNet, SENet และ EfficientNet</h1><div class="sub"><p>จะได้ความแม่นใกล้เคียงกัน ด้วยการคำนวณที่น้อยลงมากได้อย่างไร</p></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="ทำไมต้องมี MobileNet: แม่นใกล้ VGG-16 ด้วยการคำนวณน้อยกว่าราว 27 เท่า" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.15"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">ทำไมต้องมี MobileNet: แม่นใกล้ VGG-16 ด้วยการคำนวณน้อยกว่าราว 27 เท่า</span><span class="tag">README 5.1 · ผลจากเปเปอร์</span></h2></header><div class="body"><p class="eqlead">VGG-16 และ ResNet-152 ใหญ่เกินจะรันบนโทรศัพท์ Howard et al. (Google, 2017) ถามว่า จะลดการคำนวณลงได้เท่าใดโดยเสียความแม่นเพียงเล็กน้อย แท่งคือจำนวนการคูณและบวกต่อหนึ่งภาพ (ล้านครั้ง)</p><div class="bars"><div class="bar"><div class="lb">MobileNet-224<small>top-1 70.6% · พารามิเตอร์ 4.2 ล้าน</small></div><div class="tr"><div class="fl low" style="width:4%"></div></div><div class="vl">569 ล้าน</div></div><div class="bar"><div class="lb">GoogLeNet<small>top-1 69.8% · พารามิเตอร์ 6.8 ล้าน</small></div><div class="tr"><div class="fl low" style="width:10%"></div></div><div class="vl">1,550 ล้าน</div></div><div class="bar"><div class="lb">VGG-16<small>top-1 71.5% · พารามิเตอร์ 138 ล้าน</small></div><div class="tr"><div class="fl " style="width:100%"></div></div><div class="vl">15,300 ล้าน</div></div></div><div class="note eye"><span class="lbl">ที่มา</span><span>MobileNet แม่นต่ำกว่า VGG-16 เพียง 0.9 จุด แต่ใช้การคำนวณ 569 ล้านครั้ง เทียบกับ 15,300 ล้านครั้ง และมีพารามิเตอร์น้อยกว่าราว 33 เท่า ตัวเลขจากตารางที่ 8 ของ Howard et al., MobileNets (2017)</span></div></div></section>
+<section class="slide " data-title="แนวคิดของ MobileNet: แยก convolution เป็นสองขั้น depthwise แล้ว pointwise" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.25"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">แนวคิดของ MobileNet: แยก convolution เป็นสองขั้น depthwise แล้ว pointwise</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/slides/n11-depthwise.jpg" alt="แนวคิดของ MobileNet: แยก convolution เป็นสองขั้น depthwise แล้ว pointwise" width="1536" height="899"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>convolution ปกติ</b> ทำสองอย่างพร้อมกัน คือมองเพื่อนบ้านในกรอบ 3×3 และผสมข้อมูลข้ามทุกช่อง</span></div><div class="stp"><span class="n">2</span><span><b>depthwise 3×3</b> มองเพื่อนบ้านอย่างเดียว ทำทีละช่อง แต่ละช่องมีตัวกรองของตัวเอง จำนวนช่องไม่เปลี่ยน</span></div><div class="stp"><span class="n">3</span><span><b>pointwise 1×1</b> ผสมข้อมูลข้ามช่องอย่างเดียว และเปลี่ยนจำนวนช่องเป็นค่าที่ต้องการ</span></div><div class="stp"><span class="n">4</span><span>แยกแล้วได้ผลใกล้เคียงกัน แต่ใช้น้ำหนักและการคำนวณน้อยกว่ามาก หน้าถัดไปนับให้ดู</span></div></div></div></div></section>
+<section class="slide mid" data-title="อาร์กิวเมนต์ groups ทำให้ตัวกรองหนึ่งตัวเห็นเพียงหนึ่งช่อง น้ำหนักจึงลดจาก 73,728 เหลือ 8,768 ตัว" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.10"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">อาร์กิวเมนต์ groups ทำให้ตัวกรองหนึ่งตัวเห็นเพียงหนึ่งช่อง น้ำหนักจึงลดจาก 73,728 เหลือ 8,768 ตัว</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A1</span></h2></header><div class="body"><div style="font-size:.5em"><div class="eqbox"><div class="row"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">convolution </span><span class="mord brahmic_fallback">ปกติ</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">depthwise separable</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;color:#0f8f8c;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.301em;vertical-align:-0.9795em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="color:#e87f1c;"><span class="mord mathnormal" style="margin-right:0.0278em;color:#e87f1c;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.4065em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight" style="color:#e87f1c;"><span class="mord mathnormal mtight" style="margin-right:0.0715em;color:#e87f1c;">K</span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight" style="color:#e87f1c;"><span class="mord mtight" style="color:#e87f1c;"><span class="mord mtight" style="color:#e87f1c;">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2935em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9795em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div></div></div><div class="tiles"><div class="tile "><div class="num">73,728</div><div class="k">convolution ปกติ</div><div class="s"><code>nn.Conv2d(64, 128, 3)</code> น้ำหนัก [128, 64, 3, 3] คือ 128 × 64 × 3 × 3</div></div><div class="tile "><div class="num">576</div><div class="k">depthwise</div><div class="s"><code>nn.Conv2d(64, 64, 3, groups=64)</code> น้ำหนัก [64, 1, 3, 3] คือ 64 × 1 × 3 × 3</div></div><div class="tile "><div class="num">8,192</div><div class="k">pointwise</div><div class="s"><code>nn.Conv2d(64, 128, 1)</code> น้ำหนัก [128, 64, 1, 1] คือ 128 × 64</div></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span><code>groups</code> แบ่งช่องเข้าเป็นกลุ่ม ตัวกรองแต่ละตัวเห็นเฉพาะช่องในกลุ่มของตัวเอง เมื่อ <code>groups</code> เท่ากับจำนวนช่องเข้า ช่องเข้าของตัวกรองจึงเหลือ 1 รวมสองขั้นได้ 8,768 ตัว คิดเป็น 11.9% ของแบบปกติ ตรงกับสูตร 1/N + 1/D_K² เมื่อ N = 128 ช่องออก และ D_K = 3 คือ 1/128 + 1/9 = 0.1189</span></div></div></section>
+<section class="slide " data-title="Depthwise separable convolution ทีละขั้น" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.12"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">Depthwise separable convolution ทีละขั้น</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A1</span></h2></header><div class="body"><style>
 .an{display:flex;flex-direction:column;gap:.7em;align-items:center}
 .an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
 .an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
@@ -803,6 +806,452 @@ optimizer = torch.optim.Adam([                   <span class="tk-c"># (2)</span>
   render();
 
 })();</script><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>น้ำหนักของ convolution: แบบปกติ 73,728 ตัว เทียบกับ <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">576</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">192</span></span></span></span> = 8,768 ตัว น้อยกว่าราว 8.4 เท่า</span></div></div></section>
+<section class="slide mid" data-title="MobileNetV2 กลับด้าน Bottleneck: ขยายช่องก่อน ทำ depthwise ที่ช่องมาก แล้วลดกลับ" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.15"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">MobileNetV2 กลับด้าน Bottleneck: ขยายช่องก่อน ทำ depthwise ที่ช่องมาก แล้วลดกลับ</span><span class="tag">README 5.1 · Sandler et al. 2018</span></h2></header><div class="body"><style>
+.wc{display:flex;gap:2.2em;width:100%;justify-content:center}
+.wc>div{flex:1 1 0;min-width:0;border-top:3px solid #12305e;padding-top:.5em;display:flex;flex-direction:column;gap:.5em;align-items:center}
+.wc h4{margin:0;color:#12305e}
+.wc .col{display:flex;align-items:center;gap:.35em;height:10.5em}
+.wc .bar{width:2.6em;border-radius:.3em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:.8em;padding-bottom:.25em}
+.wc .op{font-size:.62em;font-weight:700;color:#5b6b82;text-align:center;line-height:1.25;width:5.2em}
+.wc .op i{display:block;font-style:normal;font-size:1.6em;color:#8a97ab;line-height:1}
+.wc p{margin:0;font-size:.8em;text-align:center;line-height:1.4;color:#1c2533}
+.fw{display:flex;align-items:center;justify-content:center;gap:.3em;width:100%;flex-wrap:nowrap}
+.fw .t{font-family:var(--mono);font-weight:700;color:#12305e;font-size:.8em;white-space:nowrap;text-align:center;line-height:1.3}
+.fw .t small{display:block;font-family:inherit;font-weight:500;color:#5b6b82;font-size:.86em}
+.fw .l{border-radius:.4em;padding:.5em .6em;font-weight:700;font-size:.84em;color:#fff;text-align:center;line-height:1.3;white-space:nowrap}
+.fw .l small{display:block;font-family:var(--mono);font-weight:600;font-size:.84em;opacity:.95}
+.fw .a{color:#8a97ab;font-weight:700;font-size:1.2em}
+.fw .cv{background:#2563a8}.fw .dw{background:#6d4bb3}.fw .se{background:#0f8f8c}.fw .pl{background:#e87f1c}.fw .ad{background:#c2410c}
+.fwrap{position:relative;width:100%;padding-top:3.4em}
+.fwrap .sc{position:absolute;top:1.1em;left:var(--l);right:var(--r);height:2.1em;border:.2em solid #e87f1c;border-bottom:0;border-radius:.6em .6em 0 0}
+.fwrap .sc span{position:absolute;top:-.1em;left:50%;transform:translate(-50%,-60%);background:var(--bg,#f5f7fb);padding:0 .5em;font-size:.72em;font-weight:700;color:#c2410c;white-space:nowrap}
+.dl{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em;width:100%}
+.dl>div{border-top:3px solid #12305e;padding-top:.4em;display:flex;flex-direction:column;align-items:center;gap:.35em}
+.dl>div.ok{border-top-color:#0f8f8c}
+.dl h4{margin:0;font-size:.9em;color:#12305e;text-align:center}
+.dl .pic{height:8.6em;display:flex;align-items:center;justify-content:center;gap:.5em}
+.dl .im{border:2px solid #4a5874;background:#dbe8fb}
+.dl .st{display:flex;gap:.14em;align-items:center}
+.dl .st i{display:block;border-radius:.15em;background:#2563a8}
+.dl p{margin:0;font-size:.72em;text-align:center;line-height:1.35;color:#1c2533}
+.dl .ok h4{color:#0f8f8c}
+</style><div class="wc"><div><h4>Bottleneck ของ ResNet: กว้าง → แคบ → กว้าง</h4><div class="col"><div class="bar" style="height:10.1em;background:#2563a8">256</div><div class="op">conv 1×1<br>ลดช่อง<i>→</i></div><div class="bar" style="height:3.9em;background:#0f8f8c">64</div><div class="op">conv 3×3<i>→</i></div><div class="bar" style="height:3.9em;background:#0f8f8c">64</div><div class="op">conv 1×1<br>ขยายกลับ<i>→</i></div><div class="bar" style="height:10.1em;background:#2563a8">256</div></div><p>conv 3×3 ปกติมีราคาแพง จึงลดช่องก่อนแล้วค่อยทำ</p></div><div><h4>Inverted residual ของ MobileNetV2: แคบ → กว้าง → แคบ</h4><div class="col"><div class="bar" style="height:3.3em;background:#2563a8">24</div><div class="op">conv 1×1<br>ขยาย 6 เท่า<i>→</i></div><div class="bar" style="height:10.1em;background:#6d4bb3">144</div><div class="op">depthwise<br>3×3<i>→</i></div><div class="bar" style="height:10.1em;background:#6d4bb3">144</div><div class="op">conv 1×1<br>ลดกลับ<i>→</i></div><div class="bar" style="height:3.3em;background:#2563a8">24</div></div><p>depthwise 3×3 ราคาถูก จึงขยายช่องก่อนได้ เพื่อให้มีข้อมูลมากพอระหว่างกรอง</p></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>ตัวเลขในแท่งคือจำนวนช่อง ความสูงของแท่งตามจำนวนช่องในบล็อกนั้น ชั้นลดกลับของ MobileNetV2 ไม่มี ReLU (linear bottleneck) เพราะแผนที่ที่มีช่องน้อยเสียข้อมูลง่ายเมื่อค่าลบถูกตัดทิ้ง ทางลัดบวกอินพุตกลับเมื่อ <code>stride=1</code> และช่องเข้าเท่าช่องออก เปเปอร์รายงาน top-1 72.0% ด้วย 3.4 ล้านพารามิเตอร์</span></div></div></section>
+<section class="slide " data-title="Inverted residual ทีละขั้น: ขยาย depthwise ลดกลับ แล้วบวกทางลัด" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.12"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">Inverted residual ทีละขั้น: ขยาย depthwise ลดกลับ แล้วบวกทางลัด</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A2</span></h2></header><div class="body"><style>
+.an{display:flex;flex-direction:column;gap:.7em;align-items:center}
+.an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
+.an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
+.an-bar button:hover{background:#e8eefb}
+.an-bar .an-pos{margin-left:.8em;color:#5b6b82;font-family:var(--mono)}
+.cv-row{display:flex;align-items:center;gap:.9em}
+.cv-col{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.cv-t{font-size:.72em;font-weight:600;color:#5b6b82}
+.cv-op{font-size:1.5em;font-weight:700;color:#8a97ab;padding-top:1em}
+.cv-grid{display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);position:relative;border:2px solid #4a5874;--c:2.3em}
+.cv-grid>span{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #c5cede;font-family:var(--mono);font-weight:700;line-height:1.05}
+.cv-grid>span small{font-size:.6em;font-weight:600;color:#5b6b82}
+.cv-in .lo{background:#3a3f4b;color:#fff}.cv-in .hi{background:#eef1f6;color:#12305e}
+.cv-k .p{background:#bcd3f5}.cv-k .z{background:#eceff4}.cv-k .m{background:#f7c4b2}
+.cv-p{--c:3.1em}.cv-p .p{background:#dbe8fb}.cv-p .z{background:#f4f6f9;color:#8a97ab}.cv-p .m{background:#fbdfd4}
+.cv-win{position:absolute;left:-2px;top:-2px;width:calc(var(--c)*3 + 4px);height:calc(var(--c)*3 + 4px);border:.22em solid #e87f1c;box-sizing:border-box;
+  transition:transform .5s ease;pointer-events:none;border-radius:3px}
+.cv-out>span{background:#fff;color:#12305e;transition:background .3s}
+.cv-out>span.now{outline:.2em solid #e87f1c;outline-offset:-.2em;background:#fff1e3}
+.cv-out>span.neg{background:#fbdfd4}.cv-out>span.zero{background:#eceff4}
+.cv-sum{font-family:var(--mono);font-weight:700;color:#12305e;min-height:1.5em}
+.cv-sum b{color:#c2410c;font-size:1.15em}
+.cv-line{font-family:var(--mono);font-size:.82em;color:#1c2533;min-height:1.6em;text-align:center}
+.cv-line b{color:#c2410c}
+.pa-row{display:flex;align-items:center;gap:2.2em;width:100%;justify-content:center}
+.pa-vis{position:relative;width:9.6em;height:9em;flex:none}
+.pa-layer{position:absolute;display:grid;grid-template-columns:repeat(11,.58em);grid-auto-rows:.58em;border:2px solid #4a5874;opacity:0;transition:opacity .5s,transform .5s}
+.pa-layer i{border:.5px solid rgba(74,88,116,.35)}
+.pa-layer.on{opacity:1}
+.pa-l0{left:0;top:2.2em;background:#f9c9c9}.pa-l1{left:1.1em;top:1.1em;background:#c8ecc9}.pa-l2{left:2.2em;top:0;background:#c9d9f9}
+.pa-bias{position:absolute;right:-.2em;bottom:.2em;background:#c92a2a;color:#fff;font-weight:700;font-size:.8em;border-radius:1em;padding:.1em .55em;opacity:0;transition:opacity .5s}
+.pa-bias.on{opacity:1}
+.pa-steps{display:flex;flex-direction:column;gap:.3em;min-width:17em}
+.pa-st{display:flex;justify-content:space-between;gap:1.5em;padding:.3em .6em;border-top:1px solid var(--line);opacity:.28;transition:opacity .4s}
+.pa-st.on{opacity:1}.pa-st.cur{background:#fff1e3}
+.pa-st b{font-family:var(--mono);color:#12305e}
+.pa-f{display:grid;grid-template-columns:repeat(12,1em);grid-auto-rows:1em;gap:.22em;flex:none}
+.pa-f i{background:#dfe5ef;border-radius:2px;transition:background .25s}
+.pa-f i.on{background:#0f8f8c}
+.pa-total{font-family:var(--mono);font-weight:700;font-size:1.7em;color:#0f8f8c;text-align:center;min-height:1.3em}
+.pa-cap{font-size:.72em;color:#5b6b82;text-align:center}
+</style><style>
+.cw{display:flex;gap:1.3em;align-items:stretch;width:100%}
+.cw-code{flex:1 1 0;min-width:0;overflow:hidden;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0;background:#0f1b33;color:#dfe7f5;border-radius:.5em;padding:.8em .2em;font-family:var(--mono);font-size:.64em;line-height:1.62;display:flex;flex-direction:column;justify-content:center}
+.cw-l{white-space:pre;padding:0 .8em;border-left:.28em solid transparent;opacity:.42;transition:opacity .3s,background .3s}
+.cw-l.on{opacity:1;background:rgba(232,127,28,.24);border-left-color:#e87f1c}
+.cw-l .cm{color:#8fd3c8}
+.cw-r{flex:1.25 1 0;min-width:0;display:flex;flex-direction:column;gap:.6em;align-items:center;justify-content:center}
+.cw-v{display:none;min-height:14.6em;align-items:center;justify-content:center;gap:.5em .6em;width:100%;flex-wrap:wrap}
+.cw-v.on{display:flex}
+.cw-v .cv-grid{--c:1.8em!important}.cw-v .cv-op{font-size:1.2em}
+.cw-v .cv-in .sel{box-shadow:inset 0 0 0 .16em #e87f1c}
+.cw-tx{min-height:5.4em;width:100%;border-left:.22em solid #0f8f8c;padding:.1em .9em;font-size:.86em;line-height:1.5;color:#1c2533}
+.cw-tx b{color:#12305e}.cw-tx code{font-family:var(--mono);background:#e8eefb;border-radius:.25em;padding:0 .25em;font-size:.92em}
+.dm{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:.2em .3em;align-items:center;justify-items:center}.dm .w{grid-column:2;font-size:.7em;font-weight:700;color:#0f8f8c;white-space:nowrap}.dm .h{grid-row:2;font-size:.7em;font-weight:700;color:#12305e;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}.dm .g{grid-column:2;grid-row:2}.one{border:2px dashed #e87f1c;border-radius:.5em;padding:.35em .5em .2em;display:flex;flex-direction:column;align-items:center;gap:.2em}.one small{font-size:.62em;font-weight:700;color:#c2410c;white-space:nowrap}.cw-v .one .cv-grid{--c:1.15em!important;font-size:.7em}
+.cw-big{font-family:var(--mono);font-weight:700;font-size:1.1em;color:#c2410c;white-space:nowrap;padding-top:.9em}
+.sh{display:flex;align-items:flex-start;gap:.25em;font-family:var(--mono)}
+.sh>i{font-style:normal;font-weight:700;font-size:1.3em;color:#8a97ab;padding-top:.1em}
+.sh>div{display:flex;flex-direction:column;align-items:center;min-width:3.3em}
+.sh>div b{font-size:1.3em;color:#12305e;background:#fff;border:2px solid #4a5874;border-radius:.3em;padding:0 .45em}
+.sh>div small{font-family:var(--sans,inherit);font-size:.58em;color:#5b6b82;text-align:center;line-height:1.25;margin-top:.25em}
+.sh>div small em{font-style:normal;font-weight:700;color:#0f8f8c;display:block;font-size:1.15em}
+.shrow{display:flex;align-items:center;gap:.7em}
+.shrow>span.nm{font-family:var(--mono);font-weight:700;color:#12305e;min-width:4.6em;text-align:right;font-size:.9em}
+.shrow>span.ar{font-size:1.3em;color:#8a97ab;font-weight:700}
+.shcol{display:flex;flex-direction:column;gap:.5em;align-items:flex-start;font-size:.8em}
+.fbox{border:2px solid #e87f1c;background:#fff6ec;border-radius:.5em;padding:.4em .8em;font-family:var(--mono);font-weight:700;color:#c2410c;text-align:center;font-size:.9em;line-height:1.4}
+.fbox small{display:block;color:#5b6b82;font-weight:600;font-size:.72em}
+.sel2{display:flex;gap:1.6em;font-size:.82em;align-items:center;flex-wrap:wrap;justify-content:center}
+.sel2 .grp{display:flex;gap:.35em;align-items:center}
+.sel2 .grp>b{font-family:var(--mono);margin-right:.25em}
+.sel2 button{font:inherit;font-weight:700;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.2em .85em;cursor:pointer;font-family:var(--mono)}
+.sel2 .gp button.on{background:#0f8f8c;color:#fff;border-color:#0f8f8c}
+.sel2 .gs button.on{background:#6d4bb3;color:#fff;border-color:#6d4bb3}
+.sp-why{font-size:.84em;color:#1c2533;text-align:center;min-height:1.5em}
+.sp-why b{color:#12305e}
+.pp{display:flex;gap:2em;align-items:center;justify-content:center;width:100%}
+.pp-fs{display:flex;flex-direction:column;gap:.9em}
+.pp-f{display:flex;align-items:center;gap:.5em}
+.pp-f .nm{font-size:.74em;font-weight:700;color:#0f8f8c;width:5.2em;line-height:1.25}
+.pp-g{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874}
+.pp-g i{border:1px solid rgba(74,88,116,.35)}
+.pp-g.r{background:#f9c9c9}.pp-g.g{background:#c8ecc9}.pp-g.b{background:#c9d9f9}
+.pp-b{background:#c92a2a;color:#fff;font-weight:700;border-radius:1em;padding:.1em .6em;font-size:.8em;white-space:nowrap}
+.pp-cap{display:flex;gap:.5em;font-size:.66em;color:#5b6b82;padding-left:7.9em}
+.pp-cap span{width:5.75em;text-align:center}
+.pp-t{display:flex;flex-direction:column;min-width:23em}
+.pp-t>div{display:grid;grid-template-columns:1.6em 1fr auto;gap:.6em;align-items:center;border-top:1px solid var(--line);padding:.36em .3em}
+.pp-t>div>span:first-child{width:1.5em;height:1.5em;border-radius:50%;background:#0f8f8c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.pp-t>div b{font-family:var(--mono);font-size:1.2em;color:#12305e}
+.pp-t>div.tot{background:#e6f5f3}.pp-t>div.tot b{color:#0f8f8c;font-size:1.45em}
+.vs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:100%;align-items:end}
+.vs>div{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.2em .3em;border-left:1px solid var(--line)}
+.vs>div:first-child{border-left:0}
+.vs .hd{font-weight:700;color:#12305e}
+.vs .op{font-size:.72em;color:#c2410c;font-weight:700;font-family:var(--mono);min-height:2.6em;text-align:center;line-height:1.3}
+.vs .pic{height:8.4em;display:flex;align-items:center;justify-content:center}
+.vs .big{font-family:var(--mono);font-weight:700;font-size:.98em;white-space:nowrap}
+.vs .ch{color:#c2410c}.vs .sd{color:#2563a8}
+.vs small{font-size:.68em;color:#5b6b82}
+.rf-row{display:flex;align-items:center;gap:.5em;justify-content:center}
+.rf-g{display:grid;grid-template-columns:repeat(7,1.55em);grid-auto-rows:1.55em;border:2px solid #4a5874;background:#fff}
+.rf-g i{border:1px solid #d5dbe6;transition:background .45s}
+.rf-g i.h{background:#8fd3c8}.rf-g i.c{background:#e87f1c}
+.rf-g.cur{box-shadow:0 0 0 .2em rgba(232,127,28,.35)}
+.rf-ar{display:flex;flex-direction:column;align-items:center;font-size:.66em;font-weight:700;color:#c2410c;font-family:var(--mono);padding-top:1.4em}
+.rf-ar b{font-size:1.9em;color:#8a97ab;line-height:1}
+.rf-n{display:flex;gap:.6em;align-items:center;font-family:var(--mono);font-weight:700;font-size:1.25em}
+.rf-n span{opacity:.22;transition:opacity .4s;color:#12305e}
+.rf-n span.on{opacity:1}.rf-n span.cur{color:#c2410c}
+.rf-n i{font-style:normal;color:#8a97ab;font-size:.8em}
+.s73{display:flex;gap:2.6em;justify-content:center;align-items:stretch;width:100%}
+.s73>div{display:flex;flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;border-top:3px solid #12305e;padding-top:.6em}
+.s73 h4{margin:0;font-size:1.05em;color:#12305e}
+.s73 .gr{display:flex;gap:.6em;align-items:center;min-height:9.4em}
+.s73 .g7{display:grid;grid-template-columns:repeat(7,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#f7c4b2}
+.s73 .g3{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#bcd3f5}
+.s73 .gr i{border:1px solid rgba(74,88,116,.35)}
+.s73 .gr b{color:#8a97ab;font-size:1.2em}
+.s73 .num{font-family:var(--mono);font-weight:700;font-size:1.9em;color:#12305e}
+.s73 .ok .num{color:#0f8f8c}
+.s73 p{margin:0;font-size:.82em;color:#1c2533;text-align:center;line-height:1.45}
+.s73 code{font-family:var(--mono)}
+</style><style>
+.lw{display:flex;gap:1.2em;align-items:stretch;width:100%;flex:1 1 0;min-height:0}
+.lw .cw-code{flex:1.2 1 0;font-size:var(--cfs,.7em);line-height:1.6}
+.lw-r{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em}
+.lw-row{display:flex;align-items:center;gap:.55em;border-top:1px solid var(--line);padding:.03em .3em;opacity:.16;transition:opacity .4s,background .4s}
+.lw-row.on{opacity:1}.lw-row.cur{background:#fff1e3;box-shadow:inset .25em 0 0 #e87f1c}
+.lw-row svg{width:3.5em!important;height:2.45em!important}
+.lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
+.lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
+.lw .an-bar{margin-top:.3em}
+</style><div class="lw" id="lwinvres" style="--cfs:0.62em"><div class="cw-code"><div class="cw-l" data-g="0">class InvertedResidual(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, c_in, c_out, stride=1, expand=6):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="0">        mid = c_in * expand<span class="cm"></span></div><div class="cw-l" data-g="0">        self.use_shortcut = stride == 1 and c_in == c_out<span class="cm"></span></div><div class="cw-l" data-g="1">        self.expand = nn.Sequential(<span class="cm"></span></div><div class="cw-l" data-g="1">            nn.Conv2d(c_in, mid, 1, bias=False),<span class="cm"></span></div><div class="cw-l" data-g="1">            nn.BatchNorm2d(mid), nn.ReLU6())       <span class="cm"> # (1)</span></div><div class="cw-l" data-g="2">        self.depthwise = nn.Sequential(<span class="cm"></span></div><div class="cw-l" data-g="2">            nn.Conv2d(mid, mid, 3, stride, 1,<span class="cm"></span></div><div class="cw-l" data-g="2">                      groups=mid, bias=False),<span class="cm"></span></div><div class="cw-l" data-g="2">            nn.BatchNorm2d(mid), nn.ReLU6())       <span class="cm"> # (2)</span></div><div class="cw-l" data-g="3">        self.project = nn.Sequential(<span class="cm"></span></div><div class="cw-l" data-g="3">            nn.Conv2d(mid, c_out, 1, bias=False),<span class="cm"></span></div><div class="cw-l" data-g="3">            nn.BatchNorm2d(c_out))                 <span class="cm"> # (3)</span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="0">        out = self.expand(x)<span class="cm"></span></div><div class="cw-l" data-g="0">        out = self.depthwise(out)<span class="cm"></span></div><div class="cw-l" data-g="0">        out = self.project(out)<span class="cm"></span></div><div class="cw-l" data-g="0">        if self.use_shortcut:<span class="cm"></span></div><div class="cw-l" data-g="4">            out = x + out                          <span class="cm"> # (4)</span></div><div class="cw-l" data-g="0">        return out<span class="cm"></span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="27.4" y="7.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="0.63" stroke="#fff" stroke-width="1.2"/><rect x="23.4" y="11.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="0.82" stroke="#fff" stroke-width="1.2"/><rect x="19.4" y="15.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">อินพุตของบล็อก x</div><div style="font-size:.8em;color:#5b6b82">ตัวอย่าง <code>InvertedResidual(24, 24)</code> ขยาย 6 เท่า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 24, 56, 56]</div></div><div class="lw-row" data-i="1"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="31.4" y="3.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.56" stroke="#fff" stroke-width="1.2"/><rect x="27.4" y="7.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.67" stroke="#fff" stroke-width="1.2"/><rect x="23.4" y="11.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.78" stroke="#fff" stroke-width="1.2"/><rect x="19.4" y="15.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.89" stroke="#fff" stroke-width="1.2"/><rect x="15.4" y="19.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">expand: conv 1×1 + BN + ReLU6</div><div style="font-size:.8em;color:#5b6b82">ช่อง 24 × 6 = 144 ด้านเท่าเดิม</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 144, 56, 56]</div></div><div class="lw-row" data-i="2"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="31.4" y="3.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.56" stroke="#fff" stroke-width="1.2"/><rect x="27.4" y="7.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.67" stroke="#fff" stroke-width="1.2"/><rect x="23.4" y="11.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.78" stroke="#fff" stroke-width="1.2"/><rect x="19.4" y="15.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.89" stroke="#fff" stroke-width="1.2"/><rect x="15.4" y="19.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">depthwise: conv 3×3 <code>groups=144</code></div><div style="font-size:.8em;color:#5b6b82">ตัวกรองหนึ่งตัวต่อหนึ่งช่อง ช่องเท่าเดิม</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 144, 56, 56]</div></div><div class="lw-row" data-i="3"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="27.4" y="7.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.63" stroke="#fff" stroke-width="1.2"/><rect x="23.4" y="11.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.82" stroke="#fff" stroke-width="1.2"/><rect x="19.4" y="15.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">project: conv 1×1 + BN</div><div style="font-size:.8em;color:#5b6b82">ลดช่องกลับ ไม่มี ReLU</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 24, 56, 56]</div></div><div class="lw-row" data-i="4"><!--#6d4bb3--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#6d4bb3;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">4</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="27.4" y="7.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="0.63" stroke="#fff" stroke-width="1.2"/><rect x="23.4" y="11.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="0.82" stroke="#fff" stroke-width="1.2"/><rect x="19.4" y="15.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">บวกทางลัด</div><div style="font-size:.8em;color:#5b6b82">ทำได้เพราะ stride 1 และช่องเข้าเท่าช่องออก ทั้งบล็อกมี 8,832 พารามิเตอร์ เท่ากับของ <code>torchvision</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6d4bb3;font-size:.92em;white-space:nowrap">[1, 24, 56, 56]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+<script>(function(){
+  var root=document.getElementById('lwinvres'), NUM=[0, 1, 2, 3, 4], DT=["เริ่มที่ อินพุตของบล็อก x รูปทรง <b>[1, 24, 56, 56]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> expand: conv 1×1 + BN + ReLU6 ได้เทนเซอร์รูปทรง <b>[1, 144, 56, 56]</b><span class=\"cal\">ช่อง 24 × 6 = 144 ด้านเท่าเดิม</span>", "<i>(2)</i> depthwise: conv 3×3 <code>groups=144</code> ได้เทนเซอร์รูปทรง <b>[1, 144, 56, 56]</b><span class=\"cal\">ตัวกรองหนึ่งตัวต่อหนึ่งช่อง ช่องเท่าเดิม</span>", "<i>(3)</i> project: conv 1×1 + BN ได้เทนเซอร์รูปทรง <b>[1, 24, 56, 56]</b><span class=\"cal\">ลดช่องกลับ ไม่มี ReLU</span>", "<i>(4)</i> บวกทางลัด ได้เทนเซอร์รูปทรง <b>[1, 24, 56, 56]</b><span class=\"cal\">ทำได้เพราะ stride 1 และช่องเข้าเท่าช่องออก ทั้งบล็อกมี 8,832 พารามิเตอร์ เท่ากับของ <code>torchvision</code></span>"], step=0, TICK=2800;
+  var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
+  function render(){
+    var s=Math.min(step,NUM.length-1);
+    for(var i=0;i<L.length;i++) L[i].classList.toggle('on', NUM[s]>0&&+L[i].dataset.g===NUM[s]);
+    for(var j=0;j<Rw.length;j++){ Rw[j].classList.toggle('on',j<=s); Rw[j].classList.toggle('cur',j===s); }
+    d.innerHTML=DT[s]; posEl.textContent='ขั้นที่ '+(s+1)+' จาก '+NUM.length;
+  }
+  function advance(){ step++; if(step>=NUM.length+2) step=0; render(); }
+
+  var slide=root.closest('.slide'), playing=true, was=false;
+  var btn=root.querySelector('[data-a=play]');
+  function setPlay(v){ playing=v; btn.textContent=v?'❚❚ หยุด':'▶ เล่น'; }
+  btn.onclick=function(){ setPlay(!playing); };
+  root.querySelector('[data-a=step]').onclick=function(){ setPlay(false); advance(); };
+  root.querySelector('[data-a=reset]').onclick=function(){ step=0; render(); setPlay(true); };
+  setInterval(function(){
+    var on=slide.classList.contains('active');
+    if(on&&!was){ step=0; render(); setPlay(true); }
+    was=on;
+    if(on&&playing) advance();
+  }, TICK);
+  render();
+
+})();</script></div></section>
+<section class="slide mid" data-title="ทำไมต้องมี SENet: ให้โครงข่ายเลือกเองว่าช่องใดสำคัญกับภาพนี้" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.40"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">ทำไมต้องมี SENet: ให้โครงข่ายเลือกเองว่าช่องใดสำคัญกับภาพนี้</span><span class="tag">README 5.1 · ผลจากเปเปอร์</span></h2></header><div class="body"><div class="tiles"><div class="tile "><div class="num">24.80%</div><div class="k">ResNet-50 · top-1 error</div><div class="s">top-5 error 7.48% · 3.86 GFLOPs</div></div><div class="tile ok"><div class="num">23.29%</div><div class="k">SE-ResNet-50 · top-1 error</div><div class="s">top-5 error 6.62% · 3.87 GFLOPs</div></div><div class="tile "><div class="num">2.251%</div><div class="k">ผู้ชนะ ILSVRC 2017</div><div class="s">top-5 error ของชุดโมเดล SENet</div></div></div><div class="note eye"><span class="lbl">ที่มา</span><span>convolution ให้ทุกช่องมีความสำคัญเท่ากันกับทุกภาพ แต่ภาพสุนัขกับภาพรถควรใช้ช่องต่างกัน Hu et al. (2017) เติมบล็อกเล็ก ๆ ที่คำนวณ <b>น้ำหนักของแต่ละช่อง</b> จากภาพที่เข้ามา แล้วคูณกลับ ผิดน้อยลง 1.51 จุด โดยการคำนวณแทบเท่าเดิม ตัวเลขจากตารางที่ 2 ของ Squeeze-and-Excitation Networks</span></div></div></section>
+<section class="slide mid" data-title="SE block: บีบแผนที่เหลือหนึ่งค่าต่อช่อง คำนวณน้ำหนัก แล้วคูณกลับ" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.15"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE block: บีบแผนที่เหลือหนึ่งค่าต่อช่อง คำนวณน้ำหนัก แล้วคูณกลับ</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A3</span></h2></header><div class="body"><style>
+.wc{display:flex;gap:2.2em;width:100%;justify-content:center}
+.wc>div{flex:1 1 0;min-width:0;border-top:3px solid #12305e;padding-top:.5em;display:flex;flex-direction:column;gap:.5em;align-items:center}
+.wc h4{margin:0;color:#12305e}
+.wc .col{display:flex;align-items:center;gap:.35em;height:10.5em}
+.wc .bar{width:2.6em;border-radius:.3em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:.8em;padding-bottom:.25em}
+.wc .op{font-size:.62em;font-weight:700;color:#5b6b82;text-align:center;line-height:1.25;width:5.2em}
+.wc .op i{display:block;font-style:normal;font-size:1.6em;color:#8a97ab;line-height:1}
+.wc p{margin:0;font-size:.8em;text-align:center;line-height:1.4;color:#1c2533}
+.fw{display:flex;align-items:center;justify-content:center;gap:.3em;width:100%;flex-wrap:nowrap}
+.fw .t{font-family:var(--mono);font-weight:700;color:#12305e;font-size:.8em;white-space:nowrap;text-align:center;line-height:1.3}
+.fw .t small{display:block;font-family:inherit;font-weight:500;color:#5b6b82;font-size:.86em}
+.fw .l{border-radius:.4em;padding:.5em .6em;font-weight:700;font-size:.84em;color:#fff;text-align:center;line-height:1.3;white-space:nowrap}
+.fw .l small{display:block;font-family:var(--mono);font-weight:600;font-size:.84em;opacity:.95}
+.fw .a{color:#8a97ab;font-weight:700;font-size:1.2em}
+.fw .cv{background:#2563a8}.fw .dw{background:#6d4bb3}.fw .se{background:#0f8f8c}.fw .pl{background:#e87f1c}.fw .ad{background:#c2410c}
+.fwrap{position:relative;width:100%;padding-top:3.4em}
+.fwrap .sc{position:absolute;top:1.1em;left:var(--l);right:var(--r);height:2.1em;border:.2em solid #e87f1c;border-bottom:0;border-radius:.6em .6em 0 0}
+.fwrap .sc span{position:absolute;top:-.1em;left:50%;transform:translate(-50%,-60%);background:var(--bg,#f5f7fb);padding:0 .5em;font-size:.72em;font-weight:700;color:#c2410c;white-space:nowrap}
+.dl{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em;width:100%}
+.dl>div{border-top:3px solid #12305e;padding-top:.4em;display:flex;flex-direction:column;align-items:center;gap:.35em}
+.dl>div.ok{border-top-color:#0f8f8c}
+.dl h4{margin:0;font-size:.9em;color:#12305e;text-align:center}
+.dl .pic{height:8.6em;display:flex;align-items:center;justify-content:center;gap:.5em}
+.dl .im{border:2px solid #4a5874;background:#dbe8fb}
+.dl .st{display:flex;gap:.14em;align-items:center}
+.dl .st i{display:block;border-radius:.15em;background:#2563a8}
+.dl p{margin:0;font-size:.72em;text-align:center;line-height:1.35;color:#1c2533}
+.dl .ok h4{color:#0f8f8c}
+</style><div class="fwrap" style="--l:6%;--r:12%"><div class="sc"><span>x เดิมถูกส่งมาคูณกับน้ำหนัก</span></div><div class="fw"><div class="t">[1, 64, 56, 56]</div><div class="a">→</div><div class="l pl">squeeze<small>เฉลี่ยทั้งแผนที่</small></div><div class="a">→</div><div class="t">[1, 64]</div><div class="a">→</div><div class="l se">fc1 + ReLU<small>64 → 4</small></div><div class="a">→</div><div class="t">[1, 4]</div><div class="a">→</div><div class="l se">fc2 + Sigmoid<small>4 → 64</small></div><div class="a">→</div><div class="t">[1, 64]</div><div class="a">→</div><div class="l ad">คูณกลับ<small>x × น้ำหนัก</small></div><div class="a">→</div><div class="t">[1, 64, 56, 56]</div></div></div><div style="margin-top:.9em"><div class="stp"><span class="n">1</span><span><b>squeeze</b> เฉลี่ยแผนที่ 56×56 ของแต่ละช่องเหลือค่าเดียว ได้เวกเตอร์ 64 ค่า ที่สรุปว่าแต่ละช่องตอบสนองต่อภาพนี้มากเพียงใด</span></div><div class="stp"><span class="n">2</span><span><b>excitation</b> <code>Linear</code> สองชั้นที่ลดเหลือ 64 / 16 = 4 ค่าแล้วขยายกลับ ตามด้วย Sigmoid ได้น้ำหนัก 64 ค่า อยู่ระหว่าง 0 กับ 1</span></div><div class="stp"><span class="n">3</span><span><b>คูณกลับ</b> น้ำหนักรูปทรง [1, 64, 1, 1] คูณกับ [1, 64, 56, 56] ช่องที่ได้น้ำหนักใกล้ 1 ผ่านไปเต็มที่ ช่องที่ได้ใกล้ 0 ถูกลด ทั้งบล็อกมีเพียง 580 พารามิเตอร์</span></div></div></div></section>
+<section class="slide " data-title="SE block ทีละขั้น: บีบเหลือ [1, 64] แล้วคูณกลับเป็น [1, 64, 56, 56]" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.12"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE block ทีละขั้น: บีบเหลือ [1, 64] แล้วคูณกลับเป็น [1, 64, 56, 56]</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A3</span></h2></header><div class="body"><style>
+.an{display:flex;flex-direction:column;gap:.7em;align-items:center}
+.an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
+.an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
+.an-bar button:hover{background:#e8eefb}
+.an-bar .an-pos{margin-left:.8em;color:#5b6b82;font-family:var(--mono)}
+.cv-row{display:flex;align-items:center;gap:.9em}
+.cv-col{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.cv-t{font-size:.72em;font-weight:600;color:#5b6b82}
+.cv-op{font-size:1.5em;font-weight:700;color:#8a97ab;padding-top:1em}
+.cv-grid{display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);position:relative;border:2px solid #4a5874;--c:2.3em}
+.cv-grid>span{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #c5cede;font-family:var(--mono);font-weight:700;line-height:1.05}
+.cv-grid>span small{font-size:.6em;font-weight:600;color:#5b6b82}
+.cv-in .lo{background:#3a3f4b;color:#fff}.cv-in .hi{background:#eef1f6;color:#12305e}
+.cv-k .p{background:#bcd3f5}.cv-k .z{background:#eceff4}.cv-k .m{background:#f7c4b2}
+.cv-p{--c:3.1em}.cv-p .p{background:#dbe8fb}.cv-p .z{background:#f4f6f9;color:#8a97ab}.cv-p .m{background:#fbdfd4}
+.cv-win{position:absolute;left:-2px;top:-2px;width:calc(var(--c)*3 + 4px);height:calc(var(--c)*3 + 4px);border:.22em solid #e87f1c;box-sizing:border-box;
+  transition:transform .5s ease;pointer-events:none;border-radius:3px}
+.cv-out>span{background:#fff;color:#12305e;transition:background .3s}
+.cv-out>span.now{outline:.2em solid #e87f1c;outline-offset:-.2em;background:#fff1e3}
+.cv-out>span.neg{background:#fbdfd4}.cv-out>span.zero{background:#eceff4}
+.cv-sum{font-family:var(--mono);font-weight:700;color:#12305e;min-height:1.5em}
+.cv-sum b{color:#c2410c;font-size:1.15em}
+.cv-line{font-family:var(--mono);font-size:.82em;color:#1c2533;min-height:1.6em;text-align:center}
+.cv-line b{color:#c2410c}
+.pa-row{display:flex;align-items:center;gap:2.2em;width:100%;justify-content:center}
+.pa-vis{position:relative;width:9.6em;height:9em;flex:none}
+.pa-layer{position:absolute;display:grid;grid-template-columns:repeat(11,.58em);grid-auto-rows:.58em;border:2px solid #4a5874;opacity:0;transition:opacity .5s,transform .5s}
+.pa-layer i{border:.5px solid rgba(74,88,116,.35)}
+.pa-layer.on{opacity:1}
+.pa-l0{left:0;top:2.2em;background:#f9c9c9}.pa-l1{left:1.1em;top:1.1em;background:#c8ecc9}.pa-l2{left:2.2em;top:0;background:#c9d9f9}
+.pa-bias{position:absolute;right:-.2em;bottom:.2em;background:#c92a2a;color:#fff;font-weight:700;font-size:.8em;border-radius:1em;padding:.1em .55em;opacity:0;transition:opacity .5s}
+.pa-bias.on{opacity:1}
+.pa-steps{display:flex;flex-direction:column;gap:.3em;min-width:17em}
+.pa-st{display:flex;justify-content:space-between;gap:1.5em;padding:.3em .6em;border-top:1px solid var(--line);opacity:.28;transition:opacity .4s}
+.pa-st.on{opacity:1}.pa-st.cur{background:#fff1e3}
+.pa-st b{font-family:var(--mono);color:#12305e}
+.pa-f{display:grid;grid-template-columns:repeat(12,1em);grid-auto-rows:1em;gap:.22em;flex:none}
+.pa-f i{background:#dfe5ef;border-radius:2px;transition:background .25s}
+.pa-f i.on{background:#0f8f8c}
+.pa-total{font-family:var(--mono);font-weight:700;font-size:1.7em;color:#0f8f8c;text-align:center;min-height:1.3em}
+.pa-cap{font-size:.72em;color:#5b6b82;text-align:center}
+</style><style>
+.cw{display:flex;gap:1.3em;align-items:stretch;width:100%}
+.cw-code{flex:1 1 0;min-width:0;overflow:hidden;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0;background:#0f1b33;color:#dfe7f5;border-radius:.5em;padding:.8em .2em;font-family:var(--mono);font-size:.64em;line-height:1.62;display:flex;flex-direction:column;justify-content:center}
+.cw-l{white-space:pre;padding:0 .8em;border-left:.28em solid transparent;opacity:.42;transition:opacity .3s,background .3s}
+.cw-l.on{opacity:1;background:rgba(232,127,28,.24);border-left-color:#e87f1c}
+.cw-l .cm{color:#8fd3c8}
+.cw-r{flex:1.25 1 0;min-width:0;display:flex;flex-direction:column;gap:.6em;align-items:center;justify-content:center}
+.cw-v{display:none;min-height:14.6em;align-items:center;justify-content:center;gap:.5em .6em;width:100%;flex-wrap:wrap}
+.cw-v.on{display:flex}
+.cw-v .cv-grid{--c:1.8em!important}.cw-v .cv-op{font-size:1.2em}
+.cw-v .cv-in .sel{box-shadow:inset 0 0 0 .16em #e87f1c}
+.cw-tx{min-height:5.4em;width:100%;border-left:.22em solid #0f8f8c;padding:.1em .9em;font-size:.86em;line-height:1.5;color:#1c2533}
+.cw-tx b{color:#12305e}.cw-tx code{font-family:var(--mono);background:#e8eefb;border-radius:.25em;padding:0 .25em;font-size:.92em}
+.dm{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:.2em .3em;align-items:center;justify-items:center}.dm .w{grid-column:2;font-size:.7em;font-weight:700;color:#0f8f8c;white-space:nowrap}.dm .h{grid-row:2;font-size:.7em;font-weight:700;color:#12305e;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}.dm .g{grid-column:2;grid-row:2}.one{border:2px dashed #e87f1c;border-radius:.5em;padding:.35em .5em .2em;display:flex;flex-direction:column;align-items:center;gap:.2em}.one small{font-size:.62em;font-weight:700;color:#c2410c;white-space:nowrap}.cw-v .one .cv-grid{--c:1.15em!important;font-size:.7em}
+.cw-big{font-family:var(--mono);font-weight:700;font-size:1.1em;color:#c2410c;white-space:nowrap;padding-top:.9em}
+.sh{display:flex;align-items:flex-start;gap:.25em;font-family:var(--mono)}
+.sh>i{font-style:normal;font-weight:700;font-size:1.3em;color:#8a97ab;padding-top:.1em}
+.sh>div{display:flex;flex-direction:column;align-items:center;min-width:3.3em}
+.sh>div b{font-size:1.3em;color:#12305e;background:#fff;border:2px solid #4a5874;border-radius:.3em;padding:0 .45em}
+.sh>div small{font-family:var(--sans,inherit);font-size:.58em;color:#5b6b82;text-align:center;line-height:1.25;margin-top:.25em}
+.sh>div small em{font-style:normal;font-weight:700;color:#0f8f8c;display:block;font-size:1.15em}
+.shrow{display:flex;align-items:center;gap:.7em}
+.shrow>span.nm{font-family:var(--mono);font-weight:700;color:#12305e;min-width:4.6em;text-align:right;font-size:.9em}
+.shrow>span.ar{font-size:1.3em;color:#8a97ab;font-weight:700}
+.shcol{display:flex;flex-direction:column;gap:.5em;align-items:flex-start;font-size:.8em}
+.fbox{border:2px solid #e87f1c;background:#fff6ec;border-radius:.5em;padding:.4em .8em;font-family:var(--mono);font-weight:700;color:#c2410c;text-align:center;font-size:.9em;line-height:1.4}
+.fbox small{display:block;color:#5b6b82;font-weight:600;font-size:.72em}
+.sel2{display:flex;gap:1.6em;font-size:.82em;align-items:center;flex-wrap:wrap;justify-content:center}
+.sel2 .grp{display:flex;gap:.35em;align-items:center}
+.sel2 .grp>b{font-family:var(--mono);margin-right:.25em}
+.sel2 button{font:inherit;font-weight:700;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.2em .85em;cursor:pointer;font-family:var(--mono)}
+.sel2 .gp button.on{background:#0f8f8c;color:#fff;border-color:#0f8f8c}
+.sel2 .gs button.on{background:#6d4bb3;color:#fff;border-color:#6d4bb3}
+.sp-why{font-size:.84em;color:#1c2533;text-align:center;min-height:1.5em}
+.sp-why b{color:#12305e}
+.pp{display:flex;gap:2em;align-items:center;justify-content:center;width:100%}
+.pp-fs{display:flex;flex-direction:column;gap:.9em}
+.pp-f{display:flex;align-items:center;gap:.5em}
+.pp-f .nm{font-size:.74em;font-weight:700;color:#0f8f8c;width:5.2em;line-height:1.25}
+.pp-g{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874}
+.pp-g i{border:1px solid rgba(74,88,116,.35)}
+.pp-g.r{background:#f9c9c9}.pp-g.g{background:#c8ecc9}.pp-g.b{background:#c9d9f9}
+.pp-b{background:#c92a2a;color:#fff;font-weight:700;border-radius:1em;padding:.1em .6em;font-size:.8em;white-space:nowrap}
+.pp-cap{display:flex;gap:.5em;font-size:.66em;color:#5b6b82;padding-left:7.9em}
+.pp-cap span{width:5.75em;text-align:center}
+.pp-t{display:flex;flex-direction:column;min-width:23em}
+.pp-t>div{display:grid;grid-template-columns:1.6em 1fr auto;gap:.6em;align-items:center;border-top:1px solid var(--line);padding:.36em .3em}
+.pp-t>div>span:first-child{width:1.5em;height:1.5em;border-radius:50%;background:#0f8f8c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.pp-t>div b{font-family:var(--mono);font-size:1.2em;color:#12305e}
+.pp-t>div.tot{background:#e6f5f3}.pp-t>div.tot b{color:#0f8f8c;font-size:1.45em}
+.vs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:100%;align-items:end}
+.vs>div{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.2em .3em;border-left:1px solid var(--line)}
+.vs>div:first-child{border-left:0}
+.vs .hd{font-weight:700;color:#12305e}
+.vs .op{font-size:.72em;color:#c2410c;font-weight:700;font-family:var(--mono);min-height:2.6em;text-align:center;line-height:1.3}
+.vs .pic{height:8.4em;display:flex;align-items:center;justify-content:center}
+.vs .big{font-family:var(--mono);font-weight:700;font-size:.98em;white-space:nowrap}
+.vs .ch{color:#c2410c}.vs .sd{color:#2563a8}
+.vs small{font-size:.68em;color:#5b6b82}
+.rf-row{display:flex;align-items:center;gap:.5em;justify-content:center}
+.rf-g{display:grid;grid-template-columns:repeat(7,1.55em);grid-auto-rows:1.55em;border:2px solid #4a5874;background:#fff}
+.rf-g i{border:1px solid #d5dbe6;transition:background .45s}
+.rf-g i.h{background:#8fd3c8}.rf-g i.c{background:#e87f1c}
+.rf-g.cur{box-shadow:0 0 0 .2em rgba(232,127,28,.35)}
+.rf-ar{display:flex;flex-direction:column;align-items:center;font-size:.66em;font-weight:700;color:#c2410c;font-family:var(--mono);padding-top:1.4em}
+.rf-ar b{font-size:1.9em;color:#8a97ab;line-height:1}
+.rf-n{display:flex;gap:.6em;align-items:center;font-family:var(--mono);font-weight:700;font-size:1.25em}
+.rf-n span{opacity:.22;transition:opacity .4s;color:#12305e}
+.rf-n span.on{opacity:1}.rf-n span.cur{color:#c2410c}
+.rf-n i{font-style:normal;color:#8a97ab;font-size:.8em}
+.s73{display:flex;gap:2.6em;justify-content:center;align-items:stretch;width:100%}
+.s73>div{display:flex;flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;border-top:3px solid #12305e;padding-top:.6em}
+.s73 h4{margin:0;font-size:1.05em;color:#12305e}
+.s73 .gr{display:flex;gap:.6em;align-items:center;min-height:9.4em}
+.s73 .g7{display:grid;grid-template-columns:repeat(7,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#f7c4b2}
+.s73 .g3{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#bcd3f5}
+.s73 .gr i{border:1px solid rgba(74,88,116,.35)}
+.s73 .gr b{color:#8a97ab;font-size:1.2em}
+.s73 .num{font-family:var(--mono);font-weight:700;font-size:1.9em;color:#12305e}
+.s73 .ok .num{color:#0f8f8c}
+.s73 p{margin:0;font-size:.82em;color:#1c2533;text-align:center;line-height:1.45}
+.s73 code{font-family:var(--mono)}
+</style><style>
+.lw{display:flex;gap:1.2em;align-items:stretch;width:100%;flex:1 1 0;min-height:0}
+.lw .cw-code{flex:1.2 1 0;font-size:var(--cfs,.7em);line-height:1.6}
+.lw-r{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em}
+.lw-row{display:flex;align-items:center;gap:.55em;border-top:1px solid var(--line);padding:.03em .3em;opacity:.16;transition:opacity .4s,background .4s}
+.lw-row.on{opacity:1}.lw-row.cur{background:#fff1e3;box-shadow:inset .25em 0 0 #e87f1c}
+.lw-row svg{width:3.5em!important;height:2.45em!important}
+.lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
+.lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
+.lw .an-bar{margin-top:.3em}
+</style><div class="lw" id="lwse" style="--cfs:0.87em"><div class="cw-code"><div class="cw-l" data-g="0">class SEBlock(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, channels, r=16):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="0">        self.pool = nn.AdaptiveAvgPool2d(1)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc1 = nn.Linear(channels, channels // r)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc2 = nn.Linear(channels // r, channels)<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="1">        s = self.pool(x).flatten(1)         <span class="cm"> # (1)</span></div><div class="cw-l" data-g="2">        s = torch.relu(self.fc1(s))         <span class="cm"> # (2)</span></div><div class="cw-l" data-g="3">        s = torch.sigmoid(self.fc2(s))      <span class="cm"> # (3)</span></div><div class="cw-l" data-g="4">        return x * s[:, :, None, None]      <span class="cm"> # (4)</span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="29.4" y="5.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="25.4" y="9.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="21.4" y="13.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="17.4" y="17.4" width="37.3" height="37.3" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">อินพุต x</div><div style="font-size:.8em;color:#5b6b82">แผนที่ 64 ช่อง</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 64, 56, 56]</div></div><div class="lw-row" data-i="1"><!--#e87f1c--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#e87f1c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="15.6" width="12" height="28.9" rx="3" fill="#e87f1c"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">squeeze: เฉลี่ยทั้งแผนที่ แล้วคลี่</div><div style="font-size:.8em;color:#5b6b82">เหลือหนึ่งค่าต่อช่อง</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#e87f1c;font-size:.92em;white-space:nowrap">[1, 64]</div></div><div class="lw-row" data-i="2"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="21.9" width="12" height="16.3" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600"><code>fc1</code> + ReLU</div><div style="font-size:.8em;color:#5b6b82">ลดเหลือ 64 / 16 = 4 ค่า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 4]</div></div><div class="lw-row" data-i="3"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="15.6" width="12" height="28.9" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600"><code>fc2</code> + Sigmoid</div><div style="font-size:.8em;color:#5b6b82">น้ำหนักของแต่ละช่อง ค่า 0 ถึง 1</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 64]</div></div><div class="lw-row" data-i="4"><!--#6d4bb3--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#6d4bb3;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">4</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="29.4" y="5.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="25.4" y="9.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="21.4" y="13.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="17.4" y="17.4" width="37.3" height="37.3" rx="2" fill="#6d4bb3" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">คูณกลับทีละช่อง</div><div style="font-size:.8em;color:#5b6b82"><code>s[:, :, None, None]</code> มีรูปทรง [1, 64, 1, 1]</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6d4bb3;font-size:.92em;white-space:nowrap">[1, 64, 56, 56]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+<script>(function(){
+  var root=document.getElementById('lwse'), NUM=[0, 1, 2, 3, 4], DT=["เริ่มที่ อินพุต x รูปทรง <b>[1, 64, 56, 56]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> squeeze: เฉลี่ยทั้งแผนที่ แล้วคลี่ ได้เทนเซอร์รูปทรง <b>[1, 64]</b><span class=\"cal\">เหลือหนึ่งค่าต่อช่อง</span>", "<i>(2)</i> <code>fc1</code> + ReLU ได้เทนเซอร์รูปทรง <b>[1, 4]</b><span class=\"cal\">ลดเหลือ 64 / 16 = 4 ค่า</span>", "<i>(3)</i> <code>fc2</code> + Sigmoid ได้เทนเซอร์รูปทรง <b>[1, 64]</b><span class=\"cal\">น้ำหนักของแต่ละช่อง ค่า 0 ถึง 1</span>", "<i>(4)</i> คูณกลับทีละช่อง ได้เทนเซอร์รูปทรง <b>[1, 64, 56, 56]</b><span class=\"cal\"><code>s[:, :, None, None]</code> มีรูปทรง [1, 64, 1, 1]</span>"], step=0, TICK=2800;
+  var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
+  function render(){
+    var s=Math.min(step,NUM.length-1);
+    for(var i=0;i<L.length;i++) L[i].classList.toggle('on', NUM[s]>0&&+L[i].dataset.g===NUM[s]);
+    for(var j=0;j<Rw.length;j++){ Rw[j].classList.toggle('on',j<=s); Rw[j].classList.toggle('cur',j===s); }
+    d.innerHTML=DT[s]; posEl.textContent='ขั้นที่ '+(s+1)+' จาก '+NUM.length;
+  }
+  function advance(){ step++; if(step>=NUM.length+2) step=0; render(); }
+
+  var slide=root.closest('.slide'), playing=true, was=false;
+  var btn=root.querySelector('[data-a=play]');
+  function setPlay(v){ playing=v; btn.textContent=v?'❚❚ หยุด':'▶ เล่น'; }
+  btn.onclick=function(){ setPlay(!playing); };
+  root.querySelector('[data-a=step]').onclick=function(){ setPlay(false); advance(); };
+  root.querySelector('[data-a=reset]').onclick=function(){ step=0; render(); setPlay(true); };
+  setInterval(function(){
+    var on=slide.classList.contains('active');
+    if(on&&!was){ step=0; render(); setPlay(true); }
+    was=on;
+    if(on&&playing) advance();
+  }, TICK);
+  render();
+
+})();</script></div></section>
+<section class="slide " data-title="คำถามของ EfficientNet: ถ้าจะขยายโมเดล ควรเพิ่มความลึก ความกว้าง หรือขนาดภาพ" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.10"><header class="hd"><div class="kicker">EfficientNet · 2019</div><h2><span class="tt">คำถามของ EfficientNet: ถ้าจะขยายโมเดล ควรเพิ่มความลึก ความกว้าง หรือขนาดภาพ</span><span class="tag">README 5.1 · 05b_mobilenet_senet_efficientnet.ipynb · A5</span></h2></header><div class="body"><style>
+.wc{display:flex;gap:2.2em;width:100%;justify-content:center}
+.wc>div{flex:1 1 0;min-width:0;border-top:3px solid #12305e;padding-top:.5em;display:flex;flex-direction:column;gap:.5em;align-items:center}
+.wc h4{margin:0;color:#12305e}
+.wc .col{display:flex;align-items:center;gap:.35em;height:10.5em}
+.wc .bar{width:2.6em;border-radius:.3em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:.8em;padding-bottom:.25em}
+.wc .op{font-size:.62em;font-weight:700;color:#5b6b82;text-align:center;line-height:1.25;width:5.2em}
+.wc .op i{display:block;font-style:normal;font-size:1.6em;color:#8a97ab;line-height:1}
+.wc p{margin:0;font-size:.8em;text-align:center;line-height:1.4;color:#1c2533}
+.fw{display:flex;align-items:center;justify-content:center;gap:.3em;width:100%;flex-wrap:nowrap}
+.fw .t{font-family:var(--mono);font-weight:700;color:#12305e;font-size:.8em;white-space:nowrap;text-align:center;line-height:1.3}
+.fw .t small{display:block;font-family:inherit;font-weight:500;color:#5b6b82;font-size:.86em}
+.fw .l{border-radius:.4em;padding:.5em .6em;font-weight:700;font-size:.84em;color:#fff;text-align:center;line-height:1.3;white-space:nowrap}
+.fw .l small{display:block;font-family:var(--mono);font-weight:600;font-size:.84em;opacity:.95}
+.fw .a{color:#8a97ab;font-weight:700;font-size:1.2em}
+.fw .cv{background:#2563a8}.fw .dw{background:#6d4bb3}.fw .se{background:#0f8f8c}.fw .pl{background:#e87f1c}.fw .ad{background:#c2410c}
+.fwrap{position:relative;width:100%;padding-top:3.4em}
+.fwrap .sc{position:absolute;top:1.1em;left:var(--l);right:var(--r);height:2.1em;border:.2em solid #e87f1c;border-bottom:0;border-radius:.6em .6em 0 0}
+.fwrap .sc span{position:absolute;top:-.1em;left:50%;transform:translate(-50%,-60%);background:var(--bg,#f5f7fb);padding:0 .5em;font-size:.72em;font-weight:700;color:#c2410c;white-space:nowrap}
+.dl{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em;width:100%}
+.dl>div{border-top:3px solid #12305e;padding-top:.4em;display:flex;flex-direction:column;align-items:center;gap:.35em}
+.dl>div.ok{border-top-color:#0f8f8c}
+.dl h4{margin:0;font-size:.9em;color:#12305e;text-align:center}
+.dl .pic{height:8.6em;display:flex;align-items:center;justify-content:center;gap:.5em}
+.dl .im{border:2px solid #4a5874;background:#dbe8fb}
+.dl .st{display:flex;gap:.14em;align-items:center}
+.dl .st i{display:block;border-radius:.15em;background:#2563a8}
+.dl p{margin:0;font-size:.72em;text-align:center;line-height:1.35;color:#1c2533}
+.dl .ok h4{color:#0f8f8c}
+</style><div class="dl"><div class=""><h4>โมเดลตั้งต้น</h4><div class="pic"><div class="im" style="width:2.6em;height:2.6em"></div><div class="st"><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i></div></div><p>ภาพเข้า และชั้นห้าชั้น</p></div><div class=""><h4>ลึกขึ้น</h4><div class="pic"><div class="im" style="width:2.6em;height:2.6em"></div><div class="st"><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i></div></div><p>เพิ่มจำนวนชั้น<br>depth</p></div><div class=""><h4>กว้างขึ้น</h4><div class="pic"><div class="im" style="width:2.6em;height:2.6em"></div><div class="st"><i style="width:.42em;height:5.0em"></i><i style="width:.42em;height:5.0em"></i><i style="width:.42em;height:5.0em"></i><i style="width:.42em;height:5.0em"></i><i style="width:.42em;height:5.0em"></i></div></div><p>เพิ่มจำนวนช่องต่อชั้น<br>width</p></div><div class=""><h4>ภาพใหญ่ขึ้น</h4><div class="pic"><div class="im" style="width:4.6em;height:4.6em"></div><div class="st"><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i><i style="width:.42em;height:2.6em"></i></div></div><p>เพิ่มขนาดภาพเข้า<br>resolution</p></div><div class="ok"><h4>ทั้งสามพร้อมกัน</h4><div class="pic"><div class="im" style="width:3.6em;height:3.6em"></div><div class="st"><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i><i style="width:.42em;height:3.7em"></i></div></div><p>compound scaling<br>ขยายอย่างสมดุล</p></div></div><div style="font-size:.5em;margin-top:.5em"><div class="eqbox"><div class="row"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">depth</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;color:#12305e;">α</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">width</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;color:#0f8f8c;">β</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">resolution</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0935em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;color:#e87f1c;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;color:#12305e;">α</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;color:#0f8f8c;">β</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0585em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;color:#e87f1c;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span></div></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>Tan และ Le (Google, 2019) พบว่าขยายทางเดียวแล้วความแม่นอิ่มตัวเร็ว จึงขยายทั้งสามพร้อมกันด้วยตัวเลขตัวเดียว φ โดยใช้ α = 1.2, β = 1.1, γ = 1.15 ซึ่งให้ α × β² × γ² = 1.92 การคำนวณของ convolution โตตามความลึก และโตตามกำลังสองของความกว้างกับขนาดภาพ เพิ่ม φ ทีละ 1 การคำนวณจึงเพิ่มราวสองเท่า</span></div></div></section>
+<section class="slide mid" data-title="บล็อกของ EfficientNet คือ MBConv: inverted residual ของ MobileNetV2 ที่เติม SE ของ SENet" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.15"><header class="hd"><div class="kicker">EfficientNet · 2019</div><h2><span class="tt">บล็อกของ EfficientNet คือ MBConv: inverted residual ของ MobileNetV2 ที่เติม SE ของ SENet</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><div style="font-size:.74em"><style>
+.wc{display:flex;gap:2.2em;width:100%;justify-content:center}
+.wc>div{flex:1 1 0;min-width:0;border-top:3px solid #12305e;padding-top:.5em;display:flex;flex-direction:column;gap:.5em;align-items:center}
+.wc h4{margin:0;color:#12305e}
+.wc .col{display:flex;align-items:center;gap:.35em;height:10.5em}
+.wc .bar{width:2.6em;border-radius:.3em;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:.8em;padding-bottom:.25em}
+.wc .op{font-size:.62em;font-weight:700;color:#5b6b82;text-align:center;line-height:1.25;width:5.2em}
+.wc .op i{display:block;font-style:normal;font-size:1.6em;color:#8a97ab;line-height:1}
+.wc p{margin:0;font-size:.8em;text-align:center;line-height:1.4;color:#1c2533}
+.fw{display:flex;align-items:center;justify-content:center;gap:.3em;width:100%;flex-wrap:nowrap}
+.fw .t{font-family:var(--mono);font-weight:700;color:#12305e;font-size:.8em;white-space:nowrap;text-align:center;line-height:1.3}
+.fw .t small{display:block;font-family:inherit;font-weight:500;color:#5b6b82;font-size:.86em}
+.fw .l{border-radius:.4em;padding:.5em .6em;font-weight:700;font-size:.84em;color:#fff;text-align:center;line-height:1.3;white-space:nowrap}
+.fw .l small{display:block;font-family:var(--mono);font-weight:600;font-size:.84em;opacity:.95}
+.fw .a{color:#8a97ab;font-weight:700;font-size:1.2em}
+.fw .cv{background:#2563a8}.fw .dw{background:#6d4bb3}.fw .se{background:#0f8f8c}.fw .pl{background:#e87f1c}.fw .ad{background:#c2410c}
+.fwrap{position:relative;width:100%;padding-top:3.4em}
+.fwrap .sc{position:absolute;top:1.1em;left:var(--l);right:var(--r);height:2.1em;border:.2em solid #e87f1c;border-bottom:0;border-radius:.6em .6em 0 0}
+.fwrap .sc span{position:absolute;top:-.1em;left:50%;transform:translate(-50%,-60%);background:var(--bg,#f5f7fb);padding:0 .5em;font-size:.72em;font-weight:700;color:#c2410c;white-space:nowrap}
+.dl{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em;width:100%}
+.dl>div{border-top:3px solid #12305e;padding-top:.4em;display:flex;flex-direction:column;align-items:center;gap:.35em}
+.dl>div.ok{border-top-color:#0f8f8c}
+.dl h4{margin:0;font-size:.9em;color:#12305e;text-align:center}
+.dl .pic{height:8.6em;display:flex;align-items:center;justify-content:center;gap:.5em}
+.dl .im{border:2px solid #4a5874;background:#dbe8fb}
+.dl .st{display:flex;gap:.14em;align-items:center}
+.dl .st i{display:block;border-radius:.15em;background:#2563a8}
+.dl p{margin:0;font-size:.72em;text-align:center;line-height:1.35;color:#1c2533}
+.dl .ok h4{color:#0f8f8c}
+</style><div class="fw"><div class="t">[1, 16, 112, 112]</div><div class="a">→</div><div class="l cv">ขยาย conv 1×1<small>16 → 96</small></div><div class="a">→</div><div class="t">[1, 96, 112, 112]</div><div class="a">→</div><div class="l dw">depthwise 3×3 /2<small>groups=96</small></div><div class="a">→</div><div class="t">[1, 96, 56, 56]</div><div class="a">→</div><div class="l se">SE<small>ถ่วงน้ำหนักช่อง</small></div><div class="a">→</div><div class="t">[1, 96, 56, 56]</div><div class="a">→</div><div class="l cv">ลดกลับ conv 1×1<small>96 → 24</small></div><div class="a">→</div><div class="t">[1, 24, 56, 56]</div></div></div><div style="margin-top:1em"><div class="stp"><span class="n">1</span><span>สามขั้นสีน้ำเงินและม่วงคือ <b>inverted residual</b> ของ MobileNetV2: ขยายช่อง ทำ depthwise แล้วลดกลับ</span></div><div class="stp"><span class="n">2</span><span>ขั้นสีเขียวคือ <b>SE block</b> ของ SENet แทรกหลัง depthwise ตอนที่ช่องยังมาก</span></div><div class="stp"><span class="n">3</span><span>บล็อกในภาพคือ <code>MBConv(16, 24, stride=2)</code> ของ EfficientNet-B0 มี 6,004 พารามิเตอร์ เท่ากับของ <code>torchvision</code> ไม่มีทางลัดเพราะย่อครึ่งและเปลี่ยนจำนวนช่อง</span></div></div></div></section>
+<section class="slide " data-title="ที่การคำนวณเท่ากัน EfficientNet แม่นกว่า ResNet และ VGG" data-group="โมเดลที่เน้นประสิทธิภาพ" data-max="1.10"><header class="hd"><div class="kicker">EfficientNet · 2019</div><h2><span class="tt">ที่การคำนวณเท่ากัน EfficientNet แม่นกว่า ResNet และ VGG</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A5</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/results/ch05b_accuracy_vs_gflops.png" alt="ที่การคำนวณเท่ากัน EfficientNet แม่นกว่า ResNet และ VGG" width="1200" height="690"></div><p class="cap">แกนนอนคือการคำนวณต่อหนึ่งภาพ (GFLOPs สเกล log) แกนตั้งคือ top-1 accuracy บน ImageNet EfficientNet-B0 ใช้ <b>0.39 GFLOPs</b> ได้ 77.7% ส่วน ResNet-50 ใช้ 4.09 GFLOPs ได้ 76.1% ตัวเลขจากน้ำหนัก <code>IMAGENET1K_V1</code> ของ <code>torchvision</code></p></div></section>
 <section class="slide " data-title="โมเดลหนึ่งตัวมีอย่างน้อยสี่ตัวเลขที่ต้องดูพร้อมกัน" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.25"><header class="hd"><div class="kicker">เลือกสถาปัตยกรรม</div><h2><span class="tt">โมเดลหนึ่งตัวมีอย่างน้อยสี่ตัวเลขที่ต้องดูพร้อมกัน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/slides/n12-four-dials.jpg" alt="โมเดลหนึ่งตัวมีอย่างน้อยสี่ตัวเลขที่ต้องดูพร้อมกัน" width="1536" height="1020"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>จำนวนพารามิเตอร์</b> กำหนดขนาดไฟล์และหน่วยความจำ</span></div><div class="stp"><span class="n">2</span><span><b>GFLOPs</b> คือจำนวนการคำนวณต่อภาพ</span></div><div class="stp"><span class="n">3</span><span><b>ความเร็วที่วัดจริง</b> ขึ้นกับฮาร์ดแวร์และไลบรารี</span></div><div class="stp"><span class="n">4</span><span><b>ความแม่นบนงานของเรา</b> สี่ตัวเลขนี้ไม่ได้ไปทางเดียวกัน</span></div></div></div></div></section>
 <section class="slide " data-title="หกโมเดลบนเครื่องเดียวกัน" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.40"><header class="hd"><div class="kicker">เลือกสถาปัตยกรรม</div><h2><span class="tt">หกโมเดลบนเครื่องเดียวกัน</span><span class="tag">ตารางหลัก · results/ch05.json</span></h2></header><div class="body"><table class="c8"><thead><tr><th>โมเดล (น้ำหนัก)</th><th>พารามิเตอร์</th><th>GFLOPs</th><th>ImageNet top-1</th><th>ภาพ/วินาที</th><th>มิติของคุณลักษณะ</th><th>ใบถั่ว validation</th><th>ใบถั่ว test</th></tr></thead><tbody><tr><td>VGG-16 (V1)</td><td>138.36M</td><td>15.47</td><td>71.59%</td><td>873</td><td>4096</td><td>89.47%</td><td>89.06%</td></tr><tr><td>ResNet-18 (V1)</td><td>11.69M</td><td>1.81</td><td>69.76%</td><td>1,230</td><td>512</td><td>91.73%</td><td>89.84%</td></tr><tr><td>ResNet-50 (V2)</td><td>25.56M</td><td>4.09</td><td>80.86%</td><td>668</td><td>2048</td><td>91.73%</td><td>90.63%</td></tr><tr><td>MobileNetV3-Large (V2)</td><td>5.48M</td><td>0.22</td><td>75.27%</td><td>1,079</td><td>1280</td><td>93.23%</td><td>95.31%</td></tr><tr><td>EfficientNet-B0 (V1)</td><td>5.29M</td><td>0.39</td><td>77.69%</td><td>837</td><td>1280</td><td>93.23%</td><td>90.63%</td></tr><tr><td>ConvNeXt-Tiny (V1)</td><td>28.59M</td><td>4.46</td><td>82.52%</td><td>2,219</td><td>768</td><td>96.24%</td><td>96.88%</td></tr></tbody></table><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>ความเร็ววัดบน RTX 5090 ด้วย batch 32 ภาพ 224×224 เครื่องนี้มีงานอื่นใช้ GPU ร่วม ค่าจึงแกว่งได้หลายสิบเปอร์เซ็นต์</span></div></div></section>
 <section class="slide " data-title="ความเร็ว ความแม่นบน ImageNet และผล linear probe บนใบถั่ว" data-group="Grad-CAM และการเลือกโครงข่าย" data-max="1.10"><header class="hd"><div class="kicker">เลือกสถาปัตยกรรม</div><h2><span class="tt">ความเร็ว ความแม่นบน ImageNet และผล linear probe บนใบถั่ว</span><span class="tag">05_gradcam_and_model_zoo.ipynb · A3</span></h2></header><div class="body"><div class="fig wide"><img src="images/results/ch05_model_zoo.png" alt="ความเร็ว ความแม่นบน ImageNet และผล linear probe บนใบถั่ว" width="1680" height="532"></div><p class="cap">VGG-16 มีพารามิเตอร์ <b>25 เท่า</b> ของ MobileNetV3 แต่ top-1 ต่ำกว่า และให้คุณลักษณะสำหรับใบถั่วที่ด้อยที่สุดในหกตัว</p></div></section>
