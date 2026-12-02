@@ -107,18 +107,6 @@ print(cv2.__version__)   # 5.1.0
 
 เครื่องหมาย ○ ที่บทที่ 6 ของแอป 1 มาจากโจทย์ลองทำต่อข้อ 2 ซึ่งใช้ `cv2.resize` ย่อขยายทั้งภาพลูกโป่งและ mask ให้พอดีกับบริเวณที่จะวาง
 
-## สำหรับผู้สอน
-
-รันคำสั่งจากรากของรีโปเพื่อสร้างผลการทดลอง ภาพประกอบ สไลด์ และ README ตามลำดับ สคริปต์สร้างสไลด์เขียนเลขหน้าเริ่มของแต่ละบทลงใน `slides/deck_manifest.json` ให้สคริปต์สุดท้ายนำไปสร้างลิงก์
-
-```bash
-cd week02
-python3 tools/run_notebooks.py
-python3 tools/compact.py
-python3 tools/build_slides.py
-python3 tools/build_readme.py
-```
-
 ---
 
 <a id="part-a"></a>
