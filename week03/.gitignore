@@ -1,3 +1,6 @@
 .env
 __pycache__/
 .ipynb_checkpoints/
+# ค่าที่โน้ตบุ๊กบันทึกตอนรัน (เก็บไว้เฉพาะไฟล์ที่ README ของ huggingface ลิงก์ถึง)
+results/*.json
+!results/hf_playground.json
