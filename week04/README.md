@@ -9,10 +9,11 @@ Week 03 จบที่ `SimpleCNN` สองบล็อกซึ่งจำ�
 | เปิดสไลด์ตั้งแต่ต้น | จำนวนหน้า | เปิดตรงหัวข้อ |
 |---|---:|---|
 | [ชุดที่ 1 · Deep CNN Architectures](week04_Part1_Architectures_Slides.html) | 83 | ประวัติและผลแข่ง ImageNet [ชุด 1 · หน้า 3](week04_Part1_Architectures_Slides.html#3) · convolution ทำอะไร [ชุด 1 · หน้า 8](week04_Part1_Architectures_Slides.html#8) · LeNet ถึง VGG [ชุด 1 · หน้า 23](week04_Part1_Architectures_Slides.html#23) · ResNet และ residual block [ชุด 1 · หน้า 59](week04_Part1_Architectures_Slides.html#59) |
-| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 85 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · MobileNet, SENet และ EfficientNet [ชุด 2 · หน้า 60](week04_Part2_Transfer_GradCAM_Slides.html#60) · การบ้าน [ชุด 2 · หน้า 80](week04_Part2_Transfer_GradCAM_Slides.html#80) |
-| **รวม** | **168** | |
+| [ชุดที่ 2 · Transfer Learning & Grad-CAM](week04_Part2_Transfer_GradCAM_Slides.html) | 74 | โมเดลที่ฝึกมาแล้ว [ชุด 2 · หน้า 3](week04_Part2_Transfer_GradCAM_Slides.html#3) · Transfer learning [ชุด 2 · หน้า 21](week04_Part2_Transfer_GradCAM_Slides.html#21) · Grad-CAM และการเลือกโครงข่าย [ชุด 2 · หน้า 43](week04_Part2_Transfer_GradCAM_Slides.html#43) · การบ้าน [ชุด 2 · หน้า 69](week04_Part2_Transfer_GradCAM_Slides.html#69) |
+| [ชุดที่ 3 · Efficient CNN Architectures](week04_Part3_Efficient_Models_Slides.html) | 16 | MobileNet [ชุด 3 · หน้า 3](week04_Part3_Efficient_Models_Slides.html#3) · SENet [ชุด 3 · หน้า 9](week04_Part3_Efficient_Models_Slides.html#9) · EfficientNet [ชุด 3 · หน้า 12](week04_Part3_Efficient_Models_Slides.html#12) |
+| **รวม** | **173** | |
 
-สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท
+สไลด์เริ่มด้วยประวัติของสี่โครงข่ายพร้อมภาพ architecture และกราฟผลแข่ง ImageNet ตามด้วยการอธิบาย convolution รูปทรงของเทนเซอร์ภาพ และคำสั่ง `F.conv2d` กับ `nn.Conv2d` ด้วยแอนิเมชันและตัวอย่างหลายแบบ จากนั้นแต่ละโมเดลเรียงเป็น ภาพรวมของโครงข่าย → เดินโค้ดทีละชั้นพร้อมรูปทรงของเทนเซอร์ที่เข้าและออก → ผลการทดลอง หน้าแอนิเมชันเล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท ชุดที่ 3 เป็นเนื้อหาเสริมเรื่อง MobileNet, SENet และ EfficientNet แยกจากสองชุดแรก
 
 ## แผนที่ไฟล์ใน week04/
 
