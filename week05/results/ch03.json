@@ -1,0 +1,712 @@
+{
+ "layernorm": {
+  "hand_first_token": [
+   -1.069,
+   -0.5345,
+   0.0,
+   1.6036
+  ],
+  "max_diff_vs_torch": 1.1920928955078125e-07,
+  "scale_invariance_diff": 2.384185791015625e-07,
+  "params_D768": 1536,
+  "out_mean_abs_max": 2.9802322387695312e-08
+ },
+ "bn_vs_ln": {
+  "BatchNorm": {
+   "per_channel_mean_abs_max": 2.384185791015625e-07,
+   "per_token_mean_abs_max": 0.5891223549842834,
+   "change_when_other_samples_change": 2.8297033309936523,
+   "change_train_to_eval": 4.906652450561523
+  },
+  "LayerNorm": {
+   "per_channel_mean_abs_max": 1.48224675655365,
+   "per_token_mean_abs_max": 1.043081283569336e-07,
+   "change_when_other_samples_change": 0.0,
+   "change_train_to_eval": 0.0
+  }
+ },
+ "gelu": {
+  "x": [
+   -3.0,
+   -2.0,
+   -1.0,
+   -0.5,
+   0.0,
+   0.5,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "gelu": [
+   -0.004,
+   -0.0455,
+   -0.1587,
+   -0.1543,
+   0.0,
+   0.3457,
+   0.8413,
+   1.9545,
+   2.996
+  ],
+  "relu": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.5,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "max_diff_hand_vs_torch": 1.1102230246251565e-16,
+  "min_x": -0.75,
+  "min_value": -0.17,
+  "grad_at_minus1": {
+   "gelu": -0.0833,
+   "relu": 0.0
+  }
+ },
+ "mlp": {
+  "shapes": [
+   [
+    2,
+    197,
+    768
+   ],
+   [
+    2,
+    197,
+    3072
+   ],
+   [
+    2,
+    197,
+    3072
+   ],
+   [
+    2,
+    197,
+    768
+   ]
+  ],
+  "params": 4722432,
+  "params_formula": 4722432,
+  "fc1": 2362368,
+  "fc2": 2360064,
+  "tokens_changed_when_one_token_changes": 1
+ },
+ "msa": {
+  "out": [
+   2,
+   197,
+   768
+  ],
+  "attn": [
+   2,
+   12,
+   197,
+   197
+  ],
+  "params": 2362368,
+  "params_formula": 2362368,
+  "row_sum_max_err": 2.384185791015625e-07,
+  "max_diff_out": 0.0,
+  "max_diff_attn": 0.0,
+  "max_diff_two_paths": 6.705522537231445e-08,
+  "tokens_changed_image0": 197,
+  "tokens_changed_image1": 0
+ },
+ "block": {
+  "parts": {
+   "norm1": 1536,
+   "attn": 2362368,
+   "norm2": 1536,
+   "mlp": 4722432
+  },
+  "params": 7087872,
+  "params_formula": 7087872,
+  "params_torchvision": 7087872,
+  "max_diff_vs_torchvision": 9.5367431640625e-07,
+  "mlp_share": 0.66626936829559
+ },
+ "identity_block": {
+  "one_block_max_diff": 0.0,
+  "twelve_blocks_max_diff": 0.0
+ },
+ "modulelist": {
+  "python_list": 0,
+  "module_list": 18
+ },
+ "vit_b16": {
+  "shapes": [
+   [
+    "ภาพเข้า",
+    [
+     2,
+     3,
+     224,
+     224
+    ]
+   ],
+   [
+    "conv 16×16",
+    [
+     2,
+     768,
+     14,
+     14
+    ]
+   ],
+   [
+    "flatten(2)",
+    [
+     2,
+     768,
+     196
+    ]
+   ],
+   [
+    "transpose(1, 2)",
+    [
+     2,
+     196,
+     768
+    ]
+   ],
+   [
+    "cls_token.expand",
+    [
+     2,
+     1,
+     768
+    ]
+   ],
+   [
+    "cat class token",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "+ pos_embed",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "หลังบล็อกที่ 1",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "หลังบล็อกที่ 6",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "หลังบล็อกที่ 12",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "norm",
+    [
+     2,
+     197,
+     768
+    ]
+   ],
+   [
+    "เลือก token ตัวแรก",
+    [
+     2,
+     768
+    ]
+   ],
+   [
+    "head",
+    [
+     2,
+     1000
+    ]
+   ]
+  ],
+  "parts": {
+   "patch_embed": 590592,
+   "cls_token": 768,
+   "pos_embed": 151296,
+   "blocks (12)": 85054464,
+   "norm": 1536,
+   "head": 769000
+  },
+  "params": 86567656,
+  "params_torchvision": 86567656,
+  "resnet18": 11689512,
+  "resnet50": 25557032,
+  "attn_shape": [
+   2,
+   12,
+   197,
+   197
+  ],
+  "attn_row_sum_max_err": 2.384185791015625e-07,
+  "blocks_share": 0.9825201227580888
+ },
+ "resnet18_parts": {
+  "conv1 + bn1": 9536,
+  "layer1": 147968,
+  "layer2": 525568,
+  "layer3": 2099712,
+  "layer4": 8393728,
+  "fc": 513000
+ },
+ "load": {
+  "n_keys": 152,
+  "result": "<All keys matched successfully>",
+  "weights": "ViT_B_16_Weights.IMAGENET1K_V1",
+  "imagenet_acc1": 81.072,
+  "imagenet_acc5": 95.318,
+  "gflops": 17.564
+ },
+ "check": {
+  "images": [
+   "banana.jpg",
+   "Taj_Mahal.jpg",
+   "lisa.jpg",
+   "house.jpg",
+   "dragon.png",
+   "football_teamplay.jpeg"
+  ],
+  "batch": [
+   6,
+   3,
+   224,
+   224
+  ],
+  "logits": [
+   6,
+   1000
+  ],
+  "max_diff_float32": 0.0,
+  "max_diff_float64": 8.881784197001252e-15,
+  "logit_abs_max": 9.087644577026367,
+  "same_top1": 6,
+  "top5": {
+   "banana.jpg": [
+    [
+     "banana",
+     0.8931
+    ],
+    [
+     "orange",
+     0.0031
+    ],
+    [
+     "pineapple",
+     0.0011
+    ],
+    [
+     "lemon",
+     0.0009
+    ],
+    [
+     "hook",
+     0.0009
+    ]
+   ],
+   "Taj_Mahal.jpg": [
+    [
+     "mosque",
+     0.8443
+    ],
+    [
+     "dome",
+     0.0336
+    ],
+    [
+     "palace",
+     0.0045
+    ],
+    [
+     "greenhouse",
+     0.0009
+    ],
+    [
+     "vault",
+     0.0007
+    ]
+   ],
+   "lisa.jpg": [
+    [
+     "wig",
+     0.5105
+    ],
+    [
+     "lipstick",
+     0.0956
+    ],
+    [
+     "maillot",
+     0.0204
+    ],
+    [
+     "hair spray",
+     0.0181
+    ],
+    [
+     "brassiere",
+     0.0155
+    ]
+   ],
+   "house.jpg": [
+    [
+     "apron",
+     0.1488
+    ],
+    [
+     "jersey",
+     0.133
+    ],
+    [
+     "maze",
+     0.0848
+    ],
+    [
+     "pillow",
+     0.0674
+    ],
+    [
+     "bib",
+     0.0393
+    ]
+   ],
+   "dragon.png": [
+    [
+     "hook",
+     0.1467
+    ],
+    [
+     "corkscrew",
+     0.103
+    ],
+    [
+     "mask",
+     0.0764
+    ],
+    [
+     "neck brace",
+     0.072
+    ],
+    [
+     "toilet seat",
+     0.061
+    ]
+   ],
+   "football_teamplay.jpeg": [
+    [
+     "soccer ball",
+     0.8131
+    ],
+    [
+     "croquet ball",
+     0.0242
+    ],
+    [
+     "sarong",
+     0.0105
+    ],
+    [
+     "volleyball",
+     0.0098
+    ],
+    [
+     "miniskirt",
+     0.0091
+    ]
+   ]
+  }
+ },
+ "family": {
+  "ViT-Ti/16": {
+   "patch": 16,
+   "D": 192,
+   "depth": 12,
+   "heads": 3,
+   "mlp_dim": 768,
+   "head_dim": 64,
+   "tokens_224": 197,
+   "pairs_224": 38809,
+   "params": 5717416,
+   "params_formula": 5717416,
+   "params_torchvision": null,
+   "paper_millions": 5,
+   "share_embed": 0.032473411065418366,
+   "share_blocks": 0.9337029175417706,
+   "share_tail": 0.03382367139281102
+  },
+  "ViT-S/16": {
+   "patch": 16,
+   "D": 384,
+   "depth": 12,
+   "heads": 6,
+   "mlp_dim": 1536,
+   "head_dim": 64,
+   "tokens_224": 197,
+   "pairs_224": 38809,
+   "params": 22050664,
+   "params_formula": 22050664,
+   "params_torchvision": null,
+   "paper_millions": 22,
+   "share_embed": 0.01683976500662293,
+   "share_blocks": 0.965665614423221,
+   "share_tail": 0.017494620570156074
+  },
+  "ViT-B/16": {
+   "patch": 16,
+   "D": 768,
+   "depth": 12,
+   "heads": 12,
+   "mlp_dim": 3072,
+   "head_dim": 64,
+   "tokens_224": 197,
+   "pairs_224": 38809,
+   "params": 86567656,
+   "params_formula": 86567656,
+   "params_torchvision": 86567656,
+   "paper_millions": 86,
+   "share_embed": 0.008578908501346046,
+   "share_blocks": 0.9825201227580888,
+   "share_tail": 0.008900968740565183
+  },
+  "ViT-B/32": {
+   "patch": 32,
+   "D": 768,
+   "depth": 12,
+   "heads": 12,
+   "mlp_dim": 3072,
+   "head_dim": 64,
+   "tokens_224": 50,
+   "pairs_224": 2500,
+   "params": 88224232,
+   "params_formula": 88224232,
+   "params_torchvision": 88224232,
+   "paper_millions": 86,
+   "share_embed": 0.027194705418348102,
+   "share_blocks": 0.964071458281439,
+   "share_tail": 0.00873383630021285
+  },
+  "ViT-L/16": {
+   "patch": 16,
+   "D": 1024,
+   "depth": 24,
+   "heads": 16,
+   "mlp_dim": 4096,
+   "head_dim": 64,
+   "tokens_224": 197,
+   "pairs_224": 38809,
+   "params": 304326632,
+   "params_formula": 304326632,
+   "params_torchvision": 304326632,
+   "paper_millions": 307,
+   "share_embed": 0.0032537671563361566,
+   "share_blocks": 0.993371411543108,
+   "share_tail": 0.003374821300555779
+  },
+  "ViT-L/32": {
+   "patch": 32,
+   "D": 1024,
+   "depth": 24,
+   "heads": 16,
+   "mlp_dim": 4096,
+   "head_dim": 64,
+   "tokens_224": 50,
+   "pairs_224": 2500,
+   "params": 306535400,
+   "params_formula": 306535400,
+   "params_torchvision": 306535400,
+   "paper_millions": 307,
+   "share_embed": 0.010435910501690833,
+   "share_blocks": 0.9862135857718227,
+   "share_tail": 0.0033505037264864026
+  },
+  "ViT-H/14": {
+   "patch": 14,
+   "D": 1280,
+   "depth": 32,
+   "heads": 16,
+   "mlp_dim": 5120,
+   "head_dim": 80,
+   "tokens_224": 257,
+   "pairs_224": 66049,
+   "params": 632045800,
+   "params_formula": 632045800,
+   "params_torchvision": 632045800,
+   "paper_millions": 632,
+   "share_embed": 0.0017153187316488773,
+   "share_blocks": 0.996253879070156,
+   "share_tail": 0.002030802198195131
+  }
+ },
+ "pos_resize": {
+  "from": [
+   1,
+   197,
+   768
+  ],
+  "to": [
+   1,
+   577,
+   768
+  ],
+  "same_grid_max_diff": 0.0,
+  "max_diff_vs_torchvision": 0.0,
+  "cls_pos_unchanged": true,
+  "peaks": [
+   {
+    "pick_14": [
+     3,
+     3
+    ],
+    "found_24": [
+     5,
+     5
+    ],
+    "expected_24": [
+     5.31,
+     5.31
+    ],
+    "peak_similarity": 0.9869707226753235
+   },
+   {
+    "pick_14": [
+     10,
+     7
+    ],
+    "found_24": [
+     18,
+     12
+    ],
+    "expected_24": [
+     17.69,
+     12.38
+    ],
+    "peak_similarity": 0.9704945087432861
+   }
+  ]
+ },
+ "res384": {
+  "tokens": 577,
+  "batch": [
+   6,
+   3,
+   384,
+   384
+  ],
+  "attn_shape": [
+   6,
+   12,
+   577,
+   577
+  ],
+  "max_diff_vs_torchvision": 7.867813110351562e-06,
+  "params": 86859496,
+  "per_image": {
+   "banana.jpg": {
+    "top1_224": "banana",
+    "p_224": 0.8931,
+    "top1_384": "banana",
+    "p_384": 0.9108
+   },
+   "Taj_Mahal.jpg": {
+    "top1_224": "mosque",
+    "p_224": 0.8443,
+    "top1_384": "mosque",
+    "p_384": 0.9117
+   },
+   "lisa.jpg": {
+    "top1_224": "wig",
+    "p_224": 0.5105,
+    "top1_384": "wig",
+    "p_384": 0.6492
+   },
+   "house.jpg": {
+    "top1_224": "apron",
+    "p_224": 0.1488,
+    "top1_384": "apron",
+    "p_384": 0.5487
+   },
+   "dragon.png": {
+    "top1_224": "hook",
+    "p_224": 0.1467,
+    "top1_384": "mask",
+    "p_384": 0.3345
+   },
+   "football_teamplay.jpeg": {
+    "top1_224": "soccer ball",
+    "p_224": 0.8131,
+    "top1_384": "soccer ball",
+    "p_384": 0.8178
+   }
+  },
+  "same_top1": 5
+ },
+ "cost": {
+  "device": "NVIDIA GeForce RTX 3090",
+  "batch": 8,
+  "repeats": 10,
+  "224": {
+   "tokens": 197,
+   "attn_shape": [
+    8,
+    12,
+    197,
+    197
+   ],
+   "attn_mb_per_block": 14.2122802734375,
+   "ms_per_image": 2.2400933667086065,
+   "peak_forward_mb": 56.78173828125
+  },
+  "384": {
+   "tokens": 577,
+   "attn_shape": [
+    8,
+    12,
+    577,
+    577
+   ],
+   "attn_mb_per_block": 121.9222412109375,
+   "ms_per_image": 7.411445621983148,
+   "peak_forward_mb": 162.25048828125
+  },
+  "ratio_384_over_224": {
+   "tokens": 2.9289340101522843,
+   "pairs": 8.578654435826742,
+   "time": 3.3085431759805912,
+   "attn_memory": 8.578654435826742,
+   "peak_memory": 2.857441374506617
+  }
+ },
+ "summary": {
+  "A1": "LayerNorm คิดมือต่างจาก nn.LayerNorm 1.2e-07 · ผลไม่ขึ้นกับภาพอื่นในชุด (BatchNorm เปลี่ยน 2.83)",
+  "A2": "GELU ต่ำสุด -0.17 ที่ x = -0.75 · MLP 4,722,432 พารามิเตอร์",
+  "A3": "encoder block 7,087,872 พารามิเตอร์ = 12D² + 13D · ต่างจาก torchvision 9.5e-07 · MLP ถือ 67%",
+  "A4": "ViT-B/16 86,567,656 พารามิเตอร์ เท่ากับ torchvision · อยู่ใน 12 บล็อก 98.3% · ใหญ่กว่า ResNet-18 7.4 เท่า",
+  "A5": "โหลดน้ำหนัก 152 คีย์ด้วย strict=True · คะแนนดิบต่างกัน 0.0e+00 (float32) และ 8.9e-15 (float64) · top-1 ตรงกัน 6/6",
+  "A6": "Ti/16 5.7M · S/16 22.1M · B/16 86.6M · B/32 88.2M · L/16 304.3M · L/32 306.5M · H/14 632.0M",
+  "A7": "384×384 ได้ 577 token · ต่างจาก torchvision 7.9e-06 · เวลาเป็น 3.31 เท่าของ 224 บน NVIDIA GeForce RTX 3090 (token 2.93 เท่า, คู่ 8.58 เท่า)"
+ }
+}

@@ -1,0 +1,686 @@
+{
+ "rf_formula": {
+  "conv1": {
+   "r": 7,
+   "j": 2,
+   "map": 112
+  },
+  "maxpool": {
+   "r": 11,
+   "j": 4,
+   "map": 56
+  },
+  "layer1": {
+   "r": 43,
+   "j": 4,
+   "map": 56
+  },
+  "layer2": {
+   "r": 99,
+   "j": 8,
+   "map": 28
+  },
+  "layer3": {
+   "r": 211,
+   "j": 16,
+   "map": 14
+  },
+  "layer4": {
+   "r": 435,
+   "j": 32,
+   "map": 7
+  }
+ },
+ "paths_two_conv3": [
+  [
+   1,
+   2,
+   3,
+   2,
+   1
+  ],
+  [
+   2,
+   4,
+   6,
+   4,
+   2
+  ],
+  [
+   3,
+   6,
+   9,
+   6,
+   3
+  ],
+  [
+   2,
+   4,
+   6,
+   4,
+   2
+  ],
+  [
+   1,
+   2,
+   3,
+   2,
+   1
+  ]
+ ],
+ "rf_measured": {
+  "conv1": 7,
+  "maxpool": 11,
+  "layer1.0.conv1": 19,
+  "layer1.0.conv2": 27,
+  "layer1.1.conv1": 35,
+  "layer1.1.conv2": 43,
+  "layer2.0.conv1": 51,
+  "layer2.0.conv2": 67,
+  "layer2.1.conv1": 83,
+  "layer2.1.conv2": 99,
+  "layer3.0.conv1": 115,
+  "layer3.0.conv2": 147,
+  "layer3.1.conv1": 179,
+  "layer3.1.conv2": 211,
+  "layer4.0.conv1": 243,
+  "layer4.0.conv2": 307,
+  "layer4.1.conv1": 371,
+  "layer4.1.conv2": 435
+ },
+ "images": [
+  "Taj_Mahal.jpg",
+  "banana.jpg",
+  "lisa.jpg",
+  "house.jpg",
+  "dragon.png",
+  "football_teamplay.jpeg"
+ ],
+ "erf_equal_weights": {
+  "layer1": {
+   "box_in_image": 43,
+   "w90": 27,
+   "w50": 17,
+   "center_over_min": 11025.0
+  },
+  "layer2": {
+   "box_in_image": 99,
+   "w90": 55,
+   "w50": 31,
+   "center_over_min": 19474569.0
+  },
+  "layer3": {
+   "box_in_image": 211,
+   "w90": 107,
+   "w50": 59,
+   "center_over_min": 32471319204.0
+  },
+  "layer4": {
+   "box_in_image": 224,
+   "w90": 177,
+   "w50": 107,
+   "center_over_min": null
+  }
+ },
+ "erf_resnet18": {
+  "layer1": {
+   "r_formula": 43,
+   "box_in_image": 43,
+   "center_pixel": 112,
+   "w90_equal_weights": 27,
+   "w90_random": 33.0,
+   "w90_trained": 25.0,
+   "w90_trained_each_image": [
+    25,
+    25,
+    27,
+    23,
+    27,
+    23
+   ],
+   "w50_trained": 13.333333333333334,
+   "w90_over_box": 0.5813953488372093,
+   "nonzero_trained": 0.03481412120163441,
+   "nonzero_ceiling": 0.03685028698979592,
+   "grad_share_outside_box": 0.0
+  },
+  "layer2": {
+   "r_formula": 99,
+   "box_in_image": 99,
+   "center_pixel": 112,
+   "w90_equal_weights": 55,
+   "w90_random": 60.333333333333336,
+   "w90_trained": 51.333333333333336,
+   "w90_trained_each_image": [
+    49,
+    55,
+    49,
+    51,
+    55,
+    49
+   ],
+   "w50_trained": 27.0,
+   "w90_over_box": 0.5185185185185185,
+   "nonzero_trained": 0.18825401365756989,
+   "nonzero_ceiling": 0.19533242984693877,
+   "grad_share_outside_box": 0.0
+  },
+  "layer3": {
+   "r_formula": 211,
+   "box_in_image": 211,
+   "center_pixel": 112,
+   "w90_equal_weights": 107,
+   "w90_random": 117.33333333333333,
+   "w90_trained": 113.66666666666667,
+   "w90_trained_each_image": [
+    113,
+    129,
+    113,
+    113,
+    111,
+    103
+   ],
+   "w50_trained": 63.0,
+   "w90_over_box": 0.5387045813586098,
+   "nonzero_trained": 0.807035893201828,
+   "nonzero_ceiling": 0.8872967155612245,
+   "grad_share_outside_box": 0.0
+  },
+  "layer4": {
+   "r_formula": 435,
+   "box_in_image": 224,
+   "center_pixel": 96,
+   "w90_equal_weights": 177,
+   "w90_random": 184.0,
+   "w90_trained": 203.66666666666666,
+   "w90_trained_each_image": [
+    195,
+    208,
+    209,
+    205,
+    200,
+    205
+   ],
+   "w50_trained": 136.0,
+   "w90_over_box": 0.9092261904761905,
+   "nonzero_trained": 1.0,
+   "nonzero_ceiling": 1.0,
+   "grad_share_outside_box": 0.0
+  }
+ },
+ "layers_for_corner_to_corner": {
+  "map_14": 13,
+  "image_224": 223
+ },
+ "corner_coverage": {
+  "14": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    4,
+    25
+   ],
+   [
+    5,
+    36
+   ],
+   [
+    6,
+    49
+   ],
+   [
+    7,
+    64
+   ],
+   [
+    8,
+    81
+   ],
+   [
+    9,
+    100
+   ],
+   [
+    10,
+    121
+   ],
+   [
+    11,
+    144
+   ],
+   [
+    12,
+    169
+   ],
+   [
+    13,
+    196
+   ]
+  ],
+  "224": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    4,
+    25
+   ],
+   [
+    8,
+    81
+   ],
+   [
+    16,
+    289
+   ],
+   [
+    32,
+    1089
+   ],
+   [
+    64,
+    4225
+   ],
+   [
+    96,
+    9409
+   ],
+   [
+    128,
+    16641
+   ],
+   [
+    160,
+    25921
+   ],
+   [
+    192,
+    37249
+   ],
+   [
+    222,
+    49729
+   ],
+   [
+    223,
+    50176
+   ]
+  ]
+ },
+ "toy_attention": {
+  "scores": [
+   [
+    5.0,
+    1.0,
+    4.0
+   ],
+   [
+    1.0,
+    1.0,
+    0.0
+   ],
+   [
+    4.0,
+    0.0,
+    4.0
+   ]
+  ],
+  "weights": [
+   [
+    0.5,
+    0.10000000149011612,
+    0.4000000059604645
+   ],
+   [
+    0.5,
+    0.5,
+    0.0
+   ],
+   [
+    0.5,
+    0.0,
+    0.5
+   ]
+  ],
+  "output": [
+   [
+    1.7999999523162842,
+    0.6000000238418579
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    2.0,
+    0.5
+   ]
+  ],
+  "weights_pos1_after_swap": [
+   0.5,
+   0.4000000059604645,
+   0.10000000149011612
+  ]
+ },
+ "one_layer_corner_depends_on": {
+  "all_pairs": 196,
+  "conv3x3": 4,
+  "positions": 196,
+  "pairs": 38416
+ },
+ "vit_b16": {
+  "params": 86567656,
+  "blocks": 12,
+  "block1_output_shape": [
+   6,
+   197,
+   768
+  ],
+  "resnet18_params": 11689512
+ },
+ "top1": {
+  "Taj_Mahal.jpg": {
+   "vit_b16": [
+    "mosque",
+    0.8443
+   ],
+   "resnet18": [
+    "mosque",
+    0.8598
+   ]
+  },
+  "banana.jpg": {
+   "vit_b16": [
+    "banana",
+    0.8931
+   ],
+   "resnet18": [
+    "banana",
+    0.9997
+   ]
+  },
+  "lisa.jpg": {
+   "vit_b16": [
+    "wig",
+    0.5105
+   ],
+   "resnet18": [
+    "trench coat",
+    0.2773
+   ]
+  },
+  "house.jpg": {
+   "vit_b16": [
+    "apron",
+    0.1488
+   ],
+   "resnet18": [
+    "folding chair",
+    0.3267
+   ]
+  },
+  "dragon.png": {
+   "vit_b16": [
+    "hook",
+    0.1467
+   ],
+   "resnet18": [
+    "hook",
+    0.1862
+   ]
+  },
+  "football_teamplay.jpeg": {
+   "vit_b16": [
+    "soccer ball",
+    0.8131
+   ],
+   "resnet18": [
+    "soccer ball",
+    0.2406
+   ]
+  }
+ },
+ "erf_vit_vs_resnet": {
+  "resnet18_layer1": {
+   "w90": 25.0,
+   "w50": 13.333333333333334,
+   "nonzero": 0.03481412120163441,
+   "share_outside_43_box": 0.0
+  },
+  "vit_b16_block1": {
+   "w90": 201.33333333333334,
+   "w50": 25.0,
+   "nonzero": 1.0,
+   "w90_each_image": [
+    216,
+    198,
+    196,
+    198,
+    208,
+    192
+   ],
+   "share_outside_43_box": 0.44665253162384033,
+   "share_inside_own_patch": 0.539293110370636
+  }
+ },
+ "weight_sharing": {
+  "conv3x3_64_64_params": 36928,
+  "dense_same_map_weights": 40282095616
+ },
+ "shift_border_free_columns": {
+  "layer1": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50
+  ],
+  "layer2": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21
+  ],
+  "layer3": [
+   7
+  ],
+  "layer4": []
+ },
+ "shift": {
+  "16": {
+   "layer1": {
+    "no_align": 0.7055330872535706,
+    "aligned_all": 0.16026618083318075,
+    "aligned_center": 0.0,
+    "positions": 4.0,
+    "border_free": true
+   },
+   "layer2": {
+    "no_align": 0.9481937984625498,
+    "aligned_all": 0.2747238924105962,
+    "aligned_center": 0.0,
+    "positions": 2.0,
+    "border_free": true
+   },
+   "layer3": {
+    "no_align": 0.6315821806589762,
+    "aligned_all": 0.365462268392245,
+    "aligned_center": 0.05127617157995701,
+    "positions": 1.0,
+    "border_free": false
+   },
+   "layer4": {
+    "no_align": 0.40905343492825824,
+    "aligned_all": 0.43793337047100067,
+    "positions": 0.5,
+    "border_free": false
+   },
+   "vit.patch_embed": {
+    "no_align": 1.109756867090861,
+    "aligned_all": 0.0,
+    "aligned_center": 0.0,
+    "positions": 1.0,
+    "border_free": true
+   },
+   "vit.block1": {
+    "no_align": 1.0442554752031963,
+    "aligned_all": 0.19578948616981506,
+    "aligned_center": 0.1926340932647387,
+    "positions": 1.0,
+    "border_free": false
+   },
+   "vit.block12": {
+    "no_align": 0.8266737461090088,
+    "aligned_all": 0.4757127712170283,
+    "aligned_center": 0.30916166057189304,
+    "positions": 1.0,
+    "border_free": false
+   }
+  },
+  "32": {
+   "layer1": {
+    "no_align": 0.7103041112422943,
+    "aligned_all": 0.16636362423499426,
+    "aligned_center": 0.0,
+    "positions": 8.0,
+    "border_free": true
+   },
+   "layer2": {
+    "no_align": 0.9857451617717743,
+    "aligned_all": 0.283266785244147,
+    "aligned_center": 0.0,
+    "positions": 4.0,
+    "border_free": true
+   },
+   "layer3": {
+    "no_align": 0.8332354426383972,
+    "aligned_all": 0.3505238741636276,
+    "aligned_center": 0.05711020218829314,
+    "positions": 2.0,
+    "border_free": false
+   },
+   "layer4": {
+    "no_align": 0.5564782470464706,
+    "aligned_all": 0.4064238021771113,
+    "aligned_center": 0.31313615789016086,
+    "positions": 1.0,
+    "border_free": false
+   },
+   "vit.patch_embed": {
+    "no_align": 1.1278516948223114,
+    "aligned_all": 0.0,
+    "aligned_center": 0.0,
+    "positions": 2.0,
+    "border_free": true
+   },
+   "vit.block1": {
+    "no_align": 1.086442877848943,
+    "aligned_all": 0.3047298739353816,
+    "aligned_center": 0.31240151325861615,
+    "positions": 2.0,
+    "border_free": false
+   },
+   "vit.block12": {
+    "no_align": 0.9388881623744965,
+    "aligned_all": 0.5891365160544714,
+    "aligned_center": 0.39209872484207153,
+    "positions": 2.0,
+    "border_free": false
+   }
+  }
+ },
+ "pair_cost": {
+  "patch_1": {
+   "positions": 50176,
+   "pairs": 2517630976,
+   "bytes_float32": 10070523904
+  },
+  "patch_4": {
+   "positions": 3136,
+   "pairs": 9834496,
+   "bytes_float32": 39337984
+  },
+  "patch_8": {
+   "positions": 784,
+   "pairs": 614656,
+   "bytes_float32": 2458624
+  },
+  "patch_16": {
+   "positions": 196,
+   "pairs": 38416,
+   "bytes_float32": 153664
+  },
+  "patch_32": {
+   "positions": 49,
+   "pairs": 2401,
+   "bytes_float32": 9604
+  },
+  "pixel_over_patch16_pairs": 65536
+ }
+}
