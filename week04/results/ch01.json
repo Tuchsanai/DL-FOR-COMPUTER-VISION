@@ -66,5 +66,5 @@
   "minivgg_best_epoch": 18,
   "minivgg_train_acc": 0.9245648384094238,
   "minivgg_test_acc": 0.875,
-  "simplecnn_week03_test_acc": 0.7734
+  "simplecnn_week03_test_acc": 0.8359375
 }
