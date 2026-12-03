@@ -1499,7 +1499,7 @@ body.ov #ov{display:block}
   render();
 
 })();</script><div class="note eye"><span class="lbl">ข้อสังเกต</span><span><code>conv_bn_act</code> คือฟังก์ชันจากหน้าพื้นฐาน บล็อกนี้มีน้ำหนักของ convolution 288 + 2,048 = 2,336 ตัว ถ้าใช้ conv 3×3 ปกติจาก 32 เป็น 64 ช่อง จะใช้ 32 × 64 × 9 = 18,432 ตัว</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
-<section class="slide " data-title="MobileNet ในโค้ด: cfg เก็บสองค่าของแต่ละบล็อก แล้ว for สร้างทั้ง 13 บล็อก" data-group="MobileNet" data-max="1.12"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">MobileNet ในโค้ด: cfg เก็บสองค่าของแต่ละบล็อก แล้ว for สร้างทั้ง 13 บล็อก</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A2</span></h2></header><div class="body"><style>
+<section class="slide " data-title="MobileNet ในโค้ด (1/2): cfg เก็บสองค่าของแต่ละบล็อก แล้ว for สร้างทั้ง 13 บล็อก" data-group="MobileNet" data-max="1.12"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">MobileNet ในโค้ด (1/2): cfg เก็บสองค่าของแต่ละบล็อก แล้ว for สร้างทั้ง 13 บล็อก</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A2</span></h2></header><div class="body"><style>
 .an{display:flex;flex-direction:column;gap:.7em;align-items:center}
 .an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
 .an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
@@ -1633,10 +1633,10 @@ body.ov #ov{display:block}
 .lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
 .lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
 .lw .an-bar{margin-top:.3em}
-</style><div class="lw" id="lwmobilenetv1" style="--cfs:0.58em"><div class="cw-code"><div class="cw-l" data-g="0">class MobileNetV1(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">   <span class="cm"> # (ช่องออก, stride) ของบล็อก separable 13 บล็อก</span></div><div class="cw-l" data-g="0">    cfg = [(64, 1), (128, 2), (128, 1), (256, 2),<span class="cm"></span></div><div class="cw-l" data-g="0">           (256, 1), (512, 2), (512, 1), (512, 1),<span class="cm"></span></div><div class="cw-l" data-g="0">           (512, 1), (512, 1), (512, 1),<span class="cm"></span></div><div class="cw-l" data-g="0">           (1024, 2), (1024, 1)]<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, num_classes=1000):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="1">        layers = [conv_bn_act(3, 32, 3, stride=2)] <span class="cm"> # (1)</span></div><div class="cw-l" data-g="0">        c_in = 32<span class="cm"></span></div><div class="cw-l" data-g="2">        for c_out, stride in self.cfg:             <span class="cm"> # (2)</span></div><div class="cw-l" data-g="2">            layers.append(<span class="cm"></span></div><div class="cw-l" data-g="2">                separable(c_in, c_out, stride))<span class="cm"></span></div><div class="cw-l" data-g="2">            c_in = c_out<span class="cm"></span></div><div class="cw-l" data-g="0">        self.features = nn.Sequential(*layers)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.pool = nn.AdaptiveAvgPool2d(1)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc = nn.Linear(1024, num_classes)<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="0">        x = self.features(x)<span class="cm"></span></div><div class="cw-l" data-g="3">        x = self.pool(x).flatten(1)                <span class="cm"> # (3)</span></div><div class="cw-l" data-g="4">        return self.fc(x)                          <span class="cm"> # (4)</span></div></div>
-<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="19.0" y="7.0" width="46.0" height="46.0" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">ภาพเข้า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 3, 224, 224]</div></div><div class="lw-row" data-i="1"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="27.2" y="3.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="23.2" y="7.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="19.2" y="11.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="15.2" y="15.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">conv 3×3 ปกติ ระยะเลื่อน 2 + BN + ReLU</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 32, 112, 112]</div></div><div class="lw-row" data-i="2"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">บล็อก separable 13 บล็อก จาก <code>cfg</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 1024, 7, 7]</div></div><div class="lw-row" data-i="3"><!--#e87f1c--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#e87f1c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.5" rx="3" fill="#e87f1c"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">AdaptiveAvgPool2d(1) แล้ว flatten</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#e87f1c;font-size:.92em;white-space:nowrap">[1, 1024]</div></div><div class="lw-row" data-i="4"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">4</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.4" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">Linear(1024, 1000)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 1000]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+</style><div class="lw" id="lwmobilenetv1_a" style="--cfs:0.81em"><div class="cw-code"><div class="cw-l" data-g="0">class MobileNetV1(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">   <span class="cm"> # (ช่องออก, stride) ของบล็อก separable 13 บล็อก</span></div><div class="cw-l" data-g="0">    cfg = [(64, 1), (128, 2), (128, 1), (256, 2),<span class="cm"></span></div><div class="cw-l" data-g="0">           (256, 1), (512, 2), (512, 1), (512, 1),<span class="cm"></span></div><div class="cw-l" data-g="0">           (512, 1), (512, 1), (512, 1),<span class="cm"></span></div><div class="cw-l" data-g="0">           (1024, 2), (1024, 1)]<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, num_classes=1000):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="1">        layers = [conv_bn_act(3, 32, 3, stride=2)] <span class="cm"> # (1)</span></div><div class="cw-l" data-g="0">        c_in = 32<span class="cm"></span></div><div class="cw-l" data-g="2">        for c_out, stride in self.cfg:             <span class="cm"> # (2)</span></div><div class="cw-l" data-g="2">            layers.append(<span class="cm"></span></div><div class="cw-l" data-g="2">                separable(c_in, c_out, stride))<span class="cm"></span></div><div class="cw-l" data-g="2">            c_in = c_out<span class="cm"></span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="19.0" y="7.0" width="46.0" height="46.0" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">ภาพเข้า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 3, 224, 224]</div></div><div class="lw-row" data-i="1"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="27.2" y="3.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="23.2" y="7.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="19.2" y="11.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="15.2" y="15.2" width="41.6" height="41.6" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">conv 3×3 ปกติ ระยะเลื่อน 2 + BN + ReLU</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 32, 112, 112]</div></div><div class="lw-row" data-i="2"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">บล็อก separable 13 บล็อก จาก <code>cfg</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 1024, 7, 7]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
 <script>(function(){
-  var root=document.getElementById('lwmobilenetv1'), NUM=[0, 1, 2, 3, 4], DT=["เริ่มที่ ภาพเข้า รูปทรง <b>[1, 3, 224, 224]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> conv 3×3 ปกติ ระยะเลื่อน 2 + BN + ReLU ได้เทนเซอร์รูปทรง <b>[1, 32, 112, 112]</b><span class=\"cal\">ชั้นแรกยังเป็น convolution ปกติ เพราะช่องเข้ามีเพียง 3 ช่อง</span>", "<i>(2)</i> บล็อก separable 13 บล็อก จาก <code>cfg</code> ได้เทนเซอร์รูปทรง <b>[1, 1024, 7, 7]</b><span class=\"cal\">ช่องเพิ่มจาก 64 ถึง 1,024 และย่อครึ่งทุกครั้งที่ stride เป็น 2 รวมสี่ครั้ง: 112 → 56 → 28 → 14 → 7</span>", "<i>(3)</i> AdaptiveAvgPool2d(1) แล้ว flatten ได้เทนเซอร์รูปทรง <b>[1, 1024]</b><span class=\"cal\">เฉลี่ยแผนที่ 7×7 ของแต่ละช่องเหลือหนึ่งค่า ได้ [1, 1024, 1, 1] แล้วคลี่เป็น [1, 1024]</span>", "<i>(4)</i> Linear(1024, 1000) ได้เทนเซอร์รูปทรง <b>[1, 1000]</b><span class=\"cal\">คะแนนดิบของ 1,000 คลาส</span>"], step=0, TICK=2800;
+  var root=document.getElementById('lwmobilenetv1_a'), NUM=[0, 1, 2], DT=["เริ่มที่ ภาพเข้า รูปทรง <b>[1, 3, 224, 224]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> conv 3×3 ปกติ ระยะเลื่อน 2 + BN + ReLU ได้เทนเซอร์รูปทรง <b>[1, 32, 112, 112]</b><span class=\"cal\">ชั้นแรกยังเป็น convolution ปกติ เพราะช่องเข้ามีเพียง 3 ช่อง</span>", "<i>(2)</i> บล็อก separable 13 บล็อก จาก <code>cfg</code> ได้เทนเซอร์รูปทรง <b>[1, 1024, 7, 7]</b><span class=\"cal\">ช่องเพิ่มจาก 64 ถึง 1,024 และย่อครึ่งทุกครั้งที่ stride เป็น 2 รวมสี่ครั้ง: 112 → 56 → 28 → 14 → 7</span>"], step=0, TICK=2800;
   var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
   function render(){
     var s=Math.min(step,NUM.length-1);
@@ -1661,6 +1661,168 @@ body.ov #ov{display:block}
   render();
 
 })();</script><div class="note eye"><span class="lbl">ทำไมใช้ for</span><span>บล็อกทั้ง 13 มีแบบแผนเดียวกัน ต่างกันเพียงช่องออกและ stride จึงไม่ต้องเขียนซ้ำ 13 ครั้ง <code>c_in = c_out</code> ส่งช่องออกของบล็อกนี้ไปเป็นช่องเข้าของบล็อกถัดไป</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
+<section class="slide " data-title="MobileNet ในโค้ด (2/2): เฉลี่ยแผนที่ 7×7 เหลือ 1,024 ค่า แล้วจำแนก 1,000 คลาส" data-group="MobileNet" data-max="1.12"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">MobileNet ในโค้ด (2/2): เฉลี่ยแผนที่ 7×7 เหลือ 1,024 ค่า แล้วจำแนก 1,000 คลาส</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A2</span></h2></header><div class="body"><style>
+.an{display:flex;flex-direction:column;gap:.7em;align-items:center}
+.an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
+.an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
+.an-bar button:hover{background:#e8eefb}
+.an-bar .an-pos{margin-left:.8em;color:#5b6b82;font-family:var(--mono)}
+.cv-row{display:flex;align-items:center;gap:.9em}
+.cv-col{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.cv-t{font-size:.72em;font-weight:600;color:#5b6b82}
+.cv-op{font-size:1.5em;font-weight:700;color:#8a97ab;padding-top:1em}
+.cv-grid{display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);position:relative;border:2px solid #4a5874;--c:2.3em}
+.cv-grid>span{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #c5cede;font-family:var(--mono);font-weight:700;line-height:1.05}
+.cv-grid>span small{font-size:.6em;font-weight:600;color:#5b6b82}
+.cv-in .lo{background:#3a3f4b;color:#fff}.cv-in .hi{background:#eef1f6;color:#12305e}
+.cv-k .p{background:#bcd3f5}.cv-k .z{background:#eceff4}.cv-k .m{background:#f7c4b2}
+.cv-p{--c:3.1em}.cv-p .p{background:#dbe8fb}.cv-p .z{background:#f4f6f9;color:#8a97ab}.cv-p .m{background:#fbdfd4}
+.cv-win{position:absolute;left:-2px;top:-2px;width:calc(var(--c)*3 + 4px);height:calc(var(--c)*3 + 4px);border:.22em solid #e87f1c;box-sizing:border-box;
+  transition:transform .5s ease;pointer-events:none;border-radius:3px}
+.cv-out>span{background:#fff;color:#12305e;transition:background .3s}
+.cv-out>span.now{outline:.2em solid #e87f1c;outline-offset:-.2em;background:#fff1e3}
+.cv-out>span.neg{background:#fbdfd4}.cv-out>span.zero{background:#eceff4}
+.cv-sum{font-family:var(--mono);font-weight:700;color:#12305e;min-height:1.5em}
+.cv-sum b{color:#c2410c;font-size:1.15em}
+.cv-line{font-family:var(--mono);font-size:.82em;color:#1c2533;min-height:1.6em;text-align:center}
+.cv-line b{color:#c2410c}
+.pa-row{display:flex;align-items:center;gap:2.2em;width:100%;justify-content:center}
+.pa-vis{position:relative;width:9.6em;height:9em;flex:none}
+.pa-layer{position:absolute;display:grid;grid-template-columns:repeat(11,.58em);grid-auto-rows:.58em;border:2px solid #4a5874;opacity:0;transition:opacity .5s,transform .5s}
+.pa-layer i{border:.5px solid rgba(74,88,116,.35)}
+.pa-layer.on{opacity:1}
+.pa-l0{left:0;top:2.2em;background:#f9c9c9}.pa-l1{left:1.1em;top:1.1em;background:#c8ecc9}.pa-l2{left:2.2em;top:0;background:#c9d9f9}
+.pa-bias{position:absolute;right:-.2em;bottom:.2em;background:#c92a2a;color:#fff;font-weight:700;font-size:.8em;border-radius:1em;padding:.1em .55em;opacity:0;transition:opacity .5s}
+.pa-bias.on{opacity:1}
+.pa-steps{display:flex;flex-direction:column;gap:.3em;min-width:17em}
+.pa-st{display:flex;justify-content:space-between;gap:1.5em;padding:.3em .6em;border-top:1px solid var(--line);opacity:.28;transition:opacity .4s}
+.pa-st.on{opacity:1}.pa-st.cur{background:#fff1e3}
+.pa-st b{font-family:var(--mono);color:#12305e}
+.pa-f{display:grid;grid-template-columns:repeat(12,1em);grid-auto-rows:1em;gap:.22em;flex:none}
+.pa-f i{background:#dfe5ef;border-radius:2px;transition:background .25s}
+.pa-f i.on{background:#0f8f8c}
+.pa-total{font-family:var(--mono);font-weight:700;font-size:1.7em;color:#0f8f8c;text-align:center;min-height:1.3em}
+.pa-cap{font-size:.72em;color:#5b6b82;text-align:center}
+</style><style>
+.cw{display:flex;gap:1.3em;align-items:stretch;width:100%}
+.cw-code{flex:1 1 0;min-width:0;overflow:hidden;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0;background:#0f1b33;color:#dfe7f5;border-radius:.5em;padding:.8em .2em;font-family:var(--mono);font-size:.64em;line-height:1.62;display:flex;flex-direction:column;justify-content:center}
+.cw-l{white-space:pre;padding:0 .8em;border-left:.28em solid transparent;opacity:.42;transition:opacity .3s,background .3s}
+.cw-l.on{opacity:1;background:rgba(232,127,28,.24);border-left-color:#e87f1c}
+.cw-l .cm{color:#8fd3c8}
+.cw-r{flex:1.25 1 0;min-width:0;display:flex;flex-direction:column;gap:.6em;align-items:center;justify-content:center}
+.cw-v{display:none;min-height:14.6em;align-items:center;justify-content:center;gap:.5em .6em;width:100%;flex-wrap:wrap}
+.cw-v.on{display:flex}
+.cw-v .cv-grid{--c:1.8em!important}.cw-v .cv-op{font-size:1.2em}
+.cw-v .cv-in .sel{box-shadow:inset 0 0 0 .16em #e87f1c}
+.cw-tx{min-height:5.4em;width:100%;border-left:.22em solid #0f8f8c;padding:.1em .9em;font-size:.86em;line-height:1.5;color:#1c2533}
+.cw-tx b{color:#12305e}.cw-tx code{font-family:var(--mono);background:#e8eefb;border-radius:.25em;padding:0 .25em;font-size:.92em}
+.dm{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:.2em .3em;align-items:center;justify-items:center}.dm .w{grid-column:2;font-size:.7em;font-weight:700;color:#0f8f8c;white-space:nowrap}.dm .h{grid-row:2;font-size:.7em;font-weight:700;color:#12305e;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}.dm .g{grid-column:2;grid-row:2}.one{border:2px dashed #e87f1c;border-radius:.5em;padding:.35em .5em .2em;display:flex;flex-direction:column;align-items:center;gap:.2em}.one small{font-size:.62em;font-weight:700;color:#c2410c;white-space:nowrap}.cw-v .one .cv-grid{--c:1.15em!important;font-size:.7em}
+.cw-big{font-family:var(--mono);font-weight:700;font-size:1.1em;color:#c2410c;white-space:nowrap;padding-top:.9em}
+.sh{display:flex;align-items:flex-start;gap:.25em;font-family:var(--mono)}
+.sh>i{font-style:normal;font-weight:700;font-size:1.3em;color:#8a97ab;padding-top:.1em}
+.sh>div{display:flex;flex-direction:column;align-items:center;min-width:3.3em}
+.sh>div b{font-size:1.3em;color:#12305e;background:#fff;border:2px solid #4a5874;border-radius:.3em;padding:0 .45em}
+.sh>div small{font-family:var(--sans,inherit);font-size:.58em;color:#5b6b82;text-align:center;line-height:1.25;margin-top:.25em}
+.sh>div small em{font-style:normal;font-weight:700;color:#0f8f8c;display:block;font-size:1.15em}
+.shrow{display:flex;align-items:center;gap:.7em}
+.shrow>span.nm{font-family:var(--mono);font-weight:700;color:#12305e;min-width:4.6em;text-align:right;font-size:.9em}
+.shrow>span.ar{font-size:1.3em;color:#8a97ab;font-weight:700}
+.shcol{display:flex;flex-direction:column;gap:.5em;align-items:flex-start;font-size:.8em}
+.fbox{border:2px solid #e87f1c;background:#fff6ec;border-radius:.5em;padding:.4em .8em;font-family:var(--mono);font-weight:700;color:#c2410c;text-align:center;font-size:.9em;line-height:1.4}
+.fbox small{display:block;color:#5b6b82;font-weight:600;font-size:.72em}
+.sel2{display:flex;gap:1.6em;font-size:.82em;align-items:center;flex-wrap:wrap;justify-content:center}
+.sel2 .grp{display:flex;gap:.35em;align-items:center}
+.sel2 .grp>b{font-family:var(--mono);margin-right:.25em}
+.sel2 button{font:inherit;font-weight:700;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.2em .85em;cursor:pointer;font-family:var(--mono)}
+.sel2 .gp button.on{background:#0f8f8c;color:#fff;border-color:#0f8f8c}
+.sel2 .gs button.on{background:#6d4bb3;color:#fff;border-color:#6d4bb3}
+.sp-why{font-size:.84em;color:#1c2533;text-align:center;min-height:1.5em}
+.sp-why b{color:#12305e}
+.pp{display:flex;gap:2em;align-items:center;justify-content:center;width:100%}
+.pp-fs{display:flex;flex-direction:column;gap:.9em}
+.pp-f{display:flex;align-items:center;gap:.5em}
+.pp-f .nm{font-size:.74em;font-weight:700;color:#0f8f8c;width:5.2em;line-height:1.25}
+.pp-g{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874}
+.pp-g i{border:1px solid rgba(74,88,116,.35)}
+.pp-g.r{background:#f9c9c9}.pp-g.g{background:#c8ecc9}.pp-g.b{background:#c9d9f9}
+.pp-b{background:#c92a2a;color:#fff;font-weight:700;border-radius:1em;padding:.1em .6em;font-size:.8em;white-space:nowrap}
+.pp-cap{display:flex;gap:.5em;font-size:.66em;color:#5b6b82;padding-left:7.9em}
+.pp-cap span{width:5.75em;text-align:center}
+.pp-t{display:flex;flex-direction:column;min-width:23em}
+.pp-t>div{display:grid;grid-template-columns:1.6em 1fr auto;gap:.6em;align-items:center;border-top:1px solid var(--line);padding:.36em .3em}
+.pp-t>div>span:first-child{width:1.5em;height:1.5em;border-radius:50%;background:#0f8f8c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.pp-t>div b{font-family:var(--mono);font-size:1.2em;color:#12305e}
+.pp-t>div.tot{background:#e6f5f3}.pp-t>div.tot b{color:#0f8f8c;font-size:1.45em}
+.vs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:100%;align-items:end}
+.vs>div{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.2em .3em;border-left:1px solid var(--line)}
+.vs>div:first-child{border-left:0}
+.vs .hd{font-weight:700;color:#12305e}
+.vs .op{font-size:.72em;color:#c2410c;font-weight:700;font-family:var(--mono);min-height:2.6em;text-align:center;line-height:1.3}
+.vs .pic{height:8.4em;display:flex;align-items:center;justify-content:center}
+.vs .big{font-family:var(--mono);font-weight:700;font-size:.98em;white-space:nowrap}
+.vs .ch{color:#c2410c}.vs .sd{color:#2563a8}
+.vs small{font-size:.68em;color:#5b6b82}
+.rf-row{display:flex;align-items:center;gap:.5em;justify-content:center}
+.rf-g{display:grid;grid-template-columns:repeat(7,1.55em);grid-auto-rows:1.55em;border:2px solid #4a5874;background:#fff}
+.rf-g i{border:1px solid #d5dbe6;transition:background .45s}
+.rf-g i.h{background:#8fd3c8}.rf-g i.c{background:#e87f1c}
+.rf-g.cur{box-shadow:0 0 0 .2em rgba(232,127,28,.35)}
+.rf-ar{display:flex;flex-direction:column;align-items:center;font-size:.66em;font-weight:700;color:#c2410c;font-family:var(--mono);padding-top:1.4em}
+.rf-ar b{font-size:1.9em;color:#8a97ab;line-height:1}
+.rf-n{display:flex;gap:.6em;align-items:center;font-family:var(--mono);font-weight:700;font-size:1.25em}
+.rf-n span{opacity:.22;transition:opacity .4s;color:#12305e}
+.rf-n span.on{opacity:1}.rf-n span.cur{color:#c2410c}
+.rf-n i{font-style:normal;color:#8a97ab;font-size:.8em}
+.s73{display:flex;gap:2.6em;justify-content:center;align-items:stretch;width:100%}
+.s73>div{display:flex;flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;border-top:3px solid #12305e;padding-top:.6em}
+.s73 h4{margin:0;font-size:1.05em;color:#12305e}
+.s73 .gr{display:flex;gap:.6em;align-items:center;min-height:9.4em}
+.s73 .g7{display:grid;grid-template-columns:repeat(7,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#f7c4b2}
+.s73 .g3{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#bcd3f5}
+.s73 .gr i{border:1px solid rgba(74,88,116,.35)}
+.s73 .gr b{color:#8a97ab;font-size:1.2em}
+.s73 .num{font-family:var(--mono);font-weight:700;font-size:1.9em;color:#12305e}
+.s73 .ok .num{color:#0f8f8c}
+.s73 p{margin:0;font-size:.82em;color:#1c2533;text-align:center;line-height:1.45}
+.s73 code{font-family:var(--mono)}
+</style><style>
+.lw{display:flex;gap:1.2em;align-items:stretch;width:100%;flex:1 1 0;min-height:0}
+.lw .cw-code{flex:1.2 1 0;font-size:var(--cfs,.7em);line-height:1.6}
+.lw-r{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em}
+.lw-row{display:flex;align-items:center;gap:.55em;border-top:1px solid var(--line);padding:.03em .3em;opacity:.16;transition:opacity .4s,background .4s}
+.lw-row.on{opacity:1}.lw-row.cur{background:#fff1e3;box-shadow:inset .25em 0 0 #e87f1c}
+.lw-row svg{width:3.5em!important;height:2.45em!important}
+.lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
+.lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
+.lw .an-bar{margin-top:.3em}
+</style><div class="lw" id="lwmobilenetv1_b" style="--cfs:0.81em"><div class="cw-code"><div class="cw-l" data-g="0">       <span class="cm"> # ต่อจากหน้าก่อน ยังอยู่ใน __init__</span></div><div class="cw-l" data-g="0">        self.features = nn.Sequential(*layers)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.pool = nn.AdaptiveAvgPool2d(1)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc = nn.Linear(1024, num_classes)<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="0">        x = self.features(x)<span class="cm"></span></div><div class="cw-l" data-g="3">        x = self.pool(x).flatten(1)                <span class="cm"> # (3)</span></div><div class="cw-l" data-g="4">        return self.fc(x)                          <span class="cm"> # (4)</span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">เอาต์พุตของบล็อกสุดท้าย (จากหน้าก่อน)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 1024, 7, 7]</div></div><div class="lw-row" data-i="1"><!--#e87f1c--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#e87f1c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.5" rx="3" fill="#e87f1c"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">AdaptiveAvgPool2d(1) แล้ว flatten</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#e87f1c;font-size:.92em;white-space:nowrap">[1, 1024]</div></div><div class="lw-row" data-i="2"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">4</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.4" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">Linear(1024, 1000)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 1000]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+<script>(function(){
+  var root=document.getElementById('lwmobilenetv1_b'), NUM=[0, 3, 4], DT=["เริ่มที่ เอาต์พุตของบล็อกสุดท้าย (จากหน้าก่อน) รูปทรง <b>[1, 1024, 7, 7]</b><span class=\"cal\">คือผลของ <code>x = self.features(x)</code> บรรทัดแรกของ <code>forward</code> อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง]</span>", "<i>(3)</i> AdaptiveAvgPool2d(1) แล้ว flatten ได้เทนเซอร์รูปทรง <b>[1, 1024]</b><span class=\"cal\">เฉลี่ยแผนที่ 7×7 ของแต่ละช่องเหลือหนึ่งค่า ได้ [1, 1024, 1, 1] แล้วคลี่เป็น [1, 1024]</span>", "<i>(4)</i> Linear(1024, 1000) ได้เทนเซอร์รูปทรง <b>[1, 1000]</b><span class=\"cal\">คะแนนดิบของ 1,000 คลาส</span>"], step=0, TICK=2800;
+  var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
+  function render(){
+    var s=Math.min(step,NUM.length-1);
+    for(var i=0;i<L.length;i++) L[i].classList.toggle('on', NUM[s]>0&&+L[i].dataset.g===NUM[s]);
+    for(var j=0;j<Rw.length;j++){ Rw[j].classList.toggle('on',j<=s); Rw[j].classList.toggle('cur',j===s); }
+    d.innerHTML=DT[s]; posEl.textContent='ขั้นที่ '+(s+1)+' จาก '+NUM.length;
+  }
+  function advance(){ step++; if(step>=NUM.length+2) step=0; render(); }
+
+  var slide=root.closest('.slide'), playing=true, was=false;
+  var btn=root.querySelector('[data-a=play]');
+  function setPlay(v){ playing=v; btn.textContent=v?'❚❚ หยุด':'▶ เล่น'; }
+  btn.onclick=function(){ setPlay(!playing); };
+  root.querySelector('[data-a=step]').onclick=function(){ setPlay(false); advance(); };
+  root.querySelector('[data-a=reset]').onclick=function(){ step=0; render(); setPlay(true); };
+  setInterval(function(){
+    var on=slide.classList.contains('active');
+    if(on&&!was){ step=0; render(); setPlay(true); }
+    was=on;
+    if(on&&playing) advance();
+  }, TICK);
+  render();
+
+})();</script><div class="note eye"><span class="lbl">ทำไมมี *</span><span><code>nn.Sequential(*layers)</code> คลี่รายการ 14 ชิ้น (conv แรก 1 ชิ้นและบล็อก separable 13 ชิ้น) เป็นอาร์กิวเมนต์ทีละตัว <code>forward</code> จึงเรียก <code>self.features(x)</code> ครั้งเดียวแล้วได้ผลของทั้ง 14 ชิ้น</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
 <section class="slide " data-title="ตรวจกับเปเปอร์: 28 ชั้น 4.2 ล้านพารามิเตอร์ และ 569 ล้าน Mult-Adds ตรงกันทั้งสามค่า" data-group="MobileNet" data-max="1.08"><header class="hd"><div class="kicker">MobileNet · 2017</div><h2><span class="tt">ตรวจกับเปเปอร์: 28 ชั้น 4.2 ล้านพารามิเตอร์ และ 569 ล้าน Mult-Adds ตรงกันทั้งสามค่า</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A2</span></h2></header><div class="body"><div class="tiles"><div class="tile ok"><div class="num">28</div><div class="k">ชั้นที่มีน้ำหนัก</div><div class="s">1 + 13 × 2 + 1 เปเปอร์ระบุ 28 ชั้น</div></div><div class="tile ok"><div class="num">4,231,976</div><div class="k">พารามิเตอร์</div><div class="s">เปเปอร์ระบุ 4.2 ล้าน</div></div><div class="tile ok"><div class="num">568,740,352</div><div class="k">Mult-Adds</div><div class="s">เปเปอร์ระบุ 569 ล้าน</div></div></div><p class="eqlead" style="margin-top:.7em">สัดส่วนของ Mult-Adds แยกตามชนิดของชั้น นับจากโมเดลที่เขียนเอง</p><div class="bars"><div class="bar"><div class="lb">conv 1×1 (pointwise)<small>พารามิเตอร์ 74.59%</small></div><div class="tr"><div class="fl" style="background:#2563a8;width:95%"></div></div><div class="vl">94.86% · เปเปอร์ 94.86%</div></div><div class="bar"><div class="lb">depthwise 3×3<small>พารามิเตอร์ 1.06%</small></div><div class="tr"><div class="fl" style="background:#2563a8;width:3%"></div></div><div class="vl">3.06% · เปเปอร์ 3.06%</div></div><div class="bar"><div class="lb">Linear<small>พารามิเตอร์ 24.33%</small></div><div class="tr"><div class="fl" style="background:#2563a8;width:0%"></div></div><div class="vl">0.18% · เปเปอร์ 0.18%</div></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>งานราว 95% ของ MobileNet อยู่ใน conv 1×1 ซึ่งเป็นการคูณเมทริกซ์ที่ไลบรารีคำนวณได้เร็ว ส่วน depthwise ซึ่งทำหน้าที่มองเพื่อนบ้านทั้งหมด ใช้การคำนวณเพียงราว 3%</span></div></div></section>
 <section class="slide " data-title="ทำไมต้องมี MobileNetV2: ReLU ทำลายข้อมูลเมื่อแผนที่มีช่องน้อย" data-group="MobileNetV2" data-max="1.15"><header class="hd"><div class="kicker">MobileNetV2 · 2018</div><h2><span class="tt">ทำไมต้องมี MobileNetV2: ReLU ทำลายข้อมูลเมื่อแผนที่มีช่องน้อย</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A3</span></h2></header><div class="body"><div class="fig wide" style="width:100%;margin:0 auto"><img src="images/results/ch05b_relu_dimensions.png" alt="ทำไมต้องมี MobileNetV2: ReLU ทำลายข้อมูลเมื่อแผนที่มีช่องน้อย" width="2250" height="435"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:.8em"><div style="border-left:1px solid var(--line);padding:.1em .9em"><div style="font-size:.74em;font-weight:700;color:#c2410c">ปัญหาของรุ่นแรก</div><div style="font-weight:700;color:#12305e;line-height:1.3;margin:.15em 0">ทุกชั้นตามด้วย ReLU และไม่มีทางลัด</div><div style="font-size:.8em;color:#3b4a61;line-height:1.42">ReLU ตัดค่าลบทิ้ง Sandler et al. (2018) ถามว่าข้อมูลที่ถูกตัดไปกู้คืนได้หรือไม่ และขึ้นกับจำนวนช่องอย่างไร</div></div><div style="border-left:1px solid var(--line);padding:.1em .9em"><div style="font-size:.74em;font-weight:700;color:#c2410c">การทดลอง (ตามรูปที่ 1 ของเปเปอร์)</div><div style="font-weight:700;color:#12305e;line-height:1.3;margin:.15em 0">ขยายเส้นเกลียวเป็น n มิติ ผ่าน ReLU แล้วกู้คืน</div><div style="font-size:.8em;color:#3b4a61;line-height:1.42">error คือระยะคลาดเคลื่อนเฉลี่ยเทียบกับขนาดของเส้นเกลียว: n = 2 ได้ 57.0% แต่ n = 30 ได้ 0.1% (เฉลี่ยจากเมทริกซ์สุ่ม 200 ชุด)</div></div><div style="border-left:1px solid var(--line);padding:.1em .9em"><div style="font-size:.74em;font-weight:700;color:#c2410c">ข้อสรุปสองข้อ</div><div style="font-weight:700;color:#12305e;line-height:1.3;margin:.15em 0">ใช้ ReLU ตอนช่องมาก และไม่ใช้ตอนช่องน้อย</div><div style="font-size:.8em;color:#3b4a61;line-height:1.42">จึงขยายช่องก่อนกรอง และให้ชั้นที่ลดช่องกลับเป็น linear ล้วน เรียกว่า <b>linear bottleneck</b></div></div></div></div></section>
 <section class="slide mid" data-title="MobileNetV2 กลับด้าน Bottleneck: ขยายช่องก่อน ทำ depthwise ที่ช่องมาก แล้วลดกลับ" data-group="MobileNetV2" data-max="1.12"><header class="hd"><div class="kicker">MobileNetV2 · 2018</div><h2><span class="tt">MobileNetV2 กลับด้าน Bottleneck: ขยายช่องก่อน ทำ depthwise ที่ช่องมาก แล้วลดกลับ</span><span class="tag">README E.4 · Sandler et al. 2018</span></h2></header><div class="body"><style>
@@ -2955,7 +3117,7 @@ body.ov #ov{display:block}
   render();
 
 })();</script><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
-<section class="slide " data-title="SE-ResNet-50 ในโค้ด: สี่ช่วง จำนวนบล็อก 3, 4, 6 และ 3" data-group="SENet" data-max="1.12"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE-ResNet-50 ในโค้ด: สี่ช่วง จำนวนบล็อก 3, 4, 6 และ 3</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><style>
+<section class="slide " data-title="SE-ResNet-50 ในโค้ด (1/2): สี่ช่วง จำนวนบล็อก 3, 4, 6 และ 3" data-group="SENet" data-max="1.12"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE-ResNet-50 ในโค้ด (1/2): สี่ช่วง จำนวนบล็อก 3, 4, 6 และ 3</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><style>
 .an{display:flex;flex-direction:column;gap:.7em;align-items:center}
 .an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
 .an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
@@ -3089,10 +3251,10 @@ body.ov #ov{display:block}
 .lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
 .lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
 .lw .an-bar{margin-top:.3em}
-</style><div class="lw" id="lwseresnet50" style="--cfs:0.70em"><div class="cw-code"><div class="cw-l" data-g="0">class SEResNet50(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">   <span class="cm"> # (ช่องกลาง, จำนวนบล็อก, stride ของบล็อกแรก)</span></div><div class="cw-l" data-g="0">    cfg = [(64, 3, 1), (128, 4, 2),<span class="cm"></span></div><div class="cw-l" data-g="0">           (256, 6, 2), (512, 3, 2)]<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, num_classes=1000, use_se=True):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="1">        layers = [conv_bn_act(3, 64, 7, 2),<span class="cm"></span></div><div class="cw-l" data-g="1">                  nn.MaxPool2d(3, 2, 1)]           <span class="cm"> # (1)</span></div><div class="cw-l" data-g="0">        c_in = 64<span class="cm"></span></div><div class="cw-l" data-g="2">        for mid, n, s in self.cfg:                 <span class="cm"> # (2)</span></div><div class="cw-l" data-g="2">            for i in range(n):<span class="cm"></span></div><div class="cw-l" data-g="2">                layers.append(SEBottleneck(<span class="cm"></span></div><div class="cw-l" data-g="2">                    c_in, mid, s if i == 0 else 1,<span class="cm"></span></div><div class="cw-l" data-g="2">                    use_se))<span class="cm"></span></div><div class="cw-l" data-g="2">                c_in = mid * 4<span class="cm"></span></div><div class="cw-l" data-g="0">        self.features = nn.Sequential(*layers)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc = nn.Linear(2048, num_classes)<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="0">        x = self.features(x)<span class="cm"></span></div><div class="cw-l" data-g="3">        x = x.mean((2, 3))                         <span class="cm"> # (3)</span></div><div class="cw-l" data-g="3">        return self.fc(x)                          <span class="cm"> # (3)</span></div></div>
-<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="19.0" y="7.0" width="46.0" height="46.0" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">ภาพเข้า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 3, 224, 224]</div></div><div class="lw-row" data-i="1"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="29.4" y="5.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="25.4" y="9.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="21.4" y="13.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="17.4" y="17.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">conv 7×7 ระยะเลื่อน 2 + BN + ReLU แล้ว max pooling</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 64, 56, 56]</div></div><div class="lw-row" data-i="2"><!--#6d4bb3--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#6d4bb3;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">SEBottleneck 16 บล็อก จาก <code>cfg</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6d4bb3;font-size:.92em;white-space:nowrap">[1, 2048, 7, 7]</div></div><div class="lw-row" data-i="3"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.4" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">เฉลี่ยทั้งแผนที่ แล้ว Linear(2048, 1000)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 1000]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+</style><div class="lw" id="lwseresnet50_a" style="--cfs:0.81em"><div class="cw-code"><div class="cw-l" data-g="0">class SEResNet50(nn.Module):<span class="cm"></span></div><div class="cw-l" data-g="0">   <span class="cm"> # (ช่องกลาง, จำนวนบล็อก, stride ของบล็อกแรก)</span></div><div class="cw-l" data-g="0">    cfg = [(64, 3, 1), (128, 4, 2),<span class="cm"></span></div><div class="cw-l" data-g="0">           (256, 6, 2), (512, 3, 2)]<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def __init__(self, num_classes=1000, use_se=True):<span class="cm"></span></div><div class="cw-l" data-g="0">        super().__init__()<span class="cm"></span></div><div class="cw-l" data-g="1">        layers = [conv_bn_act(3, 64, 7, 2),<span class="cm"></span></div><div class="cw-l" data-g="1">                  nn.MaxPool2d(3, 2, 1)]           <span class="cm"> # (1)</span></div><div class="cw-l" data-g="0">        c_in = 64<span class="cm"></span></div><div class="cw-l" data-g="2">        for mid, n, s in self.cfg:                 <span class="cm"> # (2)</span></div><div class="cw-l" data-g="2">            for i in range(n):<span class="cm"></span></div><div class="cw-l" data-g="2">                layers.append(SEBottleneck(<span class="cm"></span></div><div class="cw-l" data-g="2">                    c_in, mid, s if i == 0 else 1,<span class="cm"></span></div><div class="cw-l" data-g="2">                    use_se))<span class="cm"></span></div><div class="cw-l" data-g="2">                c_in = mid * 4<span class="cm"></span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="19.0" y="7.0" width="46.0" height="46.0" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">ภาพเข้า</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 3, 224, 224]</div></div><div class="lw-row" data-i="1"><!--#2563a8--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#2563a8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">1</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="29.4" y="5.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.59" stroke="#fff" stroke-width="1.2"/><rect x="25.4" y="9.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.73" stroke="#fff" stroke-width="1.2"/><rect x="21.4" y="13.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="0.86" stroke="#fff" stroke-width="1.2"/><rect x="17.4" y="17.4" width="37.3" height="37.3" rx="2" fill="#2563a8" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">conv 7×7 ระยะเลื่อน 2 + BN + ReLU แล้ว max pooling</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#2563a8;font-size:.92em;white-space:nowrap">[1, 64, 56, 56]</div></div><div class="lw-row" data-i="2"><!--#6d4bb3--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#6d4bb3;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">2</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#6d4bb3" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">SEBottleneck 16 บล็อก จาก <code>cfg</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6d4bb3;font-size:.92em;white-space:nowrap">[1, 2048, 7, 7]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
 <script>(function(){
-  var root=document.getElementById('lwseresnet50'), NUM=[0, 1, 2, 3], DT=["เริ่มที่ ภาพเข้า รูปทรง <b>[1, 3, 224, 224]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> conv 7×7 ระยะเลื่อน 2 + BN + ReLU แล้ว max pooling ได้เทนเซอร์รูปทรง <b>[1, 64, 56, 56]</b><span class=\"cal\">ด้าน 224 → 112 → 56</span>", "<i>(2)</i> SEBottleneck 16 บล็อก จาก <code>cfg</code> ได้เทนเซอร์รูปทรง <b>[1, 2048, 7, 7]</b><span class=\"cal\">3 + 4 + 6 + 3 = 16 บล็อก ช่องออกของบล็อกคือช่องกลาง × 4</span>", "<i>(3)</i> เฉลี่ยทั้งแผนที่ แล้ว Linear(2048, 1000) ได้เทนเซอร์รูปทรง <b>[1, 1000]</b><span class=\"cal\">คะแนนดิบของ 1,000 คลาส</span>"], step=0, TICK=2800;
+  var root=document.getElementById('lwseresnet50_a'), NUM=[0, 1, 2], DT=["เริ่มที่ ภาพเข้า รูปทรง <b>[1, 3, 224, 224]</b><span class=\"cal\">อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง] ตัวเลข 1 ตัวหน้าคือภาพหนึ่งภาพในชุด</span>", "<i>(1)</i> conv 7×7 ระยะเลื่อน 2 + BN + ReLU แล้ว max pooling ได้เทนเซอร์รูปทรง <b>[1, 64, 56, 56]</b><span class=\"cal\">ด้าน 224 → 112 → 56</span>", "<i>(2)</i> SEBottleneck 16 บล็อก จาก <code>cfg</code> ได้เทนเซอร์รูปทรง <b>[1, 2048, 7, 7]</b><span class=\"cal\">3 + 4 + 6 + 3 = 16 บล็อก ช่องออกของบล็อกคือช่องกลาง × 4</span>"], step=0, TICK=2800;
   var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
   function render(){
     var s=Math.min(step,NUM.length-1);
@@ -3116,7 +3278,169 @@ body.ov #ov{display:block}
   }, TICK);
   render();
 
-})();</script><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
+})();</script><div class="note eye"><span class="lbl">อ่านเงื่อนไข</span><span><code>s if i == 0 else 1</code> ให้เฉพาะบล็อกแรกของแต่ละช่วงใช้ stride จาก <code>cfg</code> บล็อกที่เหลือใช้ 1 แผนที่จึงย่อครึ่งเพียงครั้งเดียวที่ต้นช่วงที่ 2, 3 และ 4 ส่วน <code>c_in = mid * 4</code> คือช่องออกของบล็อก</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
+<section class="slide " data-title="SE-ResNet-50 ในโค้ด (2/2): เฉลี่ยทั้งแผนที่เหลือ 2,048 ค่า แล้วจำแนก 1,000 คลาส" data-group="SENet" data-max="1.12"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE-ResNet-50 ในโค้ด (2/2): เฉลี่ยทั้งแผนที่เหลือ 2,048 ค่า แล้วจำแนก 1,000 คลาส</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><style>
+.an{display:flex;flex-direction:column;gap:.7em;align-items:center}
+.an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
+.an-bar button{font:inherit;font-weight:600;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.25em .8em;cursor:pointer}
+.an-bar button:hover{background:#e8eefb}
+.an-bar .an-pos{margin-left:.8em;color:#5b6b82;font-family:var(--mono)}
+.cv-row{display:flex;align-items:center;gap:.9em}
+.cv-col{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.cv-t{font-size:.72em;font-weight:600;color:#5b6b82}
+.cv-op{font-size:1.5em;font-weight:700;color:#8a97ab;padding-top:1em}
+.cv-grid{display:grid;grid-template-columns:repeat(var(--n),var(--c));grid-auto-rows:var(--c);position:relative;border:2px solid #4a5874;--c:2.3em}
+.cv-grid>span{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #c5cede;font-family:var(--mono);font-weight:700;line-height:1.05}
+.cv-grid>span small{font-size:.6em;font-weight:600;color:#5b6b82}
+.cv-in .lo{background:#3a3f4b;color:#fff}.cv-in .hi{background:#eef1f6;color:#12305e}
+.cv-k .p{background:#bcd3f5}.cv-k .z{background:#eceff4}.cv-k .m{background:#f7c4b2}
+.cv-p{--c:3.1em}.cv-p .p{background:#dbe8fb}.cv-p .z{background:#f4f6f9;color:#8a97ab}.cv-p .m{background:#fbdfd4}
+.cv-win{position:absolute;left:-2px;top:-2px;width:calc(var(--c)*3 + 4px);height:calc(var(--c)*3 + 4px);border:.22em solid #e87f1c;box-sizing:border-box;
+  transition:transform .5s ease;pointer-events:none;border-radius:3px}
+.cv-out>span{background:#fff;color:#12305e;transition:background .3s}
+.cv-out>span.now{outline:.2em solid #e87f1c;outline-offset:-.2em;background:#fff1e3}
+.cv-out>span.neg{background:#fbdfd4}.cv-out>span.zero{background:#eceff4}
+.cv-sum{font-family:var(--mono);font-weight:700;color:#12305e;min-height:1.5em}
+.cv-sum b{color:#c2410c;font-size:1.15em}
+.cv-line{font-family:var(--mono);font-size:.82em;color:#1c2533;min-height:1.6em;text-align:center}
+.cv-line b{color:#c2410c}
+.pa-row{display:flex;align-items:center;gap:2.2em;width:100%;justify-content:center}
+.pa-vis{position:relative;width:9.6em;height:9em;flex:none}
+.pa-layer{position:absolute;display:grid;grid-template-columns:repeat(11,.58em);grid-auto-rows:.58em;border:2px solid #4a5874;opacity:0;transition:opacity .5s,transform .5s}
+.pa-layer i{border:.5px solid rgba(74,88,116,.35)}
+.pa-layer.on{opacity:1}
+.pa-l0{left:0;top:2.2em;background:#f9c9c9}.pa-l1{left:1.1em;top:1.1em;background:#c8ecc9}.pa-l2{left:2.2em;top:0;background:#c9d9f9}
+.pa-bias{position:absolute;right:-.2em;bottom:.2em;background:#c92a2a;color:#fff;font-weight:700;font-size:.8em;border-radius:1em;padding:.1em .55em;opacity:0;transition:opacity .5s}
+.pa-bias.on{opacity:1}
+.pa-steps{display:flex;flex-direction:column;gap:.3em;min-width:17em}
+.pa-st{display:flex;justify-content:space-between;gap:1.5em;padding:.3em .6em;border-top:1px solid var(--line);opacity:.28;transition:opacity .4s}
+.pa-st.on{opacity:1}.pa-st.cur{background:#fff1e3}
+.pa-st b{font-family:var(--mono);color:#12305e}
+.pa-f{display:grid;grid-template-columns:repeat(12,1em);grid-auto-rows:1em;gap:.22em;flex:none}
+.pa-f i{background:#dfe5ef;border-radius:2px;transition:background .25s}
+.pa-f i.on{background:#0f8f8c}
+.pa-total{font-family:var(--mono);font-weight:700;font-size:1.7em;color:#0f8f8c;text-align:center;min-height:1.3em}
+.pa-cap{font-size:.72em;color:#5b6b82;text-align:center}
+</style><style>
+.cw{display:flex;gap:1.3em;align-items:stretch;width:100%}
+.cw-code{flex:1 1 0;min-width:0;overflow:hidden;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0;background:#0f1b33;color:#dfe7f5;border-radius:.5em;padding:.8em .2em;font-family:var(--mono);font-size:.64em;line-height:1.62;display:flex;flex-direction:column;justify-content:center}
+.cw-l{white-space:pre;padding:0 .8em;border-left:.28em solid transparent;opacity:.42;transition:opacity .3s,background .3s}
+.cw-l.on{opacity:1;background:rgba(232,127,28,.24);border-left-color:#e87f1c}
+.cw-l .cm{color:#8fd3c8}
+.cw-r{flex:1.25 1 0;min-width:0;display:flex;flex-direction:column;gap:.6em;align-items:center;justify-content:center}
+.cw-v{display:none;min-height:14.6em;align-items:center;justify-content:center;gap:.5em .6em;width:100%;flex-wrap:wrap}
+.cw-v.on{display:flex}
+.cw-v .cv-grid{--c:1.8em!important}.cw-v .cv-op{font-size:1.2em}
+.cw-v .cv-in .sel{box-shadow:inset 0 0 0 .16em #e87f1c}
+.cw-tx{min-height:5.4em;width:100%;border-left:.22em solid #0f8f8c;padding:.1em .9em;font-size:.86em;line-height:1.5;color:#1c2533}
+.cw-tx b{color:#12305e}.cw-tx code{font-family:var(--mono);background:#e8eefb;border-radius:.25em;padding:0 .25em;font-size:.92em}
+.dm{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:.2em .3em;align-items:center;justify-items:center}.dm .w{grid-column:2;font-size:.7em;font-weight:700;color:#0f8f8c;white-space:nowrap}.dm .h{grid-row:2;font-size:.7em;font-weight:700;color:#12305e;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}.dm .g{grid-column:2;grid-row:2}.one{border:2px dashed #e87f1c;border-radius:.5em;padding:.35em .5em .2em;display:flex;flex-direction:column;align-items:center;gap:.2em}.one small{font-size:.62em;font-weight:700;color:#c2410c;white-space:nowrap}.cw-v .one .cv-grid{--c:1.15em!important;font-size:.7em}
+.cw-big{font-family:var(--mono);font-weight:700;font-size:1.1em;color:#c2410c;white-space:nowrap;padding-top:.9em}
+.sh{display:flex;align-items:flex-start;gap:.25em;font-family:var(--mono)}
+.sh>i{font-style:normal;font-weight:700;font-size:1.3em;color:#8a97ab;padding-top:.1em}
+.sh>div{display:flex;flex-direction:column;align-items:center;min-width:3.3em}
+.sh>div b{font-size:1.3em;color:#12305e;background:#fff;border:2px solid #4a5874;border-radius:.3em;padding:0 .45em}
+.sh>div small{font-family:var(--sans,inherit);font-size:.58em;color:#5b6b82;text-align:center;line-height:1.25;margin-top:.25em}
+.sh>div small em{font-style:normal;font-weight:700;color:#0f8f8c;display:block;font-size:1.15em}
+.shrow{display:flex;align-items:center;gap:.7em}
+.shrow>span.nm{font-family:var(--mono);font-weight:700;color:#12305e;min-width:4.6em;text-align:right;font-size:.9em}
+.shrow>span.ar{font-size:1.3em;color:#8a97ab;font-weight:700}
+.shcol{display:flex;flex-direction:column;gap:.5em;align-items:flex-start;font-size:.8em}
+.fbox{border:2px solid #e87f1c;background:#fff6ec;border-radius:.5em;padding:.4em .8em;font-family:var(--mono);font-weight:700;color:#c2410c;text-align:center;font-size:.9em;line-height:1.4}
+.fbox small{display:block;color:#5b6b82;font-weight:600;font-size:.72em}
+.sel2{display:flex;gap:1.6em;font-size:.82em;align-items:center;flex-wrap:wrap;justify-content:center}
+.sel2 .grp{display:flex;gap:.35em;align-items:center}
+.sel2 .grp>b{font-family:var(--mono);margin-right:.25em}
+.sel2 button{font:inherit;font-weight:700;border:1px solid #c5cede;background:#fff;color:#12305e;border-radius:.5em;padding:.2em .85em;cursor:pointer;font-family:var(--mono)}
+.sel2 .gp button.on{background:#0f8f8c;color:#fff;border-color:#0f8f8c}
+.sel2 .gs button.on{background:#6d4bb3;color:#fff;border-color:#6d4bb3}
+.sp-why{font-size:.84em;color:#1c2533;text-align:center;min-height:1.5em}
+.sp-why b{color:#12305e}
+.pp{display:flex;gap:2em;align-items:center;justify-content:center;width:100%}
+.pp-fs{display:flex;flex-direction:column;gap:.9em}
+.pp-f{display:flex;align-items:center;gap:.5em}
+.pp-f .nm{font-size:.74em;font-weight:700;color:#0f8f8c;width:5.2em;line-height:1.25}
+.pp-g{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874}
+.pp-g i{border:1px solid rgba(74,88,116,.35)}
+.pp-g.r{background:#f9c9c9}.pp-g.g{background:#c8ecc9}.pp-g.b{background:#c9d9f9}
+.pp-b{background:#c92a2a;color:#fff;font-weight:700;border-radius:1em;padding:.1em .6em;font-size:.8em;white-space:nowrap}
+.pp-cap{display:flex;gap:.5em;font-size:.66em;color:#5b6b82;padding-left:7.9em}
+.pp-cap span{width:5.75em;text-align:center}
+.pp-t{display:flex;flex-direction:column;min-width:23em}
+.pp-t>div{display:grid;grid-template-columns:1.6em 1fr auto;gap:.6em;align-items:center;border-top:1px solid var(--line);padding:.36em .3em}
+.pp-t>div>span:first-child{width:1.5em;height:1.5em;border-radius:50%;background:#0f8f8c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+.pp-t>div b{font-family:var(--mono);font-size:1.2em;color:#12305e}
+.pp-t>div.tot{background:#e6f5f3}.pp-t>div.tot b{color:#0f8f8c;font-size:1.45em}
+.vs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;width:100%;align-items:end}
+.vs>div{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.2em .3em;border-left:1px solid var(--line)}
+.vs>div:first-child{border-left:0}
+.vs .hd{font-weight:700;color:#12305e}
+.vs .op{font-size:.72em;color:#c2410c;font-weight:700;font-family:var(--mono);min-height:2.6em;text-align:center;line-height:1.3}
+.vs .pic{height:8.4em;display:flex;align-items:center;justify-content:center}
+.vs .big{font-family:var(--mono);font-weight:700;font-size:.98em;white-space:nowrap}
+.vs .ch{color:#c2410c}.vs .sd{color:#2563a8}
+.vs small{font-size:.68em;color:#5b6b82}
+.rf-row{display:flex;align-items:center;gap:.5em;justify-content:center}
+.rf-g{display:grid;grid-template-columns:repeat(7,1.55em);grid-auto-rows:1.55em;border:2px solid #4a5874;background:#fff}
+.rf-g i{border:1px solid #d5dbe6;transition:background .45s}
+.rf-g i.h{background:#8fd3c8}.rf-g i.c{background:#e87f1c}
+.rf-g.cur{box-shadow:0 0 0 .2em rgba(232,127,28,.35)}
+.rf-ar{display:flex;flex-direction:column;align-items:center;font-size:.66em;font-weight:700;color:#c2410c;font-family:var(--mono);padding-top:1.4em}
+.rf-ar b{font-size:1.9em;color:#8a97ab;line-height:1}
+.rf-n{display:flex;gap:.6em;align-items:center;font-family:var(--mono);font-weight:700;font-size:1.25em}
+.rf-n span{opacity:.22;transition:opacity .4s;color:#12305e}
+.rf-n span.on{opacity:1}.rf-n span.cur{color:#c2410c}
+.rf-n i{font-style:normal;color:#8a97ab;font-size:.8em}
+.s73{display:flex;gap:2.6em;justify-content:center;align-items:stretch;width:100%}
+.s73>div{display:flex;flex-direction:column;align-items:center;gap:.5em;flex:1 1 0;border-top:3px solid #12305e;padding-top:.6em}
+.s73 h4{margin:0;font-size:1.05em;color:#12305e}
+.s73 .gr{display:flex;gap:.6em;align-items:center;min-height:9.4em}
+.s73 .g7{display:grid;grid-template-columns:repeat(7,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#f7c4b2}
+.s73 .g3{display:grid;grid-template-columns:repeat(3,1.25em);grid-auto-rows:1.25em;border:2px solid #4a5874;background:#bcd3f5}
+.s73 .gr i{border:1px solid rgba(74,88,116,.35)}
+.s73 .gr b{color:#8a97ab;font-size:1.2em}
+.s73 .num{font-family:var(--mono);font-weight:700;font-size:1.9em;color:#12305e}
+.s73 .ok .num{color:#0f8f8c}
+.s73 p{margin:0;font-size:.82em;color:#1c2533;text-align:center;line-height:1.45}
+.s73 code{font-family:var(--mono)}
+</style><style>
+.lw{display:flex;gap:1.2em;align-items:stretch;width:100%;flex:1 1 0;min-height:0}
+.lw .cw-code{flex:1.2 1 0;font-size:var(--cfs,.7em);line-height:1.6}
+.lw-r{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em}
+.lw-row{display:flex;align-items:center;gap:.55em;border-top:1px solid var(--line);padding:.03em .3em;opacity:.16;transition:opacity .4s,background .4s}
+.lw-row.on{opacity:1}.lw-row.cur{background:#fff1e3;box-shadow:inset .25em 0 0 #e87f1c}
+.lw-row svg{width:3.5em!important;height:2.45em!important}
+.lw-d{min-height:5.6em;margin-top:.35em;border-left:.22em solid #0f8f8c;padding:.1em .8em;font-size:.8em;line-height:1.42}.lw-d .cal{display:block;margin-top:.25em;color:#1c2533;font-size:.94em}.lw-d .cal u{text-decoration:none;font-weight:700;color:#c2410c}
+.lw-d b{font-family:var(--mono);color:#12305e}.lw-d i{font-style:normal;color:#c2410c;font-weight:700}
+.lw .an-bar{margin-top:.3em}
+</style><div class="lw" id="lwseresnet50_b" style="--cfs:0.81em"><div class="cw-code"><div class="cw-l" data-g="0">       <span class="cm"> # ต่อจากหน้าก่อน ยังอยู่ใน __init__</span></div><div class="cw-l" data-g="0">        self.features = nn.Sequential(*layers)<span class="cm"></span></div><div class="cw-l" data-g="0">        self.fc = nn.Linear(2048, num_classes)<span class="cm"></span></div><div class="cw-l" data-g="0"> <span class="cm"></span></div><div class="cw-l" data-g="0">    def forward(self, x):<span class="cm"></span></div><div class="cw-l" data-g="0">        x = self.features(x)<span class="cm"></span></div><div class="cw-l" data-g="3">        x = x.mean((2, 3))                         <span class="cm"> # (3)</span></div><div class="cw-l" data-g="4">        return self.fc(x)                          <span class="cm"> # (4)</span></div></div>
+<div class="lw-r"><div class="lw-row" data-i="0"><!--#6b7a90--><span style="flex:none;width:1.4em"></span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="41.9" y="5.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.53" stroke="#fff" stroke-width="1.2"/><rect x="37.9" y="9.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.61" stroke="#fff" stroke-width="1.2"/><rect x="33.9" y="13.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.69" stroke="#fff" stroke-width="1.2"/><rect x="29.9" y="17.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.76" stroke="#fff" stroke-width="1.2"/><rect x="25.9" y="21.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.84" stroke="#fff" stroke-width="1.2"/><rect x="21.9" y="25.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="0.92" stroke="#fff" stroke-width="1.2"/><rect x="17.9" y="29.9" width="24.2" height="24.2" rx="2" fill="#6b7a90" fill-opacity="1.00" stroke="#fff" stroke-width="1.2"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">เอาต์พุตของบล็อกสุดท้าย (จากหน้าก่อน)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#6b7a90;font-size:.92em;white-space:nowrap">[1, 2048, 7, 7]</div></div><div class="lw-row" data-i="1"><!--#e87f1c--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#e87f1c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">3</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="7.7" width="12" height="44.6" rx="3" fill="#e87f1c"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">เฉลี่ยทั้งแผนที่ด้วย <code>x.mean((2, 3))</code></div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#e87f1c;font-size:.92em;white-space:nowrap">[1, 2048]</div></div><div class="lw-row" data-i="2"><!--#15803d--><span style="flex:none;width:1.55em;height:1.55em;border-radius:50%;background:#15803d;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9em">4</span><svg viewBox="0 0 84 60" style="width:4.4em;height:3.1em;flex:none"><rect x="36.0" y="9.3" width="12" height="41.4" rx="3" fill="#15803d"/></svg><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">Linear(2048, 1000)</div></div><div style="flex:none;font-family:var(--mono);font-weight:700;color:#15803d;font-size:.92em;white-space:nowrap">[1, 1000]</div></div><div class="lw-d"></div><div class="an-bar"><button data-a="play">❚❚ หยุด</button><button data-a="step">ถัดไป ▸</button><button data-a="reset">↺ เริ่มใหม่</button><span class="an-pos"></span></div></div></div>
+<script>(function(){
+  var root=document.getElementById('lwseresnet50_b'), NUM=[0, 3, 4], DT=["เริ่มที่ เอาต์พุตของบล็อกสุดท้าย (จากหน้าก่อน) รูปทรง <b>[1, 2048, 7, 7]</b><span class=\"cal\">คือผลของ <code>x = self.features(x)</code> บรรทัดแรกของ <code>forward</code> อ่านว่า [จำนวนภาพ, ช่อง, สูง, กว้าง]</span>", "<i>(3)</i> เฉลี่ยทั้งแผนที่ด้วย <code>x.mean((2, 3))</code> ได้เทนเซอร์รูปทรง <b>[1, 2048]</b><span class=\"cal\">เฉลี่ยตามแกนสูงและกว้างของแผนที่ 7×7 เหลือหนึ่งค่าต่อช่อง ได้ [1, 2048]</span>", "<i>(4)</i> Linear(2048, 1000) ได้เทนเซอร์รูปทรง <b>[1, 1000]</b><span class=\"cal\">คะแนนดิบของ 1,000 คลาส</span>"], step=0, TICK=2800;
+  var L=root.querySelectorAll('.cw-l'), Rw=root.querySelectorAll('.lw-row'), d=root.querySelector('.lw-d'), posEl=root.querySelector('.an-pos');
+  function render(){
+    var s=Math.min(step,NUM.length-1);
+    for(var i=0;i<L.length;i++) L[i].classList.toggle('on', NUM[s]>0&&+L[i].dataset.g===NUM[s]);
+    for(var j=0;j<Rw.length;j++){ Rw[j].classList.toggle('on',j<=s); Rw[j].classList.toggle('cur',j===s); }
+    d.innerHTML=DT[s]; posEl.textContent='ขั้นที่ '+(s+1)+' จาก '+NUM.length;
+  }
+  function advance(){ step++; if(step>=NUM.length+2) step=0; render(); }
+
+  var slide=root.closest('.slide'), playing=true, was=false;
+  var btn=root.querySelector('[data-a=play]');
+  function setPlay(v){ playing=v; btn.textContent=v?'❚❚ หยุด':'▶ เล่น'; }
+  btn.onclick=function(){ setPlay(!playing); };
+  root.querySelector('[data-a=step]').onclick=function(){ setPlay(false); advance(); };
+  root.querySelector('[data-a=reset]').onclick=function(){ step=0; render(); setPlay(true); };
+  setInterval(function(){
+    var on=slide.classList.contains('active');
+    if(on&&!was){ step=0; render(); setPlay(true); }
+    was=on;
+    if(on&&playing) advance();
+  }, TICK);
+  render();
+
+})();</script><div class="note eye"><span class="lbl">เทียบกับ MobileNet</span><span><code>x.mean((2, 3))</code> ให้ผลเท่ากับ <code>AdaptiveAvgPool2d(1)</code> ตามด้วย <code>flatten(1)</code> ที่ใช้ใน MobileNet เป็นการเฉลี่ยทั้งแผนที่เหมือนกัน ต่างกันที่วิธีเขียน</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
 <section class="slide mid" data-title="SE เพิ่มพารามิเตอร์ราวร้อยละสิบ แต่การคำนวณแทบไม่เพิ่ม" data-group="SENet" data-max="1.40"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE เพิ่มพารามิเตอร์ราวร้อยละสิบ แต่การคำนวณแทบไม่เพิ่ม</span><span class="tag">05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><div class="tiles"><div class="tile ok"><div class="num">25,557,032</div><div class="k">ResNet-50 ที่เขียนเอง (ปิด SE)</div><div class="s">เท่ากับ <code>models.resnet50</code> 25,557,032</div></div><div class="tile "><div class="num">28,088,024</div><div class="k">SE-ResNet-50</div><div class="s">เพิ่ม 2,530,992 ตัว คิดเป็น 9.9% (เปเปอร์: ราว 2.5 ล้าน หรือราว 10%)</div></div><div class="tile ok"><div class="num">+0.06%</div><div class="k">Mult-Adds</div><div class="s">4.089 เป็น 4.092 พันล้านครั้ง (เปเปอร์: 3.86 เป็น 3.87 GFLOPs)</div></div></div><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>SE ทำงานบนเวกเตอร์หนึ่งค่าต่อช่อง ไม่ได้ทำบนแผนที่ทั้งแผ่น การคำนวณจึงแทบไม่เพิ่ม ผลที่เปเปอร์รายงานคือ top-1 error ลดจาก 24.80% เหลือ 23.29% ตัวเลข Mult-Adds ของเรานับ Conv2d และ Linear ทุกชั้น จึงต่างจากของเปเปอร์เล็กน้อย</span></div></div></section>
 <section class="slide hero" style="background-image:url(images/slides/h10-scaling.jpg)" data-title="EfficientNet: ขยายโมเดลอย่างสมดุล แทนการขยายทางเดียว" data-group="EfficientNet" data-max="1.25"><header class="hd"><div class="kicker">EfficientNet · 2019</div><h2><span class="tt">EfficientNet: ขยายโมเดลอย่างสมดุล แทนการขยายทางเดียว</span><span class="tag">Tan และ Le 2019 · ตารางที่ 2</span></h2></header><div class="body"><div class="herobox"><div class="tiles hl"><div class="tile "><div class="num">4.1 พันล้าน</div><div class="txt"><div class="k">ResNet-50 · top-1 76.0%</div><div class="s">FLOPs · 26 ล้านพารามิเตอร์</div></div></div><div class="tile ok"><div class="num">0.39 พันล้าน</div><div class="txt"><div class="k">EfficientNet-B0 · top-1 77.1%</div><div class="s">FLOPs · 5.3 ล้านพารามิเตอร์</div></div></div><div class="tile "><div class="num">37 พันล้าน</div><div class="txt"><div class="k">EfficientNet-B7 · top-1 84.3%</div><div class="s">FLOPs · 66 ล้านพารามิเตอร์</div></div></div></div><div class="note eye"><span class="lbl">แนวคิด</span><span>หอคอยที่สูงอย่างเดียว กว้างอย่างเดียว หรือฐานใหญ่อย่างเดียว เทียบกับหอคอยที่โตทุกด้านอย่างได้สัดส่วน</span></div></div><div class="imgnote">ภาพจำลอง</div></div></section>
 <section class="slide " data-title="คำถามของ EfficientNet: ถ้าจะขยายโมเดล ควรเพิ่มความลึก ความกว้าง หรือขนาดภาพ" data-group="EfficientNet" data-max="1.10"><header class="hd"><div class="kicker">EfficientNet · 2019</div><h2><span class="tt">คำถามของ EfficientNet: ถ้าจะขยายโมเดล ควรเพิ่มความลึก ความกว้าง หรือขนาดภาพ</span><span class="tag">README E.6 · Tan และ Le 2019</span></h2></header><div class="body"><style>
