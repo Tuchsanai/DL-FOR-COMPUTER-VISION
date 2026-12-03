@@ -18,8 +18,8 @@
 |---|---:|---|
 | [ชุดที่ 1 · Gradients & Networks](week03_Part1_Gradients_Networks_Slides.html) | 107 | Gradient Descent [หน้า 4](week03_Part1_Gradients_Networks_Slides.html#4) · เครื่องมือของ PyTorch [หน้า 25](week03_Part1_Gradients_Networks_Slides.html#25) · จาก `nn.Linear` สู่โครงข่าย [หน้า 55](week03_Part1_Gradients_Networks_Slides.html#55) · การจำแนกคลาส [หน้า 80](week03_Part1_Gradients_Networks_Slides.html#80) · ปัญหาเมื่อเพิ่มชั้น [หน้า 90](week03_Part1_Gradients_Networks_Slides.html#90) (บทที่ 1–2) |
 | [ชุดที่ 2 · Data, Training & CNN](week03_Part2_Data_CNN_Slides.html) | 104 | ข้อมูลภาพ [หน้า 4](week03_Part2_Data_CNN_Slides.html#4) · ลูปฝึกและการวัดผล [หน้า 29](week03_Part2_Data_CNN_Slides.html#29) · CNN ตัวแรก [หน้า 63](week03_Part2_Data_CNN_Slides.html#63) · การบ้าน [หน้า 97](week03_Part2_Data_CNN_Slides.html#97) (บทที่ 3–5) |
-| [ชุดที่ 3 · Hugging Face](week03_Part3_HuggingFace_Slides.html) | 36 | เดินดูหน้าเว็บ สมัครและ token เรียกโมเดลด้วย `pipeline` และโมเดลขนาดใดที่ GPU รันไหว คู่กับ [คู่มือ Hugging Face](huggingface/README.md) |
-| **รวม** | **247** | |
+| [ชุดที่ 3 · Hugging Face](week03_Part3_HuggingFace_Slides.html) | 50 | เดินดูหน้าเว็บ สมัครและ token เรียกโมเดลด้วย `pipeline` และโมเดลขนาดใดที่ GPU รันไหว คู่กับ [คู่มือ Hugging Face](huggingface/README.md) |
+| **รวม** | **261** | |
 
 สไลด์แต่ละหัวข้อเรียงเป็น เหตุผลที่ต้องมี → ภาพ → คำสั่งและอาร์กิวเมนต์ → เดินโค้ดทีละบรรทัดหรือทีละชั้นพร้อมรูปทรงของเทนเซอร์ → ผลการทดลอง หน้าที่อธิบายการคำนวณเป็นแบบจำลองที่เล่นเองเมื่อเปิดถึงหน้า มีปุ่มหยุด เดินทีละขั้น และเริ่มใหม่ ในสไลด์ใช้ชื่อหัวข้อแทนเลขบท หน้าที่อธิบาย convolution, padding, stride, pooling และ `nn.Conv2d` ในชุดที่ 2 ใช้แบบเดียวกับสไลด์ Week 04 เพื่อให้ผู้เรียนเห็นภาพเดิมซ้ำเมื่อ Week 04 ทบทวน
 
