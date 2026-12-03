@@ -3278,7 +3278,7 @@ body.ov #ov{display:block}
   }, TICK);
   render();
 
-})();</script><div class="note eye"><span class="lbl">อ่านเงื่อนไข</span><span><code>s if i == 0 else 1</code> ให้เฉพาะบล็อกแรกของแต่ละช่วงใช้ stride จาก <code>cfg</code> บล็อกที่เหลือใช้ 1 แผนที่จึงย่อครึ่งเพียงครั้งเดียวที่ต้นช่วงที่ 2, 3 และ 4 ส่วน <code>c_in = mid * 4</code> คือช่องออกของบล็อก</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
+})();</script><div class="note eye"><span class="lbl">อ่านเงื่อนไข</span><span><code>s if i == 0 else 1</code> ให้เฉพาะบล็อกแรกของแต่ละช่วงใช้ stride จาก <code>cfg</code> บล็อกที่เหลือใช้ 1 แผนที่จึงย่อครึ่งเพียงครั้งเดียวที่ต้นช่วงที่ 2, 3 และ 4 ส่วน <code>c_in = mid * 4</code> ส่งช่องออกของบล็อกนี้ไปเป็นช่องเข้าของบล็อกถัดไป</span></div><style>.slide .lw .cw-code{line-height:1.42;padding:.5em .2em}.slide .lw-d b{white-space:nowrap}</style></div></section>
 <section class="slide " data-title="SE-ResNet-50 ในโค้ด (2/2): เฉลี่ยทั้งแผนที่เหลือ 2,048 ค่า แล้วจำแนก 1,000 คลาส" data-group="SENet" data-max="1.12"><header class="hd"><div class="kicker">SENet · 2017</div><h2><span class="tt">SE-ResNet-50 ในโค้ด (2/2): เฉลี่ยทั้งแผนที่เหลือ 2,048 ค่า แล้วจำแนก 1,000 คลาส</span><span class="tag">เดินทีละชั้น · 05b_mobilenet_senet_efficientnet.ipynb · A4</span></h2></header><div class="body"><style>
 .an{display:flex;flex-direction:column;gap:.7em;align-items:center}
 .an-bar{display:flex;gap:.6em;align-items:center;font-size:.8em}
