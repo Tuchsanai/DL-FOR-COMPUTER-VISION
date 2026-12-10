@@ -16,7 +16,7 @@
 
 อ่านจากซ้ายไปขวา ตารางพิกเซลกับวงสีแทนภาค A–B ตารางน้ำหนักกับเส้นขอบแทนภาค C–D กระดาษเอียงที่ดึงให้ตรงเป็นตัวอย่างงานในภาค E และกรอบเส้นประขวาสุดคือโครงข่ายที่จะเรียนในสัปดาห์ถัดไป
 
-สไลด์ HTML เปิดในเบราว์เซอร์ได้จากตารางแผนที่ด้านล่าง รวม 198 หน้า ชุดที่ 1 มี 64 หน้า ชุดที่ 2 มี 72 หน้า และชุดที่ 3 มี 62 หน้า
+สไลด์ HTML เปิดในเบราว์เซอร์ได้จากตารางแผนที่ด้านล่าง รวม 107 หน้า ชุดที่ 1 มี 36 หน้า ชุดที่ 2 มี 38 หน้า และชุดที่ 3 มี 33 หน้า
 
 ## เป้าหมายการเรียนรู้
 
@@ -60,31 +60,31 @@ print(cv2.__version__)   # 5.1.0
 | ภาค | บท/แอป | หัวข้อ | Notebook | สไลด์ |
 |---|---|---|---|---|
 | **[A ภาพคืออะไร](#part-a)** | บทที่ 1 | ภาพดิจิทัลคืออะไร | [01_what_is_an_image.ipynb](notebooks/01_what_is_an_image.ipynb) | [ชุด 1 · หน้า 4](week02_Part1_Foundations_Slides.html#4) |
-| | บทที่ 2 | อ่าน แสดง และบันทึกภาพ | [02_read_show_save.ipynb](notebooks/02_read_show_save.ipynb) | [ชุด 1 · หน้า 12](week02_Part1_Foundations_Slides.html#12) |
-| | บทที่ 3 | เข้าถึงและแก้ค่าพิกเซล | [03_pixels_and_arithmetic.ipynb](notebooks/03_pixels_and_arithmetic.ipynb) | [ชุด 1 · หน้า 18](week02_Part1_Foundations_Slides.html#18) |
-| **[B สี รูปทรง และการจัดวาง](#part-b)** | บทที่ 4 | ภาพระดับเทาและระบบสี | [04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) | [ชุด 1 · หน้า 26](week02_Part1_Foundations_Slides.html#26) |
-| | บทที่ 5 | Histogram | [05_histogram.ipynb](notebooks/05_histogram.ipynb) | [ชุด 1 · หน้า 35](week02_Part1_Foundations_Slides.html#35) |
-| | บทที่ 6 | การแปลงเชิงเรขาคณิต (Geometric transforms) | [06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) | [ชุด 1 · หน้า 43](week02_Part1_Foundations_Slides.html#43) |
-| | บทที่ 7 | วาดรูปและเขียนข้อความบนภาพด้วย OpenCV | [07_drawing.ipynb](notebooks/07_drawing.ipynb) | [ชุด 1 · หน้า 52](week02_Part1_Foundations_Slides.html#52) |
-| | บทที่ 8 | Bitwise และ mask | [08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) | [ชุด 1 · หน้า 57](week02_Part1_Foundations_Slides.html#57) |
+| | บทที่ 2 | อ่าน แสดง และบันทึกภาพ | [02_read_show_save.ipynb](notebooks/02_read_show_save.ipynb) | [ชุด 1 · หน้า 9](week02_Part1_Foundations_Slides.html#9) |
+| | บทที่ 3 | เข้าถึงและแก้ค่าพิกเซล | [03_pixels_and_arithmetic.ipynb](notebooks/03_pixels_and_arithmetic.ipynb) | [ชุด 1 · หน้า 12](week02_Part1_Foundations_Slides.html#12) |
+| **[B สี รูปทรง และการจัดวาง](#part-b)** | บทที่ 4 | ภาพระดับเทาและระบบสี | [04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) | [ชุด 1 · หน้า 18](week02_Part1_Foundations_Slides.html#18) |
+| | บทที่ 5 | Histogram | [05_histogram.ipynb](notebooks/05_histogram.ipynb) | [ชุด 1 · หน้า 24](week02_Part1_Foundations_Slides.html#24) |
+| | บทที่ 6 | การแปลงเชิงเรขาคณิต (Geometric transforms) | [06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) | [ชุด 1 · หน้า 28](week02_Part1_Foundations_Slides.html#28) |
+| | บทที่ 7 | วาดรูปและเขียนข้อความบนภาพด้วย OpenCV | [07_drawing.ipynb](notebooks/07_drawing.ipynb) | [ชุด 1 · หน้า 33](week02_Part1_Foundations_Slides.html#33) |
+| | บทที่ 8 | Bitwise และ mask | [08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) | [ชุด 1 · หน้า 34](week02_Part1_Foundations_Slides.html#34) |
 | **[C ฟิลเตอร์และโครงสร้างของภาพ](#part-c)** | บทที่ 9 | Thresholding เพื่อแยกข้อความออกจากพื้นหลัง | [09_thresholding.ipynb](notebooks/09_thresholding.ipynb) | [ชุด 2 · หน้า 3](week02_Part2_Filters_Advanced_Slides.html#3) |
-| | บทที่ 10 | Kernel และ convolution | [10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) | [ชุด 2 · หน้า 11](week02_Part2_Filters_Advanced_Slides.html#11) |
-| | บทที่ 11 | การหาขอบในภาพ (Edge Detection) | [11_edges.ipynb](notebooks/11_edges.ipynb) | [ชุด 2 · หน้า 18](week02_Part2_Filters_Advanced_Slides.html#18) |
-| | บทที่ 12 | Morphology | [12_morphology.ipynb](notebooks/12_morphology.ipynb) | [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27) |
-| | บทที่ 13 | Contour และการวัดรูปทรง | [13_contours.ipynb](notebooks/13_contours.ipynb) | [ชุด 2 · หน้า 35](week02_Part2_Filters_Advanced_Slides.html#35) |
-| **[D เทคนิคขั้นสูง](#part-d)** | บทที่ 14 | จากจุดขอบสู่เส้นตรงและวงกลมด้วย Hough Transform | [14_hough.ipynb](notebooks/14_hough.ipynb) | [ชุด 2 · หน้า 45](week02_Part2_Filters_Advanced_Slides.html#45) |
-| | บทที่ 15 | การแบ่งส่วนภาพขั้นสูง (Advanced Segmentation) | [15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) | [ชุด 2 · หน้า 51](week02_Part2_Filters_Advanced_Slides.html#51) |
-| | บทที่ 16 | Feature และ Template Matching | [16_features_and_matching.ipynb](notebooks/16_features_and_matching.ipynb) | [ชุด 2 · หน้า 58](week02_Part2_Filters_Advanced_Slides.html#58) |
-| | บทที่ 17 | จากภาพนิ่งสู่วิดีโอ | [17_video.ipynb](notebooks/17_video.ipynb) | [ชุด 2 · หน้า 65](week02_Part2_Filters_Advanced_Slides.html#65) |
+| | บทที่ 10 | Kernel และ convolution | [10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) | [ชุด 2 · หน้า 7](week02_Part2_Filters_Advanced_Slides.html#7) |
+| | บทที่ 11 | การหาขอบในภาพ (Edge Detection) | [11_edges.ipynb](notebooks/11_edges.ipynb) | [ชุด 2 · หน้า 10](week02_Part2_Filters_Advanced_Slides.html#10) |
+| | บทที่ 12 | Morphology | [12_morphology.ipynb](notebooks/12_morphology.ipynb) | [ชุด 2 · หน้า 16](week02_Part2_Filters_Advanced_Slides.html#16) |
+| | บทที่ 13 | Contour และการวัดรูปทรง | [13_contours.ipynb](notebooks/13_contours.ipynb) | [ชุด 2 · หน้า 19](week02_Part2_Filters_Advanced_Slides.html#19) |
+| **[D เทคนิคขั้นสูง](#part-d)** | บทที่ 14 | จากจุดขอบสู่เส้นตรงและวงกลมด้วย Hough Transform | [14_hough.ipynb](notebooks/14_hough.ipynb) | [ชุด 2 · หน้า 24](week02_Part2_Filters_Advanced_Slides.html#24) |
+| | บทที่ 15 | การแบ่งส่วนภาพขั้นสูง (Advanced Segmentation) | [15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) | [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27) |
+| | บทที่ 16 | Feature และ Template Matching | [16_features_and_matching.ipynb](notebooks/16_features_and_matching.ipynb) | [ชุด 2 · หน้า 31](week02_Part2_Filters_Advanced_Slides.html#31) |
+| | บทที่ 17 | จากภาพนิ่งสู่วิดีโอ | [17_video.ipynb](notebooks/17_video.ipynb) | [ชุด 2 · หน้า 34](week02_Part2_Filters_Advanced_Slides.html#34) |
 | **[E แอปพลิเคชันจริง](#part-e)** | แอป 1 | แยกลูกโป่งรูปหัวใจและนับลูกโป่งตามสี | [app1_balloons.ipynb](notebooks/app1_balloons.ipynb) | [ชุด 3 · หน้า 4](week02_Part3_Applications_Slides.html#4) |
-| | แอป 2 | เครื่องสแกนเอกสาร | [app2_document_scanner.ipynb](notebooks/app2_document_scanner.ipynb) | [ชุด 3 · หน้า 10](week02_Part3_Applications_Slides.html#10) |
-| | แอป 3 | ดึงข้อความ “ฝนทั่งให้เป็นเข็ม” ออกจากภาพถ่าย | [app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) | [ชุด 3 · หน้า 17](week02_Part3_Applications_Slides.html#17) |
-| | แอป 4 | ตรวจรอยร้าวบนเปลือกไข่ | [app4_cracked_egg.ipynb](notebooks/app4_cracked_egg.ipynb) | [ชุด 3 · หน้า 23](week02_Part3_Applications_Slides.html#23) |
-| | แอป 5 | นับลูกบอลบนกระดานเกมแยกตามสี | [app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) | [ชุด 3 · หน้า 29](week02_Part3_Applications_Slides.html#29) |
-| | แอป 6 | นับนิ้วมือจากรูปทรงของมือ | [app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) | [ชุด 3 · หน้า 35](week02_Part3_Applications_Slides.html#35) |
-| | แอป 7 | วิเคราะห์ภาพฟุตบอล | [app7_football.ipynb](notebooks/app7_football.ipynb) | [ชุด 3 · หน้า 41](week02_Part3_Applications_Slides.html#41) |
-| | แอป 8 | ตรวจเส้นแบ่งเลนบนถนน | [app8_lane_lines.ipynb](notebooks/app8_lane_lines.ipynb) | [ชุด 3 · หน้า 47](week02_Part3_Applications_Slides.html#47) |
-| การบ้าน | ข้อ 1–6 | โจทย์ทดลองและผลสำหรับตรวจคำตอบ | [โจทย์](exercises/) · [เฉลย](solutions/) | [ชุด 3 · หน้า 53](week02_Part3_Applications_Slides.html#53) |
+| | แอป 2 | เครื่องสแกนเอกสาร | [app2_document_scanner.ipynb](notebooks/app2_document_scanner.ipynb) | [ชุด 3 · หน้า 8](week02_Part3_Applications_Slides.html#8) |
+| | แอป 3 | ดึงข้อความ “ฝนทั่งให้เป็นเข็ม” ออกจากภาพถ่าย | [app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) | [ชุด 3 · หน้า 12](week02_Part3_Applications_Slides.html#12) |
+| | แอป 4 | ตรวจรอยร้าวบนเปลือกไข่ | [app4_cracked_egg.ipynb](notebooks/app4_cracked_egg.ipynb) | [ชุด 3 · หน้า 14](week02_Part3_Applications_Slides.html#14) |
+| | แอป 5 | นับลูกบอลบนกระดานเกมแยกตามสี | [app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) | [ชุด 3 · หน้า 17](week02_Part3_Applications_Slides.html#17) |
+| | แอป 6 | นับนิ้วมือจากรูปทรงของมือ | [app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) | [ชุด 3 · หน้า 19](week02_Part3_Applications_Slides.html#19) |
+| | แอป 7 | วิเคราะห์ภาพฟุตบอล | [app7_football.ipynb](notebooks/app7_football.ipynb) | [ชุด 3 · หน้า 23](week02_Part3_Applications_Slides.html#23) |
+| | แอป 8 | ตรวจเส้นแบ่งเลนบนถนน | [app8_lane_lines.ipynb](notebooks/app8_lane_lines.ipynb) | [ชุด 3 · หน้า 25](week02_Part3_Applications_Slides.html#25) |
+| การบ้าน | ข้อ 1–6 | โจทย์ทดลองและผลสำหรับตรวจคำตอบ | [โจทย์](exercises/) · [เฉลย](solutions/) | [ชุด 3 · หน้า 29](week02_Part3_Applications_Slides.html#29) |
 
 ## เส้นทางการเรียนและเมทริกซ์แอป × บท
 
@@ -612,7 +612,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่ออ่านภาพมาแสดงแล้วบันทึกอีกครั้ง เราจะรู้ได้อย่างไรว่าสี ความโปร่งใส และค่าพิกเซลยังตรงกับภาพที่อ่านเข้ามา?
 
-Notebook: [notebooks/02_read_show_save.ipynb](notebooks/02_read_show_save.ipynb) · สไลด์: [ชุด 1 · หน้า 12](week02_Part1_Foundations_Slides.html#12)
+Notebook: [notebooks/02_read_show_save.ipynb](notebooks/02_read_show_save.ipynb) · สไลด์: [ชุด 1 · หน้า 9](week02_Part1_Foundations_Slides.html#9)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -1119,7 +1119,7 @@ plt.show()
 
 > **คำถามของบท:** ถ้าต้องการทำให้ส่วนหนึ่งของภาพสว่างขึ้น เราจะเลือกพิกเซลให้ถูกตำแหน่งและคำนวณค่าใหม่อย่างไร?
 
-Notebook: [notebooks/03_pixels_and_arithmetic.ipynb](notebooks/03_pixels_and_arithmetic.ipynb) · สไลด์: [ชุด 1 · หน้า 18](week02_Part1_Foundations_Slides.html#18)
+Notebook: [notebooks/03_pixels_and_arithmetic.ipynb](notebooks/03_pixels_and_arithmetic.ipynb) · สไลด์: [ชุด 1 · หน้า 12](week02_Part1_Foundations_Slides.html#12)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -1655,7 +1655,7 @@ plt.show()
 
 > **คำถามของบท:** เราจะใช้ตัวเลขใดบอกว่าเป็นกล้วยสีเหลือง เมื่อตัวเลขที่อ่านจากภาพเปลี่ยนตามแสง?
 
-Notebook: [notebooks/04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) · สไลด์: [ชุด 1 · หน้า 26](week02_Part1_Foundations_Slides.html#26)
+Notebook: [notebooks/04_color_spaces.ipynb](notebooks/04_color_spaces.ipynb) · สไลด์: [ชุด 1 · หน้า 18](week02_Part1_Foundations_Slides.html#18)
 
 ระบบสี (*color space*) คือวิธีเขียนสีของพิกเซลด้วยชุดตัวเลข บทนี้เริ่มจากการยุบสามช่องสีให้เหลือระดับเทาค่าเดียว แล้วทดลองว่าช่องใดช่วยให้ยังเลือกกล้วยสีเหลืองได้เมื่อภาพมืดลง
 
@@ -2142,7 +2142,7 @@ plt.show()
 
 > **คำถามของบท:** ถ้าหน้ากระดาษส่วนหนึ่งอยู่ในเงา เราจะรู้ได้อย่างไรว่าการปรับภาพช่วยให้ตัวอักษรเด่นขึ้น และทำให้แสงบนกระดาษสม่ำเสมอขึ้นด้วยหรือไม่?
 
-Notebook: [notebooks/05_histogram.ipynb](notebooks/05_histogram.ipynb) · สไลด์: [ชุด 1 · หน้า 35](week02_Part1_Foundations_Slides.html#35)
+Notebook: [notebooks/05_histogram.ipynb](notebooks/05_histogram.ipynb) · สไลด์: [ชุด 1 · หน้า 24](week02_Part1_Foundations_Slides.html#24)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -2696,7 +2696,7 @@ CLAHE: paper gap = 35
 
 > **คำถามของบท:** จะย่อภาพให้โดมยังได้รูป หมุนภาพให้เห็นครบทั้งสี่มุม และดึงกระดาษที่ถ่ายเอียงให้กลับมาตรงได้อย่างไร?
 
-Notebook: [notebooks/06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) · สไลด์: [ชุด 1 · หน้า 43](week02_Part1_Foundations_Slides.html#43)
+Notebook: [notebooks/06_geometric_transforms.ipynb](notebooks/06_geometric_transforms.ipynb) · สไลด์: [ชุด 1 · หน้า 28](week02_Part1_Foundations_Slides.html#28)
 
 **แผนที่ของบท** จับคู่หัวข้อกับการทดลองในโน้ตบุ๊ก
 
@@ -3110,7 +3110,7 @@ plt.show()
 
 > **คำถามของบท:** ถ้ารู้ตำแหน่งผู้เล่นและลูกบอลในภาพ เราจะตีกรอบให้ตรงวัตถุและวางป้ายชื่อให้พอดีกับข้อความได้อย่างไร?
 
-Notebook: [notebooks/07_drawing.ipynb](notebooks/07_drawing.ipynb) · สไลด์: [ชุด 1 · หน้า 52](week02_Part1_Foundations_Slides.html#52)
+Notebook: [notebooks/07_drawing.ipynb](notebooks/07_drawing.ipynb) · สไลด์: [ชุด 1 · หน้า 33](week02_Part1_Foundations_Slides.html#33)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -3588,7 +3588,7 @@ plt.show()
 
 > **คำถามของบท:** เราจะเปลี่ยนท้องฟ้าโดยเก็บอาคารกับสวนไว้ แล้ววางมังกรให้มองเห็นท้องฟ้าผ่านส่วนที่เคยเป็นพื้นขาวของโลโก้ได้อย่างไร?
 
-Notebook: [notebooks/08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) · สไลด์: [ชุด 1 · หน้า 57](week02_Part1_Foundations_Slides.html#57)
+Notebook: [notebooks/08_bitwise_and_masks.ipynb](notebooks/08_bitwise_and_masks.ipynb) · สไลด์: [ชุด 1 · หน้า 34](week02_Part1_Foundations_Slides.html#34)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -4569,7 +4569,7 @@ MEAN: ink in bright ROI = 0.2323, ink in shadow ROI = 0.2290
 
 > **คำถามของบท:** เมื่อแทนค่าพิกเซลกลางด้วยค่าที่คำนวณจากพิกเซลรอบข้าง ทำไมบางวิธีทำให้ภาพเบลอ บางวิธีทำให้ขอบชัด และบางวิธีลบจุดขาวดำได้ดี?
 
-Notebook: [notebooks/10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) · สไลด์: [ชุด 2 · หน้า 11](week02_Part2_Filters_Advanced_Slides.html#11)
+Notebook: [notebooks/10_kernels_and_convolution.ipynb](notebooks/10_kernels_and_convolution.ipynb) · สไลด์: [ชุด 2 · หน้า 7](week02_Part2_Filters_Advanced_Slides.html#7)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -5068,7 +5068,7 @@ plt.show()
 
 > **คำถามของบท:** เส้นปากกาบนกระดาษทำให้ความสว่างลดลงแล้วเพิ่มกลับ เราจะวัดการเปลี่ยนแปลงนี้ และเลือกว่าจะเก็บเส้นใดในภาพถ่ายที่มีรายละเอียดมากได้อย่างไร
 
-Notebook: [notebooks/11_edges.ipynb](notebooks/11_edges.ipynb) · สไลด์: [ชุด 2 · หน้า 18](week02_Part2_Filters_Advanced_Slides.html#18)
+Notebook: [notebooks/11_edges.ipynb](notebooks/11_edges.ipynb) · สไลด์: [ชุด 2 · หน้า 10](week02_Part2_Filters_Advanced_Slides.html#10)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -5637,7 +5637,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่อแยกวัตถุออกจากพื้นหลังแล้ว เราจะลบจุดขาวและอุดรูดำโดยยังเก็บเส้นบางของวัตถุไว้ได้อย่างไร?
 
-Notebook: [notebooks/12_morphology.ipynb](notebooks/12_morphology.ipynb) · สไลด์: [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27)
+Notebook: [notebooks/12_morphology.ipynb](notebooks/12_morphology.ipynb) · สไลด์: [ชุด 2 · หน้า 16](week02_Part2_Filters_Advanced_Slides.html#16)
 
 Morphology คือการปรับรูปร่างของบริเวณในภาพด้วยแม่แบบขนาดเล็ก บทนี้ใช้ข้อความ AI4BA ที่วาดขึ้นเองเป็นภาพอ้างอิง จึงตรวจได้ว่าการลบจุดรบกวนทำให้เส้นอักษรหายไปด้วยหรือไม่ จากนั้นทดลองกับภาพลูกโป่งและภาพข้อความจริง
 
@@ -6013,7 +6013,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่อมี mask ที่ระบุว่าพิกเซลใดเป็นวัตถุ เราจะนับวัตถุ วัดขนาด และบอกได้อย่างไรว่าวัตถุมีรูปทรงอะไร?
 
-Notebook: [notebooks/13_contours.ipynb](notebooks/13_contours.ipynb) · สไลด์: [ชุด 2 · หน้า 35](week02_Part2_Filters_Advanced_Slides.html#35)
+Notebook: [notebooks/13_contours.ipynb](notebooks/13_contours.ipynb) · สไลด์: [ชุด 2 · หน้า 19](week02_Part2_Filters_Advanced_Slides.html#19)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -6566,7 +6566,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่อรู้ตำแหน่งพิกเซลตามขอบแล้ว เราจะบอกได้อย่างไรว่าจุดใดอยู่บนเส้นตรงเดียวกัน หรือจุดใดล้อมเป็นวงกลม?
 
-Notebook: [notebooks/14_hough.ipynb](notebooks/14_hough.ipynb) · สไลด์: [ชุด 2 · หน้า 45](week02_Part2_Filters_Advanced_Slides.html#45)
+Notebook: [notebooks/14_hough.ipynb](notebooks/14_hough.ipynb) · สไลด์: [ชุด 2 · หน้า 24](week02_Part2_Filters_Advanced_Slides.html#24)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -6979,7 +6979,7 @@ print(f"House: {segment_count} segments, Game: {circle_count} circles")
 
 > **คำถามของบท:** เราจะบอกคอมพิวเตอร์ได้อย่างไรว่าพิกเซลใดเป็นของวัตถุชิ้นเดียวกัน เมื่อเหรียญแตะกันหรือเมื่อสีของชุดนักกีฬาใกล้เคียงกับฉากหลัง?
 
-Notebook: [notebooks/15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) · สไลด์: [ชุด 2 · หน้า 51](week02_Part2_Filters_Advanced_Slides.html#51)
+Notebook: [notebooks/15_advanced_segmentation.ipynb](notebooks/15_advanced_segmentation.ipynb) · สไลด์: [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27)
 
 **แผนที่ของบท**
 
@@ -7359,7 +7359,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่อเห็นอาคารเดียวกันจากคนละมุม เราจะรู้ได้อย่างไรว่าจุดใดในสองภาพตรงกัน และเมื่อเห็นลูกบอลหน้าตาคล้ายกันหลายลูกในภาพเดียว เราจะนับแต่ละลูกเพียงครั้งเดียวได้อย่างไร
 
-Notebook: [notebooks/16_features_and_matching.ipynb](notebooks/16_features_and_matching.ipynb) · สไลด์: [ชุด 2 · หน้า 58](week02_Part2_Filters_Advanced_Slides.html#58)
+Notebook: [notebooks/16_features_and_matching.ipynb](notebooks/16_features_and_matching.ipynb) · สไลด์: [ชุด 2 · หน้า 31](week02_Part2_Filters_Advanced_Slides.html#31)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -7737,7 +7737,7 @@ plt.show()
 
 > **คำถามของบท:** เมื่อวัตถุเคลื่อนบนฉากเดิม เราจะบอกได้อย่างไรว่าพิกเซลใดเปลี่ยนไป และพิกเซลใดเป็นส่วนของวัตถุในขณะนี้?
 
-Notebook: [notebooks/17_video.ipynb](notebooks/17_video.ipynb) · สไลด์: [ชุด 2 · หน้า 65](week02_Part2_Filters_Advanced_Slides.html#65)
+Notebook: [notebooks/17_video.ipynb](notebooks/17_video.ipynb) · สไลด์: [ชุด 2 · หน้า 34](week02_Part2_Filters_Advanced_Slides.html#34)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -8531,7 +8531,7 @@ plt.show()
 
 > **โจทย์:** จะเปลี่ยนภาพถ่ายใบงานที่วางเอียง (`scan1.jpg`) ให้เป็นภาพหน้าตรงพื้นขาวที่ยังอ่านเส้นตารางและลายมือดินสอได้อย่างไร และจะเกิดอะไรขึ้นเมื่อนำวิธีเดียวกันไปใช้กับภาพหนังสือกาง (`scan.jpeg`)?
 
-Notebook: [notebooks/app2_document_scanner.ipynb](notebooks/app2_document_scanner.ipynb) · สไลด์: [ชุด 3 · หน้า 10](week02_Part3_Applications_Slides.html#10)
+Notebook: [notebooks/app2_document_scanner.ipynb](notebooks/app2_document_scanner.ipynb) · สไลด์: [ชุด 3 · หน้า 8](week02_Part3_Applications_Slides.html#8)
 
 **แผนที่ของบท** จับคู่หัวข้อกับเซลล์ที่ใช้ตรวจผลในโน้ตบุ๊ก
 
@@ -8963,7 +8963,7 @@ plt.show()
 
 > **โจทย์:** ตัดบรรทัดสีขาว “ฝนทั่งให้เป็นเข็ม” ออกจากภาพถ่าย `thai_text1.jpg` ให้ได้ตัวอักษรสีดำบนพื้นขาว โดยยังอ่านสระ วรรณยุกต์ และเครื่องหมายคำพูดได้ครบ
 
-Notebook: [notebooks/app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) · สไลด์: [ชุด 3 · หน้า 17](week02_Part3_Applications_Slides.html#17)
+Notebook: [notebooks/app3_thai_text.ipynb](notebooks/app3_thai_text.ipynb) · สไลด์: [ชุด 3 · หน้า 12](week02_Part3_Applications_Slides.html#12)
 
 **แผนที่ของบท**
 
@@ -9371,7 +9371,7 @@ else:
 
 > **โจทย์:** จะระบุตำแหน่งรอยร้าวบนไข่ในภาพ `cegg.jpg` และประมาณความยาวของรอยที่มองเห็นในหน่วยพิกเซล (px) ได้อย่างไร?
 
-Notebook: [notebooks/app4_cracked_egg.ipynb](notebooks/app4_cracked_egg.ipynb) · สไลด์: [ชุด 3 · หน้า 23](week02_Part3_Applications_Slides.html#23)
+Notebook: [notebooks/app4_cracked_egg.ipynb](notebooks/app4_cracked_egg.ipynb) · สไลด์: [ชุด 3 · หน้า 14](week02_Part3_Applications_Slides.html#14)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -9774,7 +9774,7 @@ plt.show()
 
 > **โจทย์:** จากภาพหน้าจอ `game0.jpg` จะหาตำแหน่งลูกบอลบนกระดานด้านบนและนับแยกตามสีได้อย่างไร โดยไม่นับลูกที่ตัวปล่อยและวัตถุด้านล่าง?
 
-Notebook: [notebooks/app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) · สไลด์: [ชุด 3 · หน้า 29](week02_Part3_Applications_Slides.html#29)
+Notebook: [notebooks/app5_bubble_counter.ipynb](notebooks/app5_bubble_counter.ipynb) · สไลด์: [ชุด 3 · หน้า 17](week02_Part3_Applications_Slides.html#17)
 
 **แผนที่ของบท**
 
@@ -10223,7 +10223,7 @@ Total: 150
 
 > **โจทย์:** ถ้าเราลากเส้นตามขอบมือ จะใช้ร่องระหว่างนิ้วนับนิ้วที่กางได้เมื่อใด? ให้ทำเครื่องหมายร่องที่นับบนภาพลายเส้น `hand.jpg` แล้วเปรียบเทียบผลกับภาพถ่ายมือที่แตะกันใน `hand00.jpg` โดยใช้ปลายนิ้วที่แยกเห็นได้ในต้นฉบับเป็นค่าอ้างอิง
 
-Notebook: [notebooks/app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) · สไลด์: [ชุด 3 · หน้า 35](week02_Part3_Applications_Slides.html#35)
+Notebook: [notebooks/app6_finger_count.ipynb](notebooks/app6_finger_count.ipynb) · สไลด์: [ชุด 3 · หน้า 19](week02_Part3_Applications_Slides.html#19)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -10663,7 +10663,7 @@ hand00.jpg: 1
 
 > **โจทย์:** จากภาพ `football_teamplay.jpeg` จะแยกสนาม หาลูกบอล และนับผู้เล่นตามสีเสื้อได้อย่างไร และจะตรวจจากตำแหน่งในภาพได้อย่างไรว่าวงและกรอบที่วาดตรงกับวัตถุที่ต้องการ?
 
-Notebook: [notebooks/app7_football.ipynb](notebooks/app7_football.ipynb) · สไลด์: [ชุด 3 · หน้า 41](week02_Part3_Applications_Slides.html#41)
+Notebook: [notebooks/app7_football.ipynb](notebooks/app7_football.ipynb) · สไลด์: [ชุด 3 · หน้า 23](week02_Part3_Applications_Slides.html#23)
 
 **แผนที่ของบท** (จับคู่หัวข้อของเอกสารนี้กับหัวข้อในโน้ตบุ๊ก)
 
@@ -11094,7 +11094,7 @@ print(analyze_football(IMAGE_PATH))
 
 > **โจทย์:** จากภาพถนนมุมมองคนขับ จะวาดเส้นทับขอบถนนซ้าย ขอบถนนขวา และเส้นประกลางได้อย่างไร เมื่อนำวิธีที่ใช้กับถนนตรงใน `road_day.png` ไปใช้กับถนนใต้เงาไม้ใน `road_shadow.png` เส้นที่วาดยังตรงกับเครื่องหมายใดบ้าง
 
-Notebook: [notebooks/app8_lane_lines.ipynb](notebooks/app8_lane_lines.ipynb) · สไลด์: [ชุด 3 · หน้า 47](week02_Part3_Applications_Slides.html#47)
+Notebook: [notebooks/app8_lane_lines.ipynb](notebooks/app8_lane_lines.ipynb) · สไลด์: [ชุด 3 · หน้า 25](week02_Part3_Applications_Slides.html#25)
 
 **แผนที่ของบท**
 
@@ -11519,7 +11519,7 @@ plt.show()
 
 ## ภาพรวมของการบ้าน
 
-ใช้[แผนที่ของบท](#แผนที่ของบท) ทบทวนหัวข้อที่ต้องเรียนก่อน แล้วเลือกโจทย์จากตาราง เปิดไฟล์โจทย์ใน [exercises/](exercises/) เพื่อดูภาพต้นทางและเติมเซลล์ที่กำหนด เมื่อรันแล้วให้ตรวจภาพและตารางของตนกับ [เฉลย](solutions/) เลขข้อย่อยในส่วนถัดไปตรงกับทั้งโจทย์และเฉลย แต่ละข้อระบุหัวข้อที่ต้องอ่าน ผลที่ต้องส่ง และเกณฑ์ตรวจไว้ก่อนขั้นทดลอง สไลด์การบ้านเริ่มที่ [ชุด 3 · หน้า 53](week02_Part3_Applications_Slides.html#53)
+ใช้[แผนที่ของบท](#แผนที่ของบท) ทบทวนหัวข้อที่ต้องเรียนก่อน แล้วเลือกโจทย์จากตาราง เปิดไฟล์โจทย์ใน [exercises/](exercises/) เพื่อดูภาพต้นทางและเติมเซลล์ที่กำหนด เมื่อรันแล้วให้ตรวจภาพและตารางของตนกับ [เฉลย](solutions/) เลขข้อย่อยในส่วนถัดไปตรงกับทั้งโจทย์และเฉลย แต่ละข้อระบุหัวข้อที่ต้องอ่าน ผลที่ต้องส่ง และเกณฑ์ตรวจไว้ก่อนขั้นทดลอง สไลด์การบ้านเริ่มที่ [ชุด 3 · หน้า 29](week02_Part3_Applications_Slides.html#29)
 
 | ข้อ | โจทย์ | ภาพต้นทาง | บทที่ต้องเรียนก่อน | ไฟล์โจทย์ |
 | --- | --- | --- | --- | --- |
@@ -12223,14 +12223,14 @@ for row in range(len(grid_y) - 1):
 
 | ถ้าโจทย์คือ | เริ่มจาก | บท | สไลด์ชุด | ข้อควรระวัง |
 |---|---|---|---|---|
-| แยกวัตถุสีเด่นออกจากฉากหลัง | เลือกช่วงสี HSV แล้วใช้ mask ตัดภาพ | 4, 8 | [ชุด 1 · หน้า 26](week02_Part1_Foundations_Slides.html#26) · [ชุด 1 · หน้า 57](week02_Part1_Foundations_Slides.html#57) | สีแดงคร่อมปลายช่วง H และแสงสะท้อนทำให้ mask ขาด |
+| แยกวัตถุสีเด่นออกจากฉากหลัง | เลือกช่วงสี HSV แล้วใช้ mask ตัดภาพ | 4, 8 | [ชุด 1 · หน้า 18](week02_Part1_Foundations_Slides.html#18) · [ชุด 1 · หน้า 34](week02_Part1_Foundations_Slides.html#34) | สีแดงคร่อมปลายช่วง H และแสงสะท้อนทำให้ mask ขาด |
 | อ่านตัวหนังสือบนกระดาษที่มีเงา | ใช้ adaptive threshold เลือกเกณฑ์ตามบริเวณ | 9 | [ชุด 2 · หน้า 3](week02_Part2_Filters_Advanced_Slides.html#3) | เทียบความกว้างหน้าต่างกับความหนาของเส้นอักษร |
-| ลบจุดขาวเล็กหรือปิดช่องโหว่ใน mask | ใช้ opening เพื่อลบจุด หรือ closing เพื่อปิดช่อง | 12 | [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27) | หน้าต่างใหญ่เกินไปอาจลบเส้นบางหรือเชื่อมคนละชิ้น |
-| นับและวัดวัตถุที่แยกจากกัน | หา contour หรือระบุชิ้นส่วนที่เชื่อมถึงกัน | 13 | [ชุด 2 · หน้า 35](week02_Part2_Filters_Advanced_Slides.html#35) | พื้นที่ภายในเส้นรอบขอบกับจำนวนพิกเซลใน mask วัดคนละอย่าง |
-| แยกวัตถุที่แตะกัน | วัดระยะถึงพื้นหลังเพื่อหาจุดตั้งต้นของ watershed | 15 | [ชุด 2 · หน้า 51](week02_Part2_Filters_Advanced_Slides.html#51) | ตรวจว่ามีจุดตั้งต้นแยกกันในวัตถุแต่ละชิ้น |
-| หาเส้นตรงหรือวงกลมที่ขอบขาดเป็นช่วง | ใช้ Hough transform รวมคะแนนจากจุดขอบ | 14 | [ชุด 2 · หน้า 45](week02_Part2_Filters_Advanced_Slides.html#45) | เกณฑ์คะแนนต่ำอาจทำให้ขอบจากฉากหลังผ่านด้วย |
-| ดึงเอกสารที่ถ่ายเอียงให้ตรง | ย่อ contour ให้เหลือสี่มุม แล้วแปลงมุมมอง | 6, 13 | [ชุด 1 · หน้า 43](week02_Part1_Foundations_Slides.html#43) · [ชุด 2 · หน้า 35](week02_Part2_Filters_Advanced_Slides.html#35) | จับคู่มุมต้นทางและปลายทางให้เรียงตรงกัน |
-| หาตำแหน่งวัตถุระนาบเดียวกันในภาพต่างมุม | จับคู่จุดเด่น ORB แล้วประมาณการแปลงด้วย RANSAC | 16 | [ชุด 2 · หน้า 58](week02_Part2_Filters_Advanced_Slides.html#58) | ตรวจจุดคู่ที่สอดคล้องกับการแปลงและกรอบที่ฉายกลับบนภาพ |
+| ลบจุดขาวเล็กหรือปิดช่องโหว่ใน mask | ใช้ opening เพื่อลบจุด หรือ closing เพื่อปิดช่อง | 12 | [ชุด 2 · หน้า 16](week02_Part2_Filters_Advanced_Slides.html#16) | หน้าต่างใหญ่เกินไปอาจลบเส้นบางหรือเชื่อมคนละชิ้น |
+| นับและวัดวัตถุที่แยกจากกัน | หา contour หรือระบุชิ้นส่วนที่เชื่อมถึงกัน | 13 | [ชุด 2 · หน้า 19](week02_Part2_Filters_Advanced_Slides.html#19) | พื้นที่ภายในเส้นรอบขอบกับจำนวนพิกเซลใน mask วัดคนละอย่าง |
+| แยกวัตถุที่แตะกัน | วัดระยะถึงพื้นหลังเพื่อหาจุดตั้งต้นของ watershed | 15 | [ชุด 2 · หน้า 27](week02_Part2_Filters_Advanced_Slides.html#27) | ตรวจว่ามีจุดตั้งต้นแยกกันในวัตถุแต่ละชิ้น |
+| หาเส้นตรงหรือวงกลมที่ขอบขาดเป็นช่วง | ใช้ Hough transform รวมคะแนนจากจุดขอบ | 14 | [ชุด 2 · หน้า 24](week02_Part2_Filters_Advanced_Slides.html#24) | เกณฑ์คะแนนต่ำอาจทำให้ขอบจากฉากหลังผ่านด้วย |
+| ดึงเอกสารที่ถ่ายเอียงให้ตรง | ย่อ contour ให้เหลือสี่มุม แล้วแปลงมุมมอง | 6, 13 | [ชุด 1 · หน้า 28](week02_Part1_Foundations_Slides.html#28) · [ชุด 2 · หน้า 19](week02_Part2_Filters_Advanced_Slides.html#19) | จับคู่มุมต้นทางและปลายทางให้เรียงตรงกัน |
+| หาตำแหน่งวัตถุระนาบเดียวกันในภาพต่างมุม | จับคู่จุดเด่น ORB แล้วประมาณการแปลงด้วย RANSAC | 16 | [ชุด 2 · หน้า 31](week02_Part2_Filters_Advanced_Slides.html#31) | ตรวจจุดคู่ที่สอดคล้องกับการแปลงและกรอบที่ฉายกลับบนภาพ |
 
 ในแถวสุดท้าย ORB ย่อจาก Oriented FAST and Rotated BRIEF และ RANSAC ย่อจาก Random Sample Consensus
 
