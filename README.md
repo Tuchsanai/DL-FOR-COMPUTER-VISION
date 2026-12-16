@@ -4,6 +4,13 @@
 
 ผู้สอน: ผศ. ดร.ทัศนัย พลอยสุวรรณ · [tuchsanai@it.kmitl.ac.th](mailto:tuchsanai@it.kmitl.ac.th)
 
+<p align="center">
+  <a href="https://github.com/Tuchsanai/DL-FOR-COMPUTER-VISION/tree/main">
+    <img src="images/repo-qr.png" width="205" alt="QR Code สำหรับเปิด GitHub ของรายวิชา">
+  </a><br>
+  สแกนหรือคลิกที่ QR Code เพื่อเปิด GitHub ของรายวิชา
+</p>
+
 เนื้อหาวิชาฉบับปรับปรุงใหม่ (กำลังจัดทำ เริ่มจากสัปดาห์ที่ 1)
 
 | สัปดาห์ | หัวข้อ |
