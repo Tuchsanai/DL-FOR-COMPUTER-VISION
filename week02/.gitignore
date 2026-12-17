@@ -1,5 +1,6 @@
-# ภาพผลที่ notebook สร้างใหม่ตอนรัน (รีโปเก็บฉบับ .jpg ไว้แล้ว)
 images/results/*.png
-# ค่าที่เซลล์ท้ายโน้ตบุ๊กบันทึกตอนรัน
 results/
 .ipynb_checkpoints/
+notebooks/preview.png
+downloads/
+notebooks/taj_preview.png
