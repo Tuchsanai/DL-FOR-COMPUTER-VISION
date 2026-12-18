@@ -1,6 +1,3 @@
 images/results/*.png
 results/
 .ipynb_checkpoints/
-notebooks/preview.png
-downloads/
-notebooks/taj_preview.png
